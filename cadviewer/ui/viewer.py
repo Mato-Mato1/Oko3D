@@ -1,0 +1,635 @@
+"""The 3D viewport: an OpenCASCADE view embedded in a Qt widget.
+
+Mouse handling is delegated to OpenCASCADE's ``AIS_ViewController``, which provides
+smooth rotation, panning, zoom to the cursor and view cube animations. The mapping of
+mouse buttons to actions comes from a preset that the user can change in Settings.
+"""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from typing import Callable, Optional
+
+from OCC.Core.AIS import (
+    AIS_ColoredShape,
+    AIS_MouseGesture_Pan,
+    AIS_MouseGesture_RotateOrbit,
+    AIS_MouseGesture_Zoom,
+    AIS_RotationMode_CameraAt,
+    AIS_Shaded,
+    AIS_ViewController,
+    AIS_ViewCube,
+    AIS_WireFrame,
+)
+from OCC.Core.Aspect import (
+    Aspect_GFM_VER,
+    Aspect_ScrollDelta,
+    Aspect_TOL_SOLID,
+    Aspect_TOTP_RIGHT_UPPER,
+    Aspect_VKeyFlags_ALT,
+    Aspect_VKeyFlags_CTRL,
+    Aspect_VKeyFlags_NONE,
+    Aspect_VKeyFlags_SHIFT,
+    Aspect_VKeyMouse_LeftButton,
+    Aspect_VKeyMouse_MiddleButton,
+    Aspect_VKeyMouse_NONE,
+    Aspect_VKeyMouse_RightButton,
+)
+from OCC.Core.gp import gp_Pnt, gp_Vec
+from OCC.Core.Graphic3d import (
+    Graphic3d_Camera,
+    Graphic3d_MaterialAspect,
+    Graphic3d_NameOfMaterial_Satin,
+    Graphic3d_TMF_TriedronPers,
+    Graphic3d_TransformPers,
+    Graphic3d_Vec2i,
+)
+from OCC.Core.Prs3d import (
+    Prs3d_DatumParts_XAxis,
+    Prs3d_DatumParts_YAxis,
+    Prs3d_DatumParts_ZAxis,
+    Prs3d_LineAspect,
+)
+from OCC.Core.Quantity import Quantity_Color, Quantity_TOC_sRGB
+from OCC.Core.TopAbs import TopAbs_FACE
+from OCC.Core.TopExp import topexp
+from OCC.Core.TopTools import TopTools_IndexedMapOfShape
+from OCC.Core.V3d import (
+    V3d_TypeOfOrientation,
+    V3d_Xneg,
+    V3d_XnegYnegZpos,
+    V3d_Xpos,
+    V3d_Yneg,
+    V3d_Ypos,
+    V3d_Zneg,
+    V3d_Zpos,
+)
+from PySide6.QtCore import QPoint, Qt, QTimer, Signal
+from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent, QWheelEvent
+from PySide6.QtWidgets import QWidget
+
+from cadviewer.core.model import RGB, ModelDocument, ModelKind, ModelNode
+
+log = logging.getLogger(__name__)
+
+# Standard view name -> OpenCASCADE orientation
+STANDARD_VIEWS: dict[str, V3d_TypeOfOrientation] = {
+    "front": V3d_Yneg,
+    "back": V3d_Ypos,
+    "left": V3d_Xneg,
+    "right": V3d_Xpos,
+    "top": V3d_Zpos,
+    "bottom": V3d_Zneg,
+    "isometric": V3d_XnegYnegZpos,
+}
+
+DISPLAY_MODES = ("shaded", "shaded_edges", "wireframe", "transparent")
+
+_RETIRED: list = []  # see ViewerWidget.shutdown
+
+DEFAULT_COLORS: dict[ModelKind, RGB] = {
+    ModelKind.BREP: (0.72, 0.75, 0.80),
+    ModelKind.MESH: (0.78, 0.78, 0.74),
+    ModelKind.DRAWING: (0.20, 0.20, 0.20),
+}
+
+# Mouse presets: (description, {(button, modifiers): gesture})
+_L, _M, _R = Aspect_VKeyMouse_LeftButton, Aspect_VKeyMouse_MiddleButton, Aspect_VKeyMouse_RightButton
+_CTRL, _SHIFT = Aspect_VKeyFlags_CTRL, Aspect_VKeyFlags_SHIFT
+MOUSE_PRESETS: dict[str, tuple[str, dict[int, int]]] = {
+    "left_rotate": (
+        "Left: rotate · Middle: pan · Wheel: zoom",
+        {
+            _L: AIS_MouseGesture_RotateOrbit,
+            _M: AIS_MouseGesture_Pan,
+            _L | _CTRL: AIS_MouseGesture_Pan,
+            _L | _SHIFT: AIS_MouseGesture_Zoom,
+        },
+    ),
+    "middle_rotate": (
+        "Middle: rotate · Ctrl+Middle: pan · Shift+Middle: zoom · Wheel: zoom",
+        {
+            _M: AIS_MouseGesture_RotateOrbit,
+            _M | _CTRL: AIS_MouseGesture_Pan,
+            _M | _SHIFT: AIS_MouseGesture_Zoom,
+        },
+    ),
+    "right_rotate": (
+        "Right: rotate · Middle: pan · Wheel: zoom",
+        {
+            _R: AIS_MouseGesture_RotateOrbit,
+            _M: AIS_MouseGesture_Pan,
+            _R | _CTRL: AIS_MouseGesture_Pan,
+        },
+    ),
+}
+
+
+def qcolor_to_occ(rgb: RGB) -> Quantity_Color:
+    """Convert an sRGB tuple (0..1) to an OpenCASCADE colour."""
+    return Quantity_Color(float(rgb[0]), float(rgb[1]), float(rgb[2]), Quantity_TOC_sRGB)
+
+
+@dataclass
+class SceneObject:
+    """A node displayed in the viewer."""
+
+    node: ModelNode
+    document: ModelDocument
+    ais: AIS_ColoredShape
+    base_color: RGB
+
+
+class ViewerWidget(QWidget):
+    """Qt widget showing an OpenCASCADE 3D view.
+
+    Signals:
+        cursorPosition: (x, y, z) in mm of the model point under the cursor, or None.
+        filesDropped: (list of paths, add_to_current) when files are dropped on the view.
+    """
+
+    cursorPosition = Signal(object)
+    filesDropped = Signal(list, bool)
+    viewerReady = Signal()
+
+    def __init__(self, parent: Optional[QWidget] = None) -> None:
+        super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_NativeWindow)
+        self.setAttribute(Qt.WidgetAttribute.WA_PaintOnScreen)
+        self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground)
+        self.setAutoFillBackground(False)
+        self.setMouseTracking(True)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setAcceptDrops(True)
+        self.setMinimumSize(200, 150)
+
+        self._display = None  # OCC.Display.OCCViewer.Viewer3d
+        self._closed = False  # set by shutdown(); the view is never re-created afterwards
+        self._vc = AIS_ViewController()
+        self._view_cube: Optional[AIS_ViewCube] = None
+        self._objects: list[SceneObject] = []
+        self._display_mode = "shaded_edges"
+        self._dark = False
+        self._mouse_preset = "left_rotate"
+        self._pending: list[Callable[[], None]] = []
+        self._press_pos: Optional[QPoint] = None
+        self._cursor_timer = QTimer(self)
+        self._cursor_timer.setSingleShot(True)
+        self._cursor_timer.setInterval(40)
+        self._cursor_timer.timeout.connect(self._update_cursor_position)
+        self._last_mouse = QPoint()
+
+    # ------------------------------------------------------------------ setup
+    @property
+    def initialized(self) -> bool:
+        """True once the OpenGL view exists."""
+        return self._display is not None
+
+    def _init_view(self) -> None:
+        if self._closed:
+            return
+        from OCC.Display.OCCViewer import Viewer3d
+
+        display = Viewer3d()
+        display.Create(
+            window_handle=int(self.winId()),
+            parent=self,
+            draw_face_boundaries=False,
+            display_glinfo=False,
+        )
+        self._display = display
+        ctx = display.Context
+        drawer = ctx.DefaultDrawer()
+        drawer.SetAutoTriangulation(False)  # meshes are computed while importing
+        drawer.SetFaceBoundaryDraw(True)
+        drawer.FaceBoundaryAspect().SetColor(Quantity_Color(0.1, 0.1, 0.1, Quantity_TOC_sRGB))
+        drawer.FaceBoundaryAspect().SetWidth(1.0)
+        ctx.SetDisplayMode(AIS_Shaded, False)
+        ctx.SetPixelTolerance(4)
+        try:
+            display.EnableAntiAliasing()
+        except Exception:  # pragma: no cover - some drivers do not support MSAA
+            log.info("Anti-aliasing not available")
+
+        view = display.View
+        view.SetImmediateUpdate(False)
+        self._vc.SetRotationMode(AIS_RotationMode_CameraAt)
+        self._vc.SetShowRotateCenter(False)
+        self._vc.SetStickToRayOnZoom(True)
+        self._vc.SetAllowHighlight(True)
+        self._create_view_cube()
+        self._apply_mouse_preset()
+        self._apply_background()
+        for fn in self._pending:
+            fn()
+        self._pending.clear()
+        self.viewerReady.emit()
+
+    def _create_view_cube(self) -> None:
+        cube = AIS_ViewCube()
+        cube.SetSize(55)
+        cube.SetFontHeight(11)
+        cube.SetAxesLabels("X", "Y", "Z")
+        cube.SetTransformPersistence(
+            Graphic3d_TransformPers(
+                Graphic3d_TMF_TriedronPers, Aspect_TOTP_RIGHT_UPPER, Graphic3d_Vec2i(85, 85)
+            )
+        )
+        cube.SetBoxColor(Quantity_Color(0.85, 0.87, 0.9, Quantity_TOC_sRGB))
+        cube.SetFixedAnimationLoop(True)
+        cube.SetAutoStartAnimation(True)
+        cube.SetDuration(0.4)
+        for part, col in (
+            (Prs3d_DatumParts_XAxis, (0.85, 0.2, 0.2)),
+            (Prs3d_DatumParts_YAxis, (0.2, 0.7, 0.2)),
+            (Prs3d_DatumParts_ZAxis, (0.2, 0.35, 0.9)),
+        ):
+            try:
+                cube.Attributes().DatumAspect().ShadingAspect(part).SetColor(qcolor_to_occ(col))
+                cube.Attributes().DatumAspect().TextAspect(part).SetColor(qcolor_to_occ(col))
+            except Exception:  # pragma: no cover
+                pass
+        self._view_cube = cube
+        self._display.Context.Display(cube, 0, 0, False)
+
+    def _run_when_ready(self, fn: Callable[[], None]) -> None:
+        if self.initialized:
+            fn()
+        else:
+            self._pending.append(fn)
+
+    def shutdown(self) -> None:
+        """Release OpenGL resources before the widget is destroyed."""
+        self._closed = True
+        self._pending.clear()
+        self._cursor_timer.stop()
+        if self._display is None:
+            return
+        try:
+            self._display.Context.RemoveAll(False)
+            self._display.View.Remove()  # frees the OpenGL resources of this view
+        except Exception:  # pragma: no cover
+            log.debug("Error while releasing the 3D view", exc_info=True)
+        self._objects.clear()
+        # pythonocc's Display3d and AIS_ViewCube wrappers must not be destroyed
+        # explicitly: their destructors free memory twice (heap corruption).
+        # Keep these small wrappers alive until the process exits.
+        _RETIRED.extend((self._display, self._view_cube))
+        self._view_cube = None
+        self._display = None
+
+    def closeEvent(self, event) -> None:
+        self.shutdown()
+        super().closeEvent(event)
+
+    # ------------------------------------------------------------------ Qt painting
+    def paintEngine(self):  # noqa: D401 - Qt override
+        """No Qt paint engine: OpenGL draws directly into the native window."""
+        return None
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        if not self.initialized:
+            self._init_view()
+
+    def paintEvent(self, event) -> None:
+        if not self.initialized:
+            self._init_view()
+            if not self.initialized:
+                return
+        view = self._display.View
+        view.InvalidateImmediate()
+        self._vc.FlushViewEvents(self._display.Context, view, True)
+        if self._vc.toAskNextFrame():
+            self.update()
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        if self.initialized:
+            self._display.View.MustBeResized()
+            self._display.View.Invalidate()
+            self.update()
+
+    def redraw(self, full: bool = True) -> None:
+        """Schedule a redraw (``full`` recomputes the whole scene, not only overlays)."""
+        if self.initialized and full:
+            self._display.View.Invalidate()
+        self.update()
+
+    # ------------------------------------------------------------------ mouse input
+    def _pos(self, event) -> Graphic3d_Vec2i:
+        ratio = self.devicePixelRatioF()
+        p = event.position()
+        return Graphic3d_Vec2i(int(p.x() * ratio), int(p.y() * ratio))
+
+    @staticmethod
+    def _qt_buttons(buttons) -> int:
+        flags = Aspect_VKeyMouse_NONE
+        if buttons & Qt.MouseButton.LeftButton:
+            flags |= Aspect_VKeyMouse_LeftButton
+        if buttons & Qt.MouseButton.MiddleButton:
+            flags |= Aspect_VKeyMouse_MiddleButton
+        if buttons & Qt.MouseButton.RightButton:
+            flags |= Aspect_VKeyMouse_RightButton
+        return flags
+
+    @staticmethod
+    def _qt_modifiers(mods) -> int:
+        flags = Aspect_VKeyFlags_NONE
+        if mods & Qt.KeyboardModifier.ShiftModifier:
+            flags |= Aspect_VKeyFlags_SHIFT
+        if mods & Qt.KeyboardModifier.ControlModifier:
+            flags |= Aspect_VKeyFlags_CTRL
+        if mods & Qt.KeyboardModifier.AltModifier:
+            flags |= Aspect_VKeyFlags_ALT
+        return flags
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        self.setFocus()
+        if not self.initialized:
+            return
+        self._press_pos = event.position().toPoint()
+        self._vc.PressMouseButton(
+            self._pos(event),
+            self._qt_buttons(event.button()),
+            self._qt_modifiers(event.modifiers()),
+            False,
+        )
+        self.update()  # clicks are processed (selection, view cube) on the next paint
+
+    def mouseReleaseEvent(self, event: QMouseEvent) -> None:
+        if not self.initialized:
+            return
+        self._vc.ReleaseMouseButton(
+            self._pos(event),
+            self._qt_buttons(event.button()),
+            self._qt_modifiers(event.modifiers()),
+            False,
+        )
+        self.update()  # clicks are processed (selection, view cube) on the next paint
+
+    def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
+        if not self.initialized:
+            return
+        # Qt replaces the second press with this event: forward it as a press.
+        self._vc.PressMouseButton(
+            self._pos(event), self._qt_buttons(event.button()), self._qt_modifiers(event.modifiers()), False
+        )
+        if event.button() == Qt.MouseButton.LeftButton:
+            pnt = self.pick_point(event.position().toPoint())
+            if pnt is not None:
+                self.set_rotation_center(pnt)
+        self.update()
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        if not self.initialized:
+            return
+        self._last_mouse = event.position().toPoint()
+        if self._vc.UpdateMousePosition(
+            self._pos(event),
+            self._qt_buttons(event.buttons()),
+            self._qt_modifiers(event.modifiers()),
+            False,
+        ):
+            self.update()
+        if event.buttons() == Qt.MouseButton.NoButton and not self._cursor_timer.isActive():
+            self._cursor_timer.start()
+
+    def wheelEvent(self, event: QWheelEvent) -> None:
+        if not self.initialized:
+            return
+        delta = event.angleDelta().y() / 120.0
+        if delta == 0:
+            return
+        if self._vc.UpdateMouseScroll(Aspect_ScrollDelta(self._pos(event), delta)):
+            self.update()
+
+    def leaveEvent(self, event) -> None:
+        super().leaveEvent(event)
+        self.cursorPosition.emit(None)
+
+    # ------------------------------------------------------------------ drag & drop
+    def dragEnterEvent(self, event: QDragEnterEvent) -> None:
+        if event.mimeData().hasUrls():
+            event.acceptProposedAction()
+
+    def dragMoveEvent(self, event) -> None:
+        if event.mimeData().hasUrls():
+            event.acceptProposedAction()
+
+    def dropEvent(self, event: QDropEvent) -> None:
+        paths = [u.toLocalFile() for u in event.mimeData().urls() if u.isLocalFile()]
+        if paths:
+            add = bool(event.modifiers() & Qt.KeyboardModifier.ControlModifier)
+            self.filesDropped.emit(paths, add)
+            event.acceptProposedAction()
+
+    # ------------------------------------------------------------------ picking
+    def pick_point(self, pos: QPoint) -> Optional[gp_Pnt]:
+        """3D point of the model surface under a widget position, or None."""
+        if not self.initialized:
+            return None
+        ratio = self.devicePixelRatioF()
+        x, y = int(pos.x() * ratio), int(pos.y() * ratio)
+        ctx, view = self._display.Context, self._display.View
+        ctx.MoveTo(x, y, view, False)
+        if ctx.HasDetected() and self._is_view_cube(ctx.DetectedInteractive()):
+            return None
+        pnt = gp_Pnt()
+        if self._vc.PickPoint(pnt, ctx, view, Graphic3d_Vec2i(x, y), False):
+            return pnt
+        return None
+
+    @staticmethod
+    def _is_view_cube(obj) -> bool:
+        """True if an interactive object is the view cube."""
+        try:
+            return obj is not None and obj.DynamicType().Name() == "AIS_ViewCube"
+        except Exception:  # pragma: no cover
+            return False
+
+    def _update_cursor_position(self) -> None:
+        pnt = self.pick_point(self._last_mouse)
+        self.cursorPosition.emit(None if pnt is None else (pnt.X(), pnt.Y(), pnt.Z()))
+
+    def set_rotation_center(self, pnt: gp_Pnt) -> None:
+        """Move the camera target to ``pnt`` (keeps the viewing direction)."""
+        camera = self._display.View.Camera()
+        center = camera.Center()
+        shift = gp_Vec(center, pnt)
+        camera.SetEyeAndCenter(camera.Eye().Translated(shift), pnt)
+        self._display.View.Invalidate()
+        self.update()
+
+    # ------------------------------------------------------------------ settings
+    def set_mouse_preset(self, preset: str) -> None:
+        """Change the mouse button mapping (key of :data:`MOUSE_PRESETS`)."""
+        if preset not in MOUSE_PRESETS:
+            preset = "left_rotate"
+        self._mouse_preset = preset
+        if self.initialized:
+            self._apply_mouse_preset()
+
+    def _apply_mouse_preset(self) -> None:
+        gestures = self._vc.ChangeMouseGestureMap()
+        gestures.Clear()
+        for key, gesture in MOUSE_PRESETS[self._mouse_preset][1].items():
+            gestures.Bind(key, gesture)
+
+    def set_dark_background(self, dark: bool) -> None:
+        """Use the dark or light background gradient."""
+        self._dark = dark
+        if self.initialized:
+            self._apply_background()
+            self.redraw()
+
+    def _apply_background(self) -> None:
+        if self._dark:
+            top, bottom = (0.20, 0.22, 0.25), (0.08, 0.09, 0.10)
+        else:
+            top, bottom = (0.93, 0.95, 0.98), (0.72, 0.76, 0.82)
+        self._display.View.SetBgGradientColors(
+            qcolor_to_occ(top), qcolor_to_occ(bottom), Aspect_GFM_VER, False
+        )
+        if self._view_cube is not None:
+            text = (0.9, 0.9, 0.9) if self._dark else (0.1, 0.1, 0.1)
+            self._view_cube.SetTextColor(qcolor_to_occ(text))
+            self._display.Context.Redisplay(self._view_cube, False)
+
+    # ------------------------------------------------------------------ scene content
+    @property
+    def objects(self) -> list[SceneObject]:
+        """All displayed scene objects."""
+        return list(self._objects)
+
+    def add_document(self, document: ModelDocument, fit: bool = True) -> None:
+        """Display all geometry of a document."""
+        self._run_when_ready(lambda: self._add_document(document, fit))
+
+    def _add_document(self, document: ModelDocument, fit: bool) -> None:
+        ctx = self._display.Context
+        default = DEFAULT_COLORS[document.kind]
+        if document.kind == ModelKind.DRAWING and self._dark:
+            default = (0.9, 0.9, 0.9)
+        for node in document.leaf_nodes():
+            ais = AIS_ColoredShape(node.shape)
+            color = node.color or default
+            if document.kind == ModelKind.DRAWING:
+                ais.SetWidth(1.5)
+            else:
+                ais.SetMaterial(Graphic3d_MaterialAspect(Graphic3d_NameOfMaterial_Satin))
+            ais.SetColor(qcolor_to_occ(color))
+            if node.face_colors:
+                self._apply_face_colors(ais, node)
+            obj = SceneObject(node=node, document=document, ais=ais, base_color=color)
+            self._objects.append(obj)
+            self._apply_display_mode(obj)
+            ctx.Display(ais, False)
+        if fit:
+            self.fit_all()
+        self.redraw()
+
+    @staticmethod
+    def _apply_face_colors(ais: AIS_ColoredShape, node: ModelNode) -> None:
+        fmap = TopTools_IndexedMapOfShape()
+        topexp.MapShapes(node.shape, TopAbs_FACE, fmap)
+        for index, rgb in node.face_colors.items():
+            if 1 <= index <= fmap.Size():
+                ais.SetCustomColor(fmap.FindKey(index), qcolor_to_occ(rgb))
+
+    def remove_all(self) -> None:
+        """Remove all model objects (the view cube stays)."""
+        if not self.initialized:
+            self._pending.clear()
+            return
+        ctx = self._display.Context
+        for obj in self._objects:
+            ctx.Remove(obj.ais, False)
+        self._objects.clear()
+        self.redraw()
+
+    # ------------------------------------------------------------------ view commands
+    def fit_all(self) -> None:
+        """Zoom so that the whole model is visible."""
+
+        def do() -> None:
+            view = self._display.View
+            # Hide the view cube from the fit computation.
+            view.FitAll(0.08, False)
+            view.ZFitAll()
+            self.redraw()
+
+        self._run_when_ready(do)
+
+    def set_standard_view(self, name: str) -> None:
+        """Look from one of :data:`STANDARD_VIEWS` and fit the model."""
+
+        def do() -> None:
+            self._display.View.SetProj(STANDARD_VIEWS[name])
+            self.fit_all()
+
+        self._run_when_ready(do)
+
+    def set_projection(self, projection: str) -> None:
+        """ "orthographic" or "perspective"."""
+
+        def do() -> None:
+            cam = self._display.View.Camera()
+            cam.SetProjectionType(
+                Graphic3d_Camera.Projection_Perspective
+                if projection == "perspective"
+                else Graphic3d_Camera.Projection_Orthographic
+            )
+            self._display.View.Invalidate()
+            self.update()
+
+        self._run_when_ready(do)
+
+    def projection(self) -> str:
+        """Current projection name."""
+        if not self.initialized:
+            return "orthographic"
+        cam = self._display.View.Camera()
+        return "perspective" if cam.IsOrthographic() is False else "orthographic"
+
+    def set_display_mode(self, mode: str) -> None:
+        """One of :data:`DISPLAY_MODES`."""
+        self._display_mode = mode
+
+        def do() -> None:
+            for obj in self._objects:
+                self._apply_display_mode(obj)
+                self._display.Context.Redisplay(obj.ais, False)
+            self.redraw()
+
+        self._run_when_ready(do)
+
+    def display_mode(self) -> str:
+        """Current display mode."""
+        return self._display_mode
+
+    def _apply_display_mode(self, obj: SceneObject) -> None:
+        ais = obj.ais
+        ctx = self._display.Context
+        if obj.document.kind == ModelKind.DRAWING:
+            ctx.SetDisplayMode(ais, AIS_WireFrame, False)
+            return
+        mode = self._display_mode
+        drawer = ais.Attributes()
+        drawer.SetFaceBoundaryDraw(mode in ("shaded_edges", "transparent"))
+        edge = (0.85, 0.85, 0.85) if self._dark else (0.12, 0.12, 0.12)
+        drawer.SetFaceBoundaryAspect(Prs3d_LineAspect(qcolor_to_occ(edge), Aspect_TOL_SOLID, 1.0))
+        if mode == "wireframe":
+            ctx.SetDisplayMode(ais, AIS_WireFrame, False)
+            ctx.SetTransparency(ais, 0.0, False)
+        else:
+            ctx.SetDisplayMode(ais, AIS_Shaded, False)
+            ctx.SetTransparency(ais, 0.6 if mode == "transparent" else 0.0, False)
+
+    def screenshot(self, path: str) -> bool:
+        """Save the current view as an image file."""
+        if not self.initialized:
+            return False
+        self._display.View.Redraw()
+        return bool(self._display.View.Dump(path))

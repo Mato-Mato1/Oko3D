@@ -1,0 +1,25 @@
+# Conda environment for CAD Viewer.
+#   conda env create -f environment.yml
+#   conda activate cadviewer
+# pythonocc-core (OpenCASCADE) installs reliably only from conda-forge.
+name: cadviewer
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pythonocc-core=7.8.1
+  - pyside6>=6.6
+  - numpy>=1.26
+  - scipy>=1.11
+  - trimesh>=4.0
+  - networkx        # trimesh: 3MF and mesh graph functions
+  - lxml            # trimesh: 3MF
+  - rtree           # trimesh: spatial queries
+  - ezdxf>=1.1
+  - openpyxl>=3.1   # Excel export (BOM)
+  - pyinstaller>=6.0
+  - pytest>=7
+  - pytest-qt>=4.2
+  - pip
+  - pip:
+      - manifold3d>=2.4   # mesh booleans (interference of mesh files)
