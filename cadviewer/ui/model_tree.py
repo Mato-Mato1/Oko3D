@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Optional
 
+import shiboken6
 from PySide6.QtCore import QPoint, Qt, Signal
 from PySide6.QtGui import QBrush, QPalette
 from PySide6.QtWidgets import (
@@ -246,7 +247,7 @@ class ModelTreePanel(QWidget):
 
     def _forget(self, key: int) -> None:
         view = self._views.pop(key, None)
-        if view is not None:
+        if view is not None and shiboken6.isValid(self.stack) and shiboken6.isValid(view):
             self.stack.removeWidget(view)
             view.deleteLater()
 

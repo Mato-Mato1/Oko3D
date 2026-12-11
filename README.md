@@ -13,9 +13,10 @@ files you open.
 Built only with free, open-source software: Python, Qt (PySide6), OpenCASCADE
 (pythonocc-core), trimesh, numpy, scipy and ezdxf. Toolbar icons: Tabler Icons (MIT).
 
-> **Status:** milestones 1 and 2 of 7 are finished (main window, 3D view, opening
-> files, model tree, show/hide, properties, themes). The remaining features (measuring,
-> sections, exploded view, BOM, comparison, installer) are added milestone by milestone. See [PROMPT.md](PROMPT.md) for the full plan.
+> **Status:** milestones 1 to 3 of 7 are finished (main window, 3D view, opening
+> files, model tree, show/hide, properties, themes, measuring, section view). The
+> remaining features (exploded view, annotations, BOM, comparison, installer) are added
+> milestone by milestone. See [PROMPT.md](PROMPT.md) for the full plan.
 
 ---
 
@@ -121,6 +122,45 @@ rescaled at once (the file itself is not changed).
 For very large assemblies (more than 150 parts) volume and area are calculated when
 you click **Calculate volume, area and centre of mass**, so selecting stays fast.
 
+### Measuring
+Choose a tool in the **Measure** menu, on the toolbar or in the **Measurements** panel.
+Then click in the 3D view. The status bar always says what to click next; **Esc**
+cancels the current measurement, a second **Esc** (or **N**) goes back to navigating.
+
+| Tool | Key | Click | Result |
+|---|---|---|---|
+| Distance | D | two points | distance and dX, dY, dZ. Points snap to corners, edge midpoints and circle centres (orange marker) |
+| Edge / Diameter / Area | E | an edge or a face | length of a straight edge; diameter and radius of a circle edge or cylinder; area of a flat face |
+| Angle | A | two straight edges or flat faces | angle in degrees |
+| Minimum distance | M | two parts, faces or edges (choose in the panel) | shortest distance, shown as a line |
+| Part properties | V | a part | volume, surface area, centre of mass, bounding box size |
+
+* Results appear as blue labels in the 3D view and in the **Measurements** list. Double-click
+  a name to rename it, untick it to hide it, and use **Delete**, **Delete All** or the
+  right-click menu.
+* **Unit** (mm, cm, m, inch) and **Decimals** in the panel change all values at once and
+  are the same as in Edit > Settings.
+* **Export CSV…** saves the list for Excel or LibreOffice (with `;` and decimal comma
+  when the program runs in German or Slovenian).
+* **Mesh files** (STL, OBJ, …) have no exact circles: diameters are fitted to the
+  triangles and marked with **≈** (approximate). Flat faces are found by the angle
+  between neighbouring triangles.
+
+### Section view
+Open the **Section View** panel (**S** or the scissors button).
+
+* **+ X plane / + Y plane / + Z plane** adds a plane through the middle of the model
+  (up to three planes). **+ From face** places a plane on a flat face you click.
+* Move a plane with its **slider**, by typing the position, or by **dragging its orange
+  frame** in the 3D view (the cursor changes to a cross over the frame).
+* **Flip** (⇄) shows the other side, the tick box switches a plane off, **×** removes it.
+* Cut surfaces are filled in red (or in the part colours, optionally hatched), and the
+  cut outlines are drawn in black. With very large assemblies the outlines appear a
+  moment after the plane stops; if turning the view becomes slow, switch off
+  **Fill cut surfaces**.
+* All measuring tools work on the cut: click the outline circles for diameters, or
+  points on the red surface for distances.
+
 ### Language
 CAD Viewer is available in **English, German (Deutsch) and Slovenian (Slovenščina)**.
 By default it follows the language of the operating system (English if that language
@@ -198,6 +238,8 @@ cadviewer/            the program (Python package)
     geometry.py       bounding box, tessellation, mesh helpers
     units.py          length units
     properties.py     volume, area, centre of mass, bounding box of parts
+    measure.py        snapping, distances, angles, radii, mesh fitting, CSV export
+    section.py        section planes and cut outlines
     io/               one importer per format behind a common interface
       base.py         Importer / Exporter interface and registry
       xcaf.py         STEP and IGES (assembly, names, colours, units)
@@ -210,6 +252,8 @@ cadviewer/            the program (Python package)
     scene.py          visibility, selection and colours of the parts in a tab
     model_tree.py     model tree panel with search
     properties_panel.py  properties of the selection
+    measure/          measuring tool, labels in the 3D view, Measurements panel
+    section.py        section planes: clipping with caps, dragging, panel
     theme.py          light and dark theme
     i18n.py           languages (loads the translation files)
     dialogs/          settings, keyboard shortcuts, about
@@ -231,3 +275,10 @@ assets/icon/          application icons
   be in millimetres.
 * **3D engine.** The view uses OpenCASCADE's own renderer (also for meshes), so exact
   geometry, picking, section caps and dimension labels all come from one engine.
+* **Measuring.** Exact values come from the B-rep geometry (OpenCASCADE `BRepGProp`,
+  `BRepExtrema`, curve and surface types), not from the display mesh. On meshes the
+  cylinder axis is estimated from the triangle normals and the radius by a least-squares
+  circle fit; such values are marked as approximate.
+* **Section view.** Planes are OpenGL clipping planes with capping, so moving a plane is
+  instant even for large models. The cut outlines are computed with a boolean section
+  shortly after the plane stops moving.

@@ -308,6 +308,62 @@
         <translation>Version und Lizenzinformationen</translation>
     </message>
     <message>
+        <source>&amp;Navigate</source>
+        <translation>&amp;Navigieren</translation>
+    </message>
+    <message>
+        <source>Rotate, pan and select parts (stops measuring)</source>
+        <translation>Drehen, verschieben und Teile auswählen (beendet das Messen)</translation>
+    </message>
+    <message>
+        <source>&amp;Distance</source>
+        <translation>&amp;Abstand</translation>
+    </message>
+    <message>
+        <source>Distance between two points, with dX, dY, dZ</source>
+        <translation>Abstand zwischen zwei Punkten, mit dX, dY, dZ</translation>
+    </message>
+    <message>
+        <source>&amp;Edge / Diameter / Area</source>
+        <translation>&amp;Kante / Durchmesser / Fläche</translation>
+    </message>
+    <message>
+        <source>Length of an edge, diameter of a circle or cylinder, or area of a face</source>
+        <translation>Länge einer Kante, Durchmesser eines Kreises oder Zylinders oder Inhalt einer Fläche</translation>
+    </message>
+    <message>
+        <source>&amp;Angle</source>
+        <translation>&amp;Winkel</translation>
+    </message>
+    <message>
+        <source>Angle between two straight edges or flat faces</source>
+        <translation>Winkel zwischen zwei geraden Kanten oder ebenen Flächen</translation>
+    </message>
+    <message>
+        <source>&amp;Minimum Distance</source>
+        <translation>&amp;Mindestabstand</translation>
+    </message>
+    <message>
+        <source>Shortest distance between two parts, faces or edges</source>
+        <translation>Kürzester Abstand zwischen zwei Teilen, Flächen oder Kanten</translation>
+    </message>
+    <message>
+        <source>&amp;Part Properties</source>
+        <translation>&amp;Teileeigenschaften</translation>
+    </message>
+    <message>
+        <source>Volume, surface area, centre of mass and size of a part</source>
+        <translation>Volumen, Oberfläche, Schwerpunkt und Größe eines Teils</translation>
+    </message>
+    <message>
+        <source>E&amp;xport Measurements…</source>
+        <translation>Messungen e&amp;xportieren…</translation>
+    </message>
+    <message>
+        <source>Save the measurement list as a CSV file</source>
+        <translation>Messliste als CSV-Datei speichern</translation>
+    </message>
+    <message>
         <source>&amp;File</source>
         <translation>&amp;Datei</translation>
     </message>
@@ -332,6 +388,10 @@
         <translation>&amp;Fenster</translation>
     </message>
     <message>
+        <source>&amp;Measure</source>
+        <translation>&amp;Messen</translation>
+    </message>
+    <message>
         <source>&amp;Help</source>
         <translation>&amp;Hilfe</translation>
     </message>
@@ -346,6 +406,26 @@
     <message>
         <source>Properties</source>
         <translation>Eigenschaften</translation>
+    </message>
+    <message>
+        <source>Measurements</source>
+        <translation>Messungen</translation>
+    </message>
+    <message>
+        <source>Section View</source>
+        <translation>Schnittansicht</translation>
+    </message>
+    <message>
+        <source>&amp;Section View</source>
+        <translation>&amp;Schnittansicht</translation>
+    </message>
+    <message>
+        <source>Show the section planes panel (S)</source>
+        <translation>Bereich für Schnittebenen anzeigen (S)</translation>
+    </message>
+    <message>
+        <source>Cut the model with up to three planes</source>
+        <translation>Modell mit bis zu drei Ebenen schneiden</translation>
     </message>
     <message>
         <source>Navigate</source>
@@ -444,6 +524,209 @@ Unterstützte Formate:
     <message>
         <source>The new language is used after restarting %1.</source>
         <translation>Die neue Sprache wird nach einem Neustart von %1 verwendet.</translation>
+    </message>
+</context>
+<context>
+    <name>MeasureTool</name>
+    <message>
+        <source>Distance: click the first point (snaps to corners, edge midpoints and circle centres)</source>
+        <extracomment>Snap to special points closer than this to the cursor (screen pixels). Element types for the minimum distance tool.</extracomment>
+        <translation>Abstand: ersten Punkt anklicken (rastet an Ecken, Kantenmitten und Kreismittelpunkten ein)</translation>
+    </message>
+    <message>
+        <source>Distance: click the second point</source>
+        <translation>Abstand: zweiten Punkt anklicken</translation>
+    </message>
+    <message>
+        <source>Click an edge (length, circle diameter) or a face (area, cylinder diameter)</source>
+        <translation>Kante anklicken (Länge, Kreisdurchmesser) oder Fläche (Flächeninhalt, Zylinderdurchmesser)</translation>
+    </message>
+    <message>
+        <source>Angle: click the first straight edge or flat face</source>
+        <translation>Winkel: erste gerade Kante oder ebene Fläche anklicken</translation>
+    </message>
+    <message>
+        <source>Angle: click the second straight edge or flat face</source>
+        <translation>Winkel: zweite gerade Kante oder ebene Fläche anklicken</translation>
+    </message>
+    <message>
+        <source>part</source>
+        <translation>Teil</translation>
+    </message>
+    <message>
+        <source>face</source>
+        <translation>Fläche</translation>
+    </message>
+    <message>
+        <source>edge</source>
+        <translation>Kante</translation>
+    </message>
+    <message>
+        <source>Minimum distance: click the first %1</source>
+        <translation>Mindestabstand: erstes Element anklicken (%1)</translation>
+    </message>
+    <message>
+        <source>Minimum distance: click the second %1</source>
+        <translation>Mindestabstand: zweites Element anklicken (%1)</translation>
+    </message>
+    <message>
+        <source>Click a part to show its volume, surface area, centre of mass and size</source>
+        <translation>Teil anklicken, um Volumen, Oberfläche, Schwerpunkt und Größe anzuzeigen</translation>
+    </message>
+    <message>
+        <source>Nothing to measure here. %1</source>
+        <translation>Hier gibt es nichts zu messen. %1</translation>
+    </message>
+    <message>
+        <source>Could not measure: %1</source>
+        <translation>Messung nicht möglich: %1</translation>
+    </message>
+    <message>
+        <source>Please click a straight edge or a flat face.</source>
+        <translation>Bitte eine gerade Kante oder eine ebene Fläche anklicken.</translation>
+    </message>
+    <message>
+        <source>Please click an edge or a face (not a corner).</source>
+        <translation>Bitte eine Kante oder Fläche anklicken (keine Ecke).</translation>
+    </message>
+    <message>
+        <source>Mesh files have no edges: choose parts or faces.</source>
+        <translation>Netzdateien haben keine Kanten: Teile oder Flächen wählen.</translation>
+    </message>
+</context>
+<context>
+    <name>MeasurementsPanel</name>
+    <message>
+        <source>Minimum distance between:</source>
+        <translation>Mindestabstand zwischen:</translation>
+    </message>
+    <message>
+        <source>Parts</source>
+        <translation>Teile</translation>
+    </message>
+    <message>
+        <source>Faces</source>
+        <translation>Flächen</translation>
+    </message>
+    <message>
+        <source>Edges</source>
+        <translation>Kanten</translation>
+    </message>
+    <message>
+        <source>Unit:</source>
+        <translation>Einheit:</translation>
+    </message>
+    <message>
+        <source>Unit for all lengths, areas and volumes</source>
+        <translation>Einheit für alle Längen, Flächen und Volumen</translation>
+    </message>
+    <message>
+        <source>Decimals: </source>
+        <translation>Dezimalstellen: </translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Wert</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Details</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Delete the selected measurements (Del)</source>
+        <translation>Ausgewählte Messungen löschen (Entf)</translation>
+    </message>
+    <message>
+        <source>Delete All</source>
+        <translation>Alle löschen</translation>
+    </message>
+    <message>
+        <source>Export CSV…</source>
+        <translation>CSV exportieren…</translation>
+    </message>
+    <message>
+        <source>Save the list as a CSV file for Excel or LibreOffice</source>
+        <translation>Liste als CSV-Datei für Excel oder LibreOffice speichern</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Abstand</translation>
+    </message>
+    <message>
+        <source>Edge length</source>
+        <translation>Kantenlänge</translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation>Durchmesser</translation>
+    </message>
+    <message>
+        <source>Area</source>
+        <translation>Fläche</translation>
+    </message>
+    <message>
+        <source>Angle</source>
+        <translation>Winkel</translation>
+    </message>
+    <message>
+        <source>Minimum distance</source>
+        <translation>Mindestabstand</translation>
+    </message>
+    <message>
+        <source>Part properties</source>
+        <translation>Teileeigenschaften</translation>
+    </message>
+    <message>
+        <source>approximate (fitted on mesh triangles)</source>
+        <translation>angenähert (aus Netzdreiecken berechnet)</translation>
+    </message>
+    <message>
+        <source>Delete all measurements of this tab?</source>
+        <translation>Alle Messungen dieses Tabs löschen?</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Umbenennen</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Anzeigen</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation>Ausblenden</translation>
+    </message>
+    <message>
+        <source>Export Measurements</source>
+        <translation>Messungen exportieren</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv)</source>
+        <translation>CSV-Dateien (*.csv)</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Typ</translation>
+    </message>
+    <message>
+        <source>Unit</source>
+        <translation>Einheit</translation>
+    </message>
+    <message>
+        <source>Approximate</source>
+        <translation>Angenähert</translation>
+    </message>
+    <message>
+        <source>yes</source>
+        <translation>ja</translation>
     </message>
 </context>
 <context>
@@ -657,6 +940,98 @@ Unterstützte Formate:
     <message>
         <source>Note</source>
         <translation>Hinweis</translation>
+    </message>
+</context>
+<context>
+    <name>SectionPanel</name>
+    <message>
+        <source>Switch this plane on or off</source>
+        <extracomment>Colour of the cut surfaces when they are not shown in the part colours. Grab a plane's frame within this distance (screen pixels).</extracomment>
+        <translation>Diese Ebene ein- oder ausschalten</translation>
+    </message>
+    <message>
+        <source>Flip: show the other side</source>
+        <translation>Umkehren: andere Seite zeigen</translation>
+    </message>
+    <message>
+        <source>Remove this plane</source>
+        <translation>Diese Ebene entfernen</translation>
+    </message>
+    <message>
+        <source>Move the plane (or drag its orange frame in the 3D view)</source>
+        <translation>Ebene verschieben (oder ihren orangen Rahmen in der 3D-Ansicht ziehen)</translation>
+    </message>
+    <message>
+        <source>Position of the plane</source>
+        <translation>Lage der Ebene</translation>
+    </message>
+    <message>
+        <source>+ %1 plane</source>
+        <translation>+ %1-Ebene</translation>
+    </message>
+    <message>
+        <source>Add a section plane perpendicular to the %1 axis</source>
+        <translation>Schnittebene senkrecht zur %1-Achse hinzufügen</translation>
+    </message>
+    <message>
+        <source>+ From face</source>
+        <translation>+ Aus Fläche</translation>
+    </message>
+    <message>
+        <source>Click a flat face in the 3D view to place a plane on it</source>
+        <translation>Ebene Fläche in der 3D-Ansicht anklicken, um dort eine Ebene zu setzen</translation>
+    </message>
+    <message>
+        <source>No section planes. Add up to three planes to look inside the model.</source>
+        <translation>Keine Schnittebenen. Bis zu drei Ebenen hinzufügen, um in das Modell zu sehen.</translation>
+    </message>
+    <message>
+        <source>Show plane frames</source>
+        <translation>Ebenenrahmen anzeigen</translation>
+    </message>
+    <message>
+        <source>Fill cut surfaces</source>
+        <translation>Schnittflächen füllen</translation>
+    </message>
+    <message>
+        <source>Switch off if moving the view is slow with very large assemblies</source>
+        <translation>Ausschalten, wenn die Ansicht bei sehr großen Baugruppen langsam reagiert</translation>
+    </message>
+    <message>
+        <source>Cut surfaces in part colours</source>
+        <translation>Schnittflächen in Teilefarben</translation>
+    </message>
+    <message>
+        <source>Off: all cut surfaces are red, so they stand out</source>
+        <translation>Aus: alle Schnittflächen sind rot und fallen auf</translation>
+    </message>
+    <message>
+        <source>Hatch cut surfaces</source>
+        <translation>Schnittflächen schraffieren</translation>
+    </message>
+    <message>
+        <source>Remove All Planes</source>
+        <translation>Alle Ebenen entfernen</translation>
+    </message>
+    <message>
+        <source>%1: Plane from face</source>
+        <translation>%1: Ebene aus Fläche</translation>
+    </message>
+    <message>
+        <source>%1: %2 plane</source>
+        <translation>%1: %2-Ebene</translation>
+    </message>
+    <message>
+        <source>Click a flat face to place a section plane on it (Esc cancels)</source>
+        <translation>Ebene Fläche anklicken, um eine Schnittebene darauf zu setzen (Esc bricht ab)</translation>
+    </message>
+    <message>
+        <source>Plane placed. Move the slider to cut into the model.</source>
+        <translation>Ebene gesetzt. Schieberegler bewegen, um in das Modell zu schneiden.</translation>
+    </message>
+    <message>
+        <source>Please click a flat face.</source>
+        <translation>Bitte eine ebene Fläche anklicken.</translation>
     </message>
 </context>
 <context>

@@ -308,6 +308,62 @@
         <translation>Različica in podatki o licencah</translation>
     </message>
     <message>
+        <source>&amp;Navigate</source>
+        <translation>&amp;Navigacija</translation>
+    </message>
+    <message>
+        <source>Rotate, pan and select parts (stops measuring)</source>
+        <translation>Vrtenje, premikanje in izbira delov (konča merjenje)</translation>
+    </message>
+    <message>
+        <source>&amp;Distance</source>
+        <translation>&amp;Razdalja</translation>
+    </message>
+    <message>
+        <source>Distance between two points, with dX, dY, dZ</source>
+        <translation>Razdalja med dvema točkama, z dX, dY, dZ</translation>
+    </message>
+    <message>
+        <source>&amp;Edge / Diameter / Area</source>
+        <translation>&amp;Rob / premer / ploščina</translation>
+    </message>
+    <message>
+        <source>Length of an edge, diameter of a circle or cylinder, or area of a face</source>
+        <translation>Dolžina roba, premer kroga ali valja ali ploščina ploskve</translation>
+    </message>
+    <message>
+        <source>&amp;Angle</source>
+        <translation>&amp;Kot</translation>
+    </message>
+    <message>
+        <source>Angle between two straight edges or flat faces</source>
+        <translation>Kot med dvema ravnima robovoma ali ravninskima ploskvama</translation>
+    </message>
+    <message>
+        <source>&amp;Minimum Distance</source>
+        <translation>&amp;Najmanjša razdalja</translation>
+    </message>
+    <message>
+        <source>Shortest distance between two parts, faces or edges</source>
+        <translation>Najkrajša razdalja med dvema deloma, ploskvama ali robovoma</translation>
+    </message>
+    <message>
+        <source>&amp;Part Properties</source>
+        <translation>&amp;Lastnosti dela</translation>
+    </message>
+    <message>
+        <source>Volume, surface area, centre of mass and size of a part</source>
+        <translation>Prostornina, površina, težišče in velikost dela</translation>
+    </message>
+    <message>
+        <source>E&amp;xport Measurements…</source>
+        <translation>I&amp;zvozi meritve…</translation>
+    </message>
+    <message>
+        <source>Save the measurement list as a CSV file</source>
+        <translation>Shrani seznam meritev kot datoteko CSV</translation>
+    </message>
+    <message>
         <source>&amp;File</source>
         <translation>&amp;Datoteka</translation>
     </message>
@@ -332,6 +388,10 @@
         <translation>P&amp;lošče</translation>
     </message>
     <message>
+        <source>&amp;Measure</source>
+        <translation>&amp;Merjenje</translation>
+    </message>
+    <message>
         <source>&amp;Help</source>
         <translation>Po&amp;moč</translation>
     </message>
@@ -346,6 +406,26 @@
     <message>
         <source>Properties</source>
         <translation>Lastnosti</translation>
+    </message>
+    <message>
+        <source>Measurements</source>
+        <translation>Meritve</translation>
+    </message>
+    <message>
+        <source>Section View</source>
+        <translation>Prerez</translation>
+    </message>
+    <message>
+        <source>&amp;Section View</source>
+        <translation>&amp;Prerez</translation>
+    </message>
+    <message>
+        <source>Show the section planes panel (S)</source>
+        <translation>Prikaži ploščo s presečnimi ravninami (S)</translation>
+    </message>
+    <message>
+        <source>Cut the model with up to three planes</source>
+        <translation>Prereži model z do tremi ravninami</translation>
     </message>
     <message>
         <source>Navigate</source>
@@ -444,6 +524,209 @@ Podprti formati:
     <message>
         <source>The new language is used after restarting %1.</source>
         <translation>Novi jezik bo uporabljen po ponovnem zagonu programa %1.</translation>
+    </message>
+</context>
+<context>
+    <name>MeasureTool</name>
+    <message>
+        <source>Distance: click the first point (snaps to corners, edge midpoints and circle centres)</source>
+        <extracomment>Snap to special points closer than this to the cursor (screen pixels). Element types for the minimum distance tool.</extracomment>
+        <translation>Razdalja: kliknite prvo točko (pripne se na oglišča, središča robov in središča krogov)</translation>
+    </message>
+    <message>
+        <source>Distance: click the second point</source>
+        <translation>Razdalja: kliknite drugo točko</translation>
+    </message>
+    <message>
+        <source>Click an edge (length, circle diameter) or a face (area, cylinder diameter)</source>
+        <translation>Kliknite rob (dolžina, premer kroga) ali ploskev (ploščina, premer valja)</translation>
+    </message>
+    <message>
+        <source>Angle: click the first straight edge or flat face</source>
+        <translation>Kot: kliknite prvi raven rob ali ravninsko ploskev</translation>
+    </message>
+    <message>
+        <source>Angle: click the second straight edge or flat face</source>
+        <translation>Kot: kliknite drugi raven rob ali ravninsko ploskev</translation>
+    </message>
+    <message>
+        <source>part</source>
+        <translation>del</translation>
+    </message>
+    <message>
+        <source>face</source>
+        <translation>ploskev</translation>
+    </message>
+    <message>
+        <source>edge</source>
+        <translation>rob</translation>
+    </message>
+    <message>
+        <source>Minimum distance: click the first %1</source>
+        <translation>Najmanjša razdalja: kliknite prvi element (%1)</translation>
+    </message>
+    <message>
+        <source>Minimum distance: click the second %1</source>
+        <translation>Najmanjša razdalja: kliknite drugi element (%1)</translation>
+    </message>
+    <message>
+        <source>Click a part to show its volume, surface area, centre of mass and size</source>
+        <translation>Kliknite del za prikaz prostornine, površine, težišča in velikosti</translation>
+    </message>
+    <message>
+        <source>Nothing to measure here. %1</source>
+        <translation>Tukaj ni ničesar za merjenje. %1</translation>
+    </message>
+    <message>
+        <source>Could not measure: %1</source>
+        <translation>Merjenje ni uspelo: %1</translation>
+    </message>
+    <message>
+        <source>Please click a straight edge or a flat face.</source>
+        <translation>Kliknite raven rob ali ravninsko ploskev.</translation>
+    </message>
+    <message>
+        <source>Please click an edge or a face (not a corner).</source>
+        <translation>Kliknite rob ali ploskev (ne oglišča).</translation>
+    </message>
+    <message>
+        <source>Mesh files have no edges: choose parts or faces.</source>
+        <translation>Mrežne datoteke nimajo robov: izberite dele ali ploskve.</translation>
+    </message>
+</context>
+<context>
+    <name>MeasurementsPanel</name>
+    <message>
+        <source>Minimum distance between:</source>
+        <translation>Najmanjša razdalja med:</translation>
+    </message>
+    <message>
+        <source>Parts</source>
+        <translation>Deli</translation>
+    </message>
+    <message>
+        <source>Faces</source>
+        <translation>Ploskve</translation>
+    </message>
+    <message>
+        <source>Edges</source>
+        <translation>Robovi</translation>
+    </message>
+    <message>
+        <source>Unit:</source>
+        <translation>Enota:</translation>
+    </message>
+    <message>
+        <source>Unit for all lengths, areas and volumes</source>
+        <translation>Enota za vse dolžine, ploščine in prostornine</translation>
+    </message>
+    <message>
+        <source>Decimals: </source>
+        <translation>Decimalke: </translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Ime</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Vrednost</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Podrobnosti</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Izbriši</translation>
+    </message>
+    <message>
+        <source>Delete the selected measurements (Del)</source>
+        <translation>Izbriši izbrane meritve (Del)</translation>
+    </message>
+    <message>
+        <source>Delete All</source>
+        <translation>Izbriši vse</translation>
+    </message>
+    <message>
+        <source>Export CSV…</source>
+        <translation>Izvozi CSV…</translation>
+    </message>
+    <message>
+        <source>Save the list as a CSV file for Excel or LibreOffice</source>
+        <translation>Shrani seznam kot datoteko CSV za Excel ali LibreOffice</translation>
+    </message>
+    <message>
+        <source>Distance</source>
+        <translation>Razdalja</translation>
+    </message>
+    <message>
+        <source>Edge length</source>
+        <translation>Dolžina roba</translation>
+    </message>
+    <message>
+        <source>Diameter</source>
+        <translation>Premer</translation>
+    </message>
+    <message>
+        <source>Area</source>
+        <translation>Ploščina</translation>
+    </message>
+    <message>
+        <source>Angle</source>
+        <translation>Kot</translation>
+    </message>
+    <message>
+        <source>Minimum distance</source>
+        <translation>Najmanjša razdalja</translation>
+    </message>
+    <message>
+        <source>Part properties</source>
+        <translation>Lastnosti dela</translation>
+    </message>
+    <message>
+        <source>approximate (fitted on mesh triangles)</source>
+        <translation>približno (izračunano iz trikotnikov mreže)</translation>
+    </message>
+    <message>
+        <source>Delete all measurements of this tab?</source>
+        <translation>Izbrišem vse meritve tega zavihka?</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Preimenuj</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Prikaži</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation>Skrij</translation>
+    </message>
+    <message>
+        <source>Export Measurements</source>
+        <translation>Izvoz meritev</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv)</source>
+        <translation>Datoteke CSV (*.csv)</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Vrsta</translation>
+    </message>
+    <message>
+        <source>Unit</source>
+        <translation>Enota</translation>
+    </message>
+    <message>
+        <source>Approximate</source>
+        <translation>Približno</translation>
+    </message>
+    <message>
+        <source>yes</source>
+        <translation>da</translation>
     </message>
 </context>
 <context>
@@ -657,6 +940,98 @@ Podprti formati:
     <message>
         <source>Note</source>
         <translation>Opomba</translation>
+    </message>
+</context>
+<context>
+    <name>SectionPanel</name>
+    <message>
+        <source>Switch this plane on or off</source>
+        <extracomment>Colour of the cut surfaces when they are not shown in the part colours. Grab a plane's frame within this distance (screen pixels).</extracomment>
+        <translation>Vklopi ali izklopi to ravnino</translation>
+    </message>
+    <message>
+        <source>Flip: show the other side</source>
+        <translation>Obrni: prikaži drugo stran</translation>
+    </message>
+    <message>
+        <source>Remove this plane</source>
+        <translation>Odstrani to ravnino</translation>
+    </message>
+    <message>
+        <source>Move the plane (or drag its orange frame in the 3D view)</source>
+        <translation>Premaknite ravnino (ali povlecite njen oranžni okvir v 3D-pogledu)</translation>
+    </message>
+    <message>
+        <source>Position of the plane</source>
+        <translation>Položaj ravnine</translation>
+    </message>
+    <message>
+        <source>+ %1 plane</source>
+        <translation>+ ravnina %1</translation>
+    </message>
+    <message>
+        <source>Add a section plane perpendicular to the %1 axis</source>
+        <translation>Dodaj presečno ravnino, pravokotno na os %1</translation>
+    </message>
+    <message>
+        <source>+ From face</source>
+        <translation>+ Iz ploskve</translation>
+    </message>
+    <message>
+        <source>Click a flat face in the 3D view to place a plane on it</source>
+        <translation>Kliknite ravninsko ploskev v 3D-pogledu, da nanjo postavite ravnino</translation>
+    </message>
+    <message>
+        <source>No section planes. Add up to three planes to look inside the model.</source>
+        <translation>Ni presečnih ravnin. Dodajte do tri ravnine za pogled v notranjost modela.</translation>
+    </message>
+    <message>
+        <source>Show plane frames</source>
+        <translation>Prikaži okvirje ravnin</translation>
+    </message>
+    <message>
+        <source>Fill cut surfaces</source>
+        <translation>Zapolni prerezne ploskve</translation>
+    </message>
+    <message>
+        <source>Switch off if moving the view is slow with very large assemblies</source>
+        <translation>Izklopite, če se pogled pri zelo velikih sklopih premika počasi</translation>
+    </message>
+    <message>
+        <source>Cut surfaces in part colours</source>
+        <translation>Prerezne ploskve v barvah delov</translation>
+    </message>
+    <message>
+        <source>Off: all cut surfaces are red, so they stand out</source>
+        <translation>Izklopljeno: vse prerezne ploskve so rdeče, da izstopajo</translation>
+    </message>
+    <message>
+        <source>Hatch cut surfaces</source>
+        <translation>Šrafiraj prerezne ploskve</translation>
+    </message>
+    <message>
+        <source>Remove All Planes</source>
+        <translation>Odstrani vse ravnine</translation>
+    </message>
+    <message>
+        <source>%1: Plane from face</source>
+        <translation>%1: ravnina iz ploskve</translation>
+    </message>
+    <message>
+        <source>%1: %2 plane</source>
+        <translation>%1: ravnina %2</translation>
+    </message>
+    <message>
+        <source>Click a flat face to place a section plane on it (Esc cancels)</source>
+        <translation>Kliknite ravninsko ploskev, da nanjo postavite presečno ravnino (Esc prekliče)</translation>
+    </message>
+    <message>
+        <source>Plane placed. Move the slider to cut into the model.</source>
+        <translation>Ravnina postavljena. Premaknite drsnik, da zarežete v model.</translation>
+    </message>
+    <message>
+        <source>Please click a flat face.</source>
+        <translation>Kliknite ravninsko ploskev.</translation>
     </message>
 </context>
 <context>

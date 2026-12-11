@@ -37,9 +37,12 @@ from cadviewer.ui.document_tab import DocumentTab
 from cadviewer.ui.i18n import tr_core, translate
 from cadviewer.ui.icons import app_icon, app_pixmap, tool_icon
 from cadviewer.ui.loading import LoadController, LoadProgressWidget, LoadRequest
+from cadviewer.ui.measure.panel import MeasurementsPanel
+from cadviewer.ui.measure.tool import MODES
 from cadviewer.ui.model_tree import ModelTreePanel
 from cadviewer.ui.properties_panel import PropertiesPanel
 from cadviewer.ui.scene import NodeRef
+from cadviewer.ui.section import SectionPanel
 from cadviewer.ui.theme import apply_theme, resolve_dark
 from cadviewer.ui.viewer import DISPLAY_MODES, STANDARD_VIEWS
 from cadviewer.utils.paths import log_dir
@@ -285,11 +288,12 @@ class MainWindow(QMainWindow):
         )
         self.act_clear_selection = self._action(
             self.tr("Clear &Selection"),
-            self.clear_selection,
+            self.escape,
             "Esc",
             "square-x",
             self.tr("Deselect everything"),
         )
+        self._create_measure_actions()
         self.act_settings = self._action(
             self.tr("&Settings…"),
             self.show_settings,
@@ -318,6 +322,71 @@ class MainWindow(QMainWindow):
             None,
             "info-circle",
             self.tr("Version and licence information"),
+        )
+
+    def _create_measure_actions(self) -> None:
+        self.tool_group = QActionGroup(self)
+        self.act_navigate = self._action(
+            self.tr("&Navigate"),
+            lambda: self.set_measure_mode(None),
+            "N",
+            "focus-2",
+            self.tr("Rotate, pan and select parts (stops measuring)"),
+            checkable=True,
+        )
+        self.act_navigate.setChecked(True)
+        self.tool_group.addAction(self.act_navigate)
+        specs = {
+            "distance": (
+                self.tr("&Distance"),
+                "D",
+                "ruler-measure",
+                self.tr("Distance between two points, with dX, dY, dZ"),
+            ),
+            "edge": (
+                self.tr("&Edge / Diameter / Area"),
+                "E",
+                "circle-dot",
+                self.tr("Length of an edge, diameter of a circle or cylinder, or area of a face"),
+            ),
+            "angle": (
+                self.tr("&Angle"),
+                "A",
+                "angle",
+                self.tr("Angle between two straight edges or flat faces"),
+            ),
+            "min_distance": (
+                self.tr("&Minimum Distance"),
+                "M",
+                "vector",
+                self.tr("Shortest distance between two parts, faces or edges"),
+            ),
+            "part": (
+                self.tr("&Part Properties"),
+                "V",
+                "box-model-2",
+                self.tr("Volume, surface area, centre of mass and size of a part"),
+            ),
+        }
+        self.measure_actions: dict[str, QAction] = {}
+        for mode in MODES:
+            text, shortcut, icon, tip = specs[mode]
+            act = self._action(
+                text,
+                lambda checked=False, m=mode: self.set_measure_mode(m),
+                shortcut,
+                icon,
+                tip,
+                checkable=True,
+            )
+            self.tool_group.addAction(act)
+            self.measure_actions[mode] = act
+        self.act_export_measurements = self._action(
+            self.tr("E&xport Measurements…"),
+            lambda: self.measure_panel.export_csv(),
+            None,
+            "table-export",
+            self.tr("Save the measurement list as a CSV file"),
         )
 
     def _create_menus(self) -> None:
@@ -353,6 +422,18 @@ class MainWindow(QMainWindow):
         panels = view_menu.addMenu(self.tr("&Panels"))
         panels.addAction(self.tree_dock.toggleViewAction())
         panels.addAction(self.props_dock.toggleViewAction())
+        panels.addAction(self.measure_dock.toggleViewAction())
+        panels.addAction(self.section_dock.toggleViewAction())
+
+        measure_menu = bar.addMenu(self.tr("&Measure"))
+        measure_menu.addAction(self.act_navigate)
+        measure_menu.addSeparator()
+        for act in self.measure_actions.values():
+            measure_menu.addAction(act)
+        measure_menu.addSeparator()
+        measure_menu.addAction(self.act_export_measurements)
+        measure_menu.addSeparator()
+        measure_menu.addAction(self.act_section)
 
         help_menu = bar.addMenu(self.tr("&Help"))
         help_menu.addAction(self.act_shortcuts)
@@ -377,6 +458,11 @@ class MainWindow(QMainWindow):
         tb.addSeparator()
         for act in (self.act_hide, self.act_isolate, self.act_show_all, self.act_transparent, self.act_color):
             tb.addAction(act)
+        tb.addSeparator()
+        tb.addAction(self.act_navigate)
+        for act in self.measure_actions.values():
+            tb.addAction(act)
+        tb.addAction(self.act_section)
         self.toolbar = tb
 
     def _add_selection_actions(self, menu: QMenu) -> None:
@@ -403,6 +489,34 @@ class MainWindow(QMainWindow):
         self.props_dock.setObjectName("properties_dock")
         self.props_dock.setWidget(self.properties)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.props_dock)
+
+        unit, decimals = self.settings.get("units/length"), int(self.settings.get("units/decimals"))
+        self.measure_panel = MeasurementsPanel([self.act_navigate, *self.measure_actions.values()])
+        self.measure_panel.set_units(unit, decimals)
+        self.measure_panel.unitsChanged.connect(self.set_units)
+        self.measure_panel.minDistanceTargetChanged.connect(self._on_min_distance_target)
+        self.measure_dock = QDockWidget(self.tr("Measurements"), self)
+        self.measure_dock.setObjectName("measurements_dock")
+        self.measure_dock.setWidget(self.measure_panel)
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.measure_dock)
+
+        self.section_panel = SectionPanel()
+        self.section_panel.set_units(unit, decimals)
+        self.section_panel.statusMessage.connect(lambda text: self.statusBar().showMessage(text, 8000))
+        self.section_dock = QDockWidget(self.tr("Section View"), self)
+        self.section_dock.setObjectName("section_dock")
+        self.section_dock.setWidget(self.section_panel)
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.section_dock)
+        self.tabifyDockWidget(self.measure_dock, self.section_dock)
+        self.measure_dock.raise_()
+        self.act_section = self.section_dock.toggleViewAction()
+        self.act_section.setText(self.tr("&Section View"))
+        self.act_section.setIcon(tool_icon("scissors"))
+        self.act_section.setProperty("icon_name", "scissors")
+        self.act_section.setShortcut(QKeySequence("S"))
+        self.act_section.setToolTip(self.tr("Show the section planes panel (S)"))
+        self.act_section.setStatusTip(self.tr("Cut the model with up to three planes"))
+        self.addAction(self.act_section)
 
     def _create_statusbar(self) -> None:
         sb = self.statusBar()
@@ -438,6 +552,12 @@ class MainWindow(QMainWindow):
                     [self.tree_dock, self.props_dock], [260, 380], Qt.Orientation.Horizontal
                 ),
             )
+            QTimer.singleShot(
+                0,
+                lambda: self.resizeDocks(
+                    [self.props_dock, self.measure_dock], [380, 320], Qt.Orientation.Vertical
+                ),
+            )
 
     def closeEvent(self, event) -> None:
         self.loader.cancel_all()
@@ -470,6 +590,12 @@ class MainWindow(QMainWindow):
         tab.scene.selectionChanged.connect(lambda refs, t=tab: self._on_view_selection(t, refs))
         tab.scene.documentsChanged.connect(lambda t=tab: self._on_scene_changed(t))
         tab.scene.visibilityChanged.connect(self._update_actions)
+        tab.scene.visibilityChanged.connect(lambda *_, t=tab: t.section.update_outlines())
+        tab.measure_tool.hint.connect(lambda text, t=tab: self._on_tool_hint(t, text))
+        tab.measure_tool.min_distance_target = self.measure_panel.target.currentData()
+        tab.measurements.set_units(
+            self.settings.get("units/length"), int(self.settings.get("units/decimals"))
+        )
         index = self.tabs.addTab(tab, tab.title())
         self.tabs.setCurrentIndex(index)
         self.stack.setCurrentWidget(self.tabs)
@@ -504,6 +630,13 @@ class MainWindow(QMainWindow):
 
     def _on_tab_changed(self, index: int) -> None:
         tab = self.current_tab()
+        for other in self._all_tabs():
+            if other is not tab:
+                other.measure_tool.deactivate()
+        self.measure_panel.set_measurements(tab.measurements if tab else None, tab.title() if tab else "")
+        self.section_panel.set_manager(tab.section if tab else None, tab.face_tool if tab else None)
+        if tab is not None:
+            self.set_measure_mode(self._measure_mode)
         self.tree_panel.set_scene(tab.scene if tab else None)
         self.properties.show_refs(tab.scene if tab else None, tab.scene.selected if tab else [])
         self._update_window_title()
@@ -527,8 +660,12 @@ class MainWindow(QMainWindow):
             *self.display_actions.values(),
             self.act_show_all,
             self.act_invert,
+            *self.measure_actions.values(),
         ]:
             act.setEnabled(has_tab)
+        self.act_export_measurements.setEnabled(
+            bool(self.current_tab() and self.current_tab().measurements.items)
+        )
         tab = self.current_tab()
         selected = bool(tab and tab.scene.selected)
         for act in (
@@ -539,9 +676,9 @@ class MainWindow(QMainWindow):
             self.act_color,
             self.act_reset_color,
             self.act_zoom_selected,
-            self.act_clear_selection,
         ):
             act.setEnabled(selected)
+        self.act_clear_selection.setEnabled(has_tab)
         if selected and tab.scene.is_transparent(tab.scene.selected):
             self.act_transparent.setText(self.tr("Make &Opaque"))
         else:
@@ -814,8 +951,24 @@ class MainWindow(QMainWindow):
         if tab := self.current_tab():
             tab.viewer.fit_objects(tab.scene.objects(tab.scene.selected))
 
+    def escape(self) -> None:
+        """Esc: cancel the current measurement, stop measuring, or deselect everything."""
+        tab = self.current_tab()
+        if tab is not None and tab.face_tool in tab.viewer.tools:
+            tab.face_tool.stop()
+            self.section_panel.face_button.setChecked(False)
+            return
+        if tab is not None and tab.measure_tool.active:
+            if tab.measure_tool.picks:
+                tab.measure_tool.reset()
+                self._on_tool_hint(tab, tab.measure_tool.step_hint())
+            else:
+                self.set_measure_mode(None)
+            return
+        self.clear_selection()
+
     def clear_selection(self) -> None:
-        """Deselect everything (Esc)."""
+        """Deselect everything."""
         if tab := self.current_tab():
             tab.scene.select([])
             view = self.tree_panel.current_view()
@@ -830,8 +983,59 @@ class MainWindow(QMainWindow):
             return
         set_mesh_units(tab.documents[doc_index], unit)
         tab.scene.geometry_changed(doc_index)
+        tab.section.invalidate_bbox()
         self.properties.refresh()
         self.statusBar().showMessage(self.tr("File units set to %1").replace("%1", unit), 5000)
+
+    # ------------------------------------------------------------------ measuring
+    _measure_mode: Optional[str] = None
+
+    def set_measure_mode(self, mode: Optional[str]) -> None:
+        """Start a measuring tool (one of :data:`MODES`), or go back to navigating (None)."""
+        self._measure_mode = mode
+        (self.measure_actions[mode] if mode else self.act_navigate).setChecked(True)
+        tab = self.current_tab()
+        if mode is None:
+            if tab is not None:
+                tab.measure_tool.deactivate()
+            self.tool_label.setText(self.tr("Navigate"))
+            self.show_hint()
+            return
+        self.tool_label.setText(self.measure_actions[mode].text().replace("&", ""))
+        if tab is None:
+            return
+        tab.scene.select([])
+        tab.measure_tool.activate(mode)
+        if self.measure_dock.isHidden():
+            self.measure_dock.show()
+        self.measure_dock.raise_()
+
+    def _on_tool_hint(self, tab: DocumentTab, text: str) -> None:
+        if tab is self.current_tab():
+            self.statusBar().showMessage(text)
+            self._update_actions()
+
+    def _on_min_distance_target(self, target: str) -> None:
+        for tab in self._all_tabs():
+            tab.measure_tool.min_distance_target = target
+            tab.measure_tool.reset()
+        tab = self.current_tab()
+        if tab is not None and tab.measure_tool.active:
+            self._on_tool_hint(tab, tab.measure_tool.step_hint())
+
+    def set_units(self, unit: str, decimals: int) -> None:
+        """Change the display unit and decimals everywhere (saved in the settings)."""
+        self.settings.set("units/length", unit)
+        self.settings.set("units/decimals", decimals)
+        self._apply_units()
+
+    def _apply_units(self) -> None:
+        unit, decimals = self.settings.get("units/length"), int(self.settings.get("units/decimals"))
+        self.properties.set_units(unit, decimals)
+        self.measure_panel.set_units(unit, decimals)
+        self.section_panel.set_units(unit, decimals)
+        for tab in self._all_tabs():
+            tab.measurements.set_units(unit, decimals)
 
     # ------------------------------------------------------------------ settings and theme
     def show_settings(self) -> None:
@@ -854,7 +1058,7 @@ class MainWindow(QMainWindow):
         preset = self.settings.get("view/mouse_preset")
         for tab in self._all_tabs():
             tab.viewer.set_mouse_preset(preset)
-        self.properties.set_units(self.settings.get("units/length"), int(self.settings.get("units/decimals")))
+        self._apply_units()
         mode = self.settings.get("view/display_mode")
         if mode in self.display_actions:
             self.display_actions[mode].setChecked(True)

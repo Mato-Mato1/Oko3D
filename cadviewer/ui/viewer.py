@@ -18,6 +18,7 @@ from OCC.Core.AIS import (
     AIS_MouseGesture_Zoom,
     AIS_RotationMode_CameraAt,
     AIS_Shaded,
+    AIS_Shape,
     AIS_ViewController,
     AIS_ViewCube,
     AIS_WireFrame,
@@ -43,9 +44,11 @@ from OCC.Core.Graphic3d import (
     Graphic3d_Camera,
     Graphic3d_MaterialAspect,
     Graphic3d_NameOfMaterial_Satin,
+    Graphic3d_SequenceOfHClipPlane,
     Graphic3d_TMF_TriedronPers,
     Graphic3d_TransformPers,
     Graphic3d_Vec2i,
+    Graphic3d_ZLayerId_Topmost,
 )
 from OCC.Core.Prs3d import (
     Prs3d_DatumParts_XAxis,
@@ -56,7 +59,7 @@ from OCC.Core.Prs3d import (
     Prs3d_TypeOfHighlight_Selected,
 )
 from OCC.Core.Quantity import Quantity_Color, Quantity_TOC_sRGB
-from OCC.Core.TopAbs import TopAbs_FACE
+from OCC.Core.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_VERTEX
 from OCC.Core.TopExp import topexp
 from OCC.Core.TopTools import TopTools_IndexedMapOfShape
 from OCC.Core.V3d import (
@@ -75,7 +78,7 @@ from OCC.Core.V3d import (
     V3d_Zneg,
     V3d_Zpos,
 )
-from PySide6.QtCore import QCoreApplication, QPoint, Qt, QTimer, Signal
+from PySide6.QtCore import QCoreApplication, QPoint, QPointF, Qt, QTimer, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent, QWheelEvent
 from PySide6.QtWidgets import QWidget
 
@@ -176,6 +179,68 @@ class SceneObject:
     transparent: bool = False
 
 
+class ViewerTool:
+    """Base class for interactive tools (measuring, section dragging).
+
+    Tools get mouse input before the navigation. A tool that returns True from
+    :meth:`mouse_press` receives the whole drag (move and release) and the view does not
+    rotate. Tools with ``wants_clicks`` receive left clicks in :meth:`click`; clicking
+    then does not select parts.
+    """
+
+    wants_clicks = False
+
+    def mouse_press(self, viewer: "ViewerWidget", pos: QPoint, event: QMouseEvent) -> bool:
+        """Return True to take over this drag."""
+        return False
+
+    def mouse_move(self, viewer: "ViewerWidget", pos: QPoint, event: QMouseEvent) -> None:
+        """Mouse moved during a drag taken over by this tool."""
+
+    def mouse_release(self, viewer: "ViewerWidget", pos: QPoint, event: QMouseEvent) -> None:
+        """Drag taken over by this tool ended."""
+
+    def click(self, viewer: "ViewerWidget", pos: QPoint, modifiers: Qt.KeyboardModifier) -> None:
+        """Left click without dragging (only for tools with ``wants_clicks``)."""
+
+    def hover(self, viewer: "ViewerWidget", pos: QPoint) -> None:
+        """Mouse rests over the view (no button pressed)."""
+
+    def leave(self, viewer: "ViewerWidget") -> None:
+        """Mouse left the view."""
+
+    def key_press(self, viewer: "ViewerWidget", event) -> bool:
+        """Return True if the key was handled (e.g. Esc cancels)."""
+        return False
+
+
+@dataclass
+class Detection:
+    """What lies under the mouse cursor.
+
+    Attributes:
+        obj: Model object (None for overlays).
+        overlay: Pickable overlay (e.g. section cut edges), or None.
+        sub: Detected sub-shape (vertex, edge or face) in global coordinates.
+        point: 3D point under the cursor (mm).
+    """
+
+    obj: Optional["SceneObject"]
+    overlay: Optional[object]
+    sub: Optional[object]
+    point: Optional[tuple[float, float, float]]
+
+
+_DEFAULT_SCHEME_KEYS = [
+    Aspect_VKeyMouse_LeftButton,
+    Aspect_VKeyMouse_LeftButton | Aspect_VKeyFlags_ALT,
+    Aspect_VKeyMouse_LeftButton | Aspect_VKeyFlags_SHIFT,
+    Aspect_VKeyMouse_LeftButton | Aspect_VKeyFlags_CTRL,
+    Aspect_VKeyMouse_LeftButton | Aspect_VKeyFlags_ALT | Aspect_VKeyFlags_SHIFT,
+    Aspect_VKeyMouse_LeftButton | Aspect_VKeyFlags_CTRL | Aspect_VKeyFlags_SHIFT,
+]
+
+
 class ViewerWidget(QWidget):
     """Qt widget showing an OpenCASCADE 3D view.
 
@@ -221,6 +286,18 @@ class ViewerWidget(QWidget):
         self._cursor_timer.setInterval(40)
         self._cursor_timer.timeout.connect(self._update_cursor_position)
         self._last_mouse = QPoint()
+        self._tools: list[ViewerTool] = []
+        self._drag_tool: Optional[ViewerTool] = None
+        self._saved_schemes: Optional[dict[int, int]] = None
+        self._subshape_picking = False
+        self._pick_vertices = True
+        self._overlays: dict[int, object] = {}  # hash -> AIS object
+        self._pickable_overlays: dict[int, object] = {}
+        self._clip_planes: list = []
+        self._hover_timer = QTimer(self)
+        self._hover_timer.setSingleShot(True)
+        self._hover_timer.setInterval(25)
+        self._hover_timer.timeout.connect(self._hover)
 
     # ------------------------------------------------------------------ setup
     @property
@@ -402,6 +479,11 @@ class ViewerWidget(QWidget):
         if not self.initialized:
             return
         self._press_pos = event.position().toPoint()
+        if event.button() == Qt.MouseButton.LeftButton:
+            for tool in reversed(self._tools):
+                if tool.mouse_press(self, event.position().toPoint(), event):
+                    self._drag_tool = tool
+                    return
         if event.button() == Qt.MouseButton.RightButton:
             self._right_press = event.position().toPoint()
         self._vc.PressMouseButton(
@@ -415,6 +497,16 @@ class ViewerWidget(QWidget):
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
         if not self.initialized:
             return
+        if self._drag_tool is not None:
+            tool, self._drag_tool = self._drag_tool, None
+            tool.mouse_release(self, event.position().toPoint(), event)
+            self.update()
+            return
+        click_tool = None
+        if event.button() == Qt.MouseButton.LeftButton and self._press_pos is not None:
+            moved = (event.position().toPoint() - self._press_pos).manhattanLength()
+            if moved <= 4:
+                click_tool = next((t for t in reversed(self._tools) if t.wants_clicks), None)
         if event.button() == Qt.MouseButton.RightButton and self._right_press is not None:
             moved = (event.position().toPoint() - self._right_press).manhattanLength()
             self._right_press = None
@@ -426,6 +518,8 @@ class ViewerWidget(QWidget):
             self._qt_modifiers(event.modifiers()),
             False,
         )
+        if click_tool is not None:
+            click_tool.click(self, event.position().toPoint(), event.modifiers())
         self.update()  # clicks are processed (selection, view cube) on the next paint
 
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:
@@ -445,6 +539,10 @@ class ViewerWidget(QWidget):
         if not self.initialized:
             return
         self._last_mouse = event.position().toPoint()
+        if self._drag_tool is not None:
+            self._drag_tool.mouse_move(self, self._last_mouse, event)
+            self.update()
+            return
         if self._vc.UpdateMousePosition(
             self._pos(event),
             self._qt_buttons(event.buttons()),
@@ -454,6 +552,8 @@ class ViewerWidget(QWidget):
             self.update()
         if event.buttons() == Qt.MouseButton.NoButton and not self._cursor_timer.isActive():
             self._cursor_timer.start()
+        if event.buttons() == Qt.MouseButton.NoButton and self._tools:
+            self._hover_timer.start()
 
     def wheelEvent(self, event: QWheelEvent) -> None:
         if not self.initialized:
@@ -467,6 +567,215 @@ class ViewerWidget(QWidget):
     def leaveEvent(self, event) -> None:
         super().leaveEvent(event)
         self.cursorPosition.emit(None)
+        self._hover_timer.stop()
+        for tool in list(self._tools):
+            tool.leave(self)
+
+    def keyPressEvent(self, event) -> None:
+        for tool in reversed(self._tools):
+            if tool.key_press(self, event):
+                event.accept()
+                return
+        super().keyPressEvent(event)
+
+    def _hover(self) -> None:
+        if not self.initialized or self._drag_tool is not None:
+            return
+        for tool in list(self._tools):
+            tool.hover(self, self._last_mouse)
+
+    # ------------------------------------------------------------------ tools
+    @property
+    def tools(self) -> list[ViewerTool]:
+        """Active tools (the last one gets input first)."""
+        return list(self._tools)
+
+    def add_tool(self, tool: ViewerTool) -> None:
+        """Activate a tool."""
+        if tool not in self._tools:
+            self._tools.append(tool)
+        self._update_selection_schemes()
+
+    def remove_tool(self, tool: ViewerTool) -> None:
+        """Deactivate a tool."""
+        if tool in self._tools:
+            self._tools.remove(tool)
+        if self._drag_tool is tool:
+            self._drag_tool = None
+        self._update_selection_schemes()
+
+    def _update_selection_schemes(self) -> None:
+        """Clicks select parts unless a tool takes the clicks."""
+        schemes = self._vc.ChangeMouseSelectionSchemes()
+        if any(t.wants_clicks for t in self._tools):
+            if self._saved_schemes is None:
+                self._saved_schemes = {k: schemes.Find(k) for k in _DEFAULT_SCHEME_KEYS if schemes.IsBound(k)}
+                schemes.Clear()
+        elif self._saved_schemes is not None:
+            for key, scheme in self._saved_schemes.items():
+                schemes.Bind(key, scheme)
+            self._saved_schemes = None
+
+    def set_subshape_picking(self, enabled: bool, vertices: bool = True) -> None:
+        """Pick vertices, edges and faces (measuring) instead of whole parts.
+
+        Args:
+            enabled: Pick sub-shapes (True) or whole parts (False).
+            vertices: Also pick vertices (point measurements); off, clicks on a
+                corner pick the edge or face there instead.
+        """
+        self._subshape_picking = enabled
+        self._pick_vertices = vertices
+        if self.initialized:
+            for obj in self._objects:
+                self._apply_picking(obj.ais)
+            vertex_mode = AIS_Shape.SelectionMode(TopAbs_VERTEX)
+            for ais in self._pickable_overlays.values():
+                if vertices:
+                    self._display.Context.Activate(ais, vertex_mode, False)
+                else:
+                    self._display.Context.Deactivate(ais, vertex_mode)
+            self._display.Context.ClearDetected(False)
+            self.redraw(full=False)
+
+    def _apply_picking(self, ais) -> None:
+        ctx = self._display.Context
+        if self._subshape_picking:
+            ctx.Deactivate(ais, 0)
+            for kind in (TopAbs_VERTEX, TopAbs_EDGE, TopAbs_FACE):
+                if kind == TopAbs_VERTEX and not self._pick_vertices:
+                    ctx.Deactivate(ais, AIS_Shape.SelectionMode(kind))
+                else:
+                    ctx.Activate(ais, AIS_Shape.SelectionMode(kind), False)
+        else:
+            for kind in (TopAbs_VERTEX, TopAbs_EDGE, TopAbs_FACE):
+                ctx.Deactivate(ais, AIS_Shape.SelectionMode(kind))
+            ctx.Activate(ais, 0, False)
+
+    def detect(self, pos: QPoint) -> Optional[Detection]:
+        """What is under a widget position: object, sub-shape and 3D point."""
+        if not self.initialized:
+            return None
+        ratio = self.devicePixelRatioF()
+        x, y = int(pos.x() * ratio), int(pos.y() * ratio)
+        ctx, view = self._display.Context, self._display.View
+        ctx.MoveTo(x, y, view, False)
+        if not ctx.HasDetected():
+            return None
+        io = ctx.DetectedInteractive()
+        if self._is_view_cube(io):
+            return None
+        key = hash(io)
+        obj = self._by_hash.get(key)
+        overlay = self._pickable_overlays.get(key)
+        if obj is None and overlay is None:
+            return None
+        sub = ctx.DetectedShape() if ctx.HasDetectedShape() else None
+        pnt = gp_Pnt()
+        point = None
+        if self._vc.PickPoint(pnt, ctx, view, Graphic3d_Vec2i(x, y), False):
+            point = (pnt.X(), pnt.Y(), pnt.Z())
+        return Detection(obj=obj, overlay=overlay, sub=sub, point=point)
+
+    def project(self, point) -> Optional[QPointF]:
+        """Widget position of a 3D point (mm)."""
+        if not self.initialized:
+            return None
+        xp, yp = self._display.View.Convert(float(point[0]), float(point[1]), float(point[2]))
+        ratio = self.devicePixelRatioF()
+        return QPointF(xp / ratio, yp / ratio)
+
+    def ray(self, pos: QPoint) -> Optional[tuple[tuple[float, float, float], tuple[float, float, float]]]:
+        """Viewing ray (origin, unit direction) through a widget position."""
+        if not self.initialized:
+            return None
+        ratio = self.devicePixelRatioF()
+        x, y, z, dx, dy, dz = self._display.View.ConvertWithProj(int(pos.x() * ratio), int(pos.y() * ratio))
+        return (x, y, z), (dx, dy, dz)
+
+    def view_direction(self) -> tuple[float, float, float]:
+        """Unit vector from the eye towards the scene."""
+        cam = self._display.View.Camera()
+        d = cam.Direction()
+        return (d.X(), d.Y(), d.Z())
+
+    def pixel_size(self, point) -> float:
+        """Approximate size in mm of one screen pixel at a 3D point."""
+        p0 = self.project(point)
+        if p0 is None:
+            return 1.0
+        ray0 = self.ray(QPoint(int(p0.x()), int(p0.y())))
+        ray1 = self.ray(QPoint(int(p0.x()) + 20, int(p0.y())))
+        if ray0 is None or ray1 is None:
+            return 1.0
+        import numpy as np
+
+        return float(np.linalg.norm(np.subtract(ray1[0], ray0[0]))) / 20.0 or 1.0
+
+    # ------------------------------------------------------------------ overlays
+    def add_overlay(
+        self, ais, pickable: bool = False, topmost: bool = True, clip: bool = False, redraw: bool = True
+    ) -> None:
+        """Show a helper object (labels, markers, section outlines).
+
+        Overlays are drawn on top of the model unless ``topmost`` is False, are not
+        selectable unless ``pickable`` (then their vertices and edges can be picked
+        by tools), and ignore section planes unless ``clip``.
+        """
+
+        def do() -> None:
+            ctx = self._display.Context
+            key = hash(ais)
+            self._overlays[key] = ais
+            ctx.Display(ais, False)
+            if topmost:
+                ctx.SetZLayer(ais, Graphic3d_ZLayerId_Topmost)
+            ctx.Deactivate(ais)
+            if pickable:
+                self._pickable_overlays[key] = ais
+                if self._pick_vertices:
+                    ctx.Activate(ais, AIS_Shape.SelectionMode(TopAbs_VERTEX), False)
+                ctx.Activate(ais, AIS_Shape.SelectionMode(TopAbs_EDGE), False)
+            if clip:
+                self._set_object_clip_planes(ais)
+            if redraw:
+                self.redraw()
+
+        self._run_when_ready(do)
+
+    def remove_overlay(self, ais) -> None:
+        """Remove a helper object."""
+        key = hash(ais)
+        self._overlays.pop(key, None)
+        self._pickable_overlays.pop(key, None)
+        if self.initialized:
+            self._display.Context.Remove(ais, False)
+            self.redraw()
+
+    def update_overlay(self, ais) -> None:
+        """Redraw a helper object after changing it."""
+        if self.initialized and hash(ais) in self._overlays:
+            self._display.Context.Redisplay(ais, False, True)
+            self.redraw()
+
+    # ------------------------------------------------------------------ section planes
+    def set_clip_planes(self, planes: list) -> None:
+        """Clip all model objects with these Graphic3d_ClipPlane objects."""
+        self._clip_planes = list(planes)
+        if self.initialized:
+            for obj in self._objects:
+                self._set_object_clip_planes(obj.ais)
+            self.redraw()
+
+    def _set_object_clip_planes(self, ais, planes: Optional[list] = None) -> None:
+        seq = Graphic3d_SequenceOfHClipPlane()
+        for plane in self._clip_planes if planes is None else planes:
+            seq.Append(plane)
+        ais.SetClipPlanes(seq)
+
+    def clip_overlay(self, ais, planes: list) -> None:
+        """Clip a helper object with some of the section planes (no redraw)."""
+        self._run_when_ready(lambda: self._set_object_clip_planes(ais, planes))
 
     # ------------------------------------------------------------------ drag & drop
     def dragEnterEvent(self, event: QDragEnterEvent) -> None:
@@ -586,6 +895,10 @@ class ViewerWidget(QWidget):
             self._by_hash[hash(ais)] = obj
             self._apply_display_mode(obj)
             ctx.Display(ais, False)
+            if self._clip_planes:
+                self._set_object_clip_planes(ais)
+            if self._subshape_picking:
+                self._apply_picking(ais)
         if fit:
             self.fit_all()
         self.redraw()
