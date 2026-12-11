@@ -28,6 +28,10 @@
         <translation>Ikone orodne vrstice: Tabler Icons (licenca MIT).</translation>
     </message>
     <message>
+        <source>Free software under the MIT licence: anyone may use, change and share it.</source>
+        <translation>Prosta programska oprema pod licenco MIT: vsakdo jo sme uporabljati, spreminjati in deliti.</translation>
+    </message>
+    <message>
         <source>Licences…</source>
         <translation>Licence…</translation>
     </message>
@@ -292,7 +296,7 @@
         <translation>Odpri mapo &amp;dnevnikov</translation>
     </message>
     <message>
-        <source>Show the folder with the program&apos;s log files</source>
+        <source>Show the folder with the program's log files</source>
         <translation>Prikaži mapo z dnevniškimi datotekami programa</translation>
     </message>
     <message>
@@ -458,12 +462,7 @@ Podprti formati:
     </message>
     <message numerus="yes">
         <source>%n match(es)</source>
-        <translation>
-            <numerusform>%n zadetek</numerusform>
-            <numerusform>%n zadetka</numerusform>
-            <numerusform>%n zadetki</numerusform>
-            <numerusform>%n zadetkov</numerusform>
-        </translation>
+        <translation><numerusform>%n zadetek</numerusform><numerusform>%n zadetka</numerusform><numerusform>%n zadetki</numerusform><numerusform>%n zadetkov</numerusform></translation>
     </message>
     <message>
         <source>No matches</source>
@@ -565,12 +564,7 @@ Podprti formati:
     </message>
     <message numerus="yes">
         <source>&lt;b&gt;%n items selected&lt;/b&gt;</source>
-        <translation>
-            <numerusform>&lt;b&gt;%n izbran element&lt;/b&gt;</numerusform>
-            <numerusform>&lt;b&gt;%n izbrana elementa&lt;/b&gt;</numerusform>
-            <numerusform>&lt;b&gt;%n izbrani elementi&lt;/b&gt;</numerusform>
-            <numerusform>&lt;b&gt;%n izbranih elementov&lt;/b&gt;</numerusform>
-        </translation>
+        <translation><numerusform>&lt;b&gt;%n izbran element&lt;/b&gt;</numerusform><numerusform>&lt;b&gt;%n izbrana elementa&lt;/b&gt;</numerusform><numerusform>&lt;b&gt;%n izbrani elementi&lt;/b&gt;</numerusform><numerusform>&lt;b&gt;%n izbranih elementov&lt;/b&gt;</numerusform></translation>
     </message>
     <message>
         <source>Source file</source>
@@ -590,12 +584,7 @@ Podprti formati:
     </message>
     <message numerus="yes">
         <source>Calculate properties of %n parts</source>
-        <translation>
-            <numerusform>Izračunaj lastnosti %n dela</numerusform>
-            <numerusform>Izračunaj lastnosti %n delov</numerusform>
-            <numerusform>Izračunaj lastnosti %n delov</numerusform>
-            <numerusform>Izračunaj lastnosti %n delov</numerusform>
-        </translation>
+        <translation><numerusform>Izračunaj lastnosti %n dela</numerusform><numerusform>Izračunaj lastnosti %n delov</numerusform><numerusform>Izračunaj lastnosti %n delov</numerusform><numerusform>Izračunaj lastnosti %n delov</numerusform></translation>
     </message>
     <message>
         <source>mm (assumed – mesh files have no units)</source>
@@ -870,7 +859,7 @@ Podprti formati:
     <name>core</name>
     <message>
         <source>All supported files ({patterns})</source>
-        <extracomment>Human readable format name, e.g. &quot;STEP&quot;. Lower-case extensions including the dot, e.g. (&quot;.step&quot;, &quot;.stp&quot;). Kind of model this importer produces. Model kinds this exporter accepts as input.</extracomment>
+        <extracomment>Human readable format name, e.g. "STEP". Lower-case extensions including the dot, e.g. (".step", ".stp"). Kind of model this importer produces. Model kinds this exporter accepts as input.</extracomment>
         <translation>Vse podprte datoteke ({patterns})</translation>
     </message>
     <message>
@@ -878,7 +867,7 @@ Podprti formati:
         <translation>Vse datoteke (*)</translation>
     </message>
     <message>
-        <source>The file type &apos;{type}&apos; is not supported.
+        <source>The file type '{type}' is not supported.
 
 Supported formats:
 {formats}</source>
@@ -894,7 +883,7 @@ Podprti formati:
 {path}</translation>
     </message>
     <message>
-        <source>&apos;{name}&apos; could not be read as a BREP file. The file may be damaged.</source>
+        <source>'{name}' could not be read as a BREP file. The file may be damaged.</source>
         <translation>»{name}« ni bilo mogoče prebrati kot datoteko BREP. Datoteka je morda poškodovana.</translation>
     </message>
     <message>
@@ -906,7 +895,7 @@ Podprti formati:
         <translation>Končano</translation>
     </message>
     <message>
-        <source>&apos;{name}&apos; could not be read as a DXF file. The file may be damaged.
+        <source>'{name}' could not be read as a DXF file. The file may be damaged.
 
 Details: {details}</source>
         <translation>»{name}« ni bilo mogoče prebrati kot datoteko DXF. Datoteka je morda poškodovana.
@@ -918,7 +907,7 @@ Podrobnosti: {details}</translation>
         <translation>Pretvarjanje risbe</translation>
     </message>
     <message>
-        <source>&apos;{name}&apos; contains no drawable 2D geometry.</source>
+        <source>'{name}' contains no drawable 2D geometry.</source>
         <translation>»{name}« ne vsebuje 2D-geometrije, ki bi jo bilo mogoče prikazati.</translation>
     </message>
     <message>
@@ -926,7 +915,7 @@ Podrobnosti: {details}</translation>
         <translation>{count} elementov DXF (besedila, slike, …) ni prikazanih.</translation>
     </message>
     <message>
-        <source>&apos;{name}&apos; could not be read as a {format} file. The file may be damaged.
+        <source>'{name}' could not be read as a {format} file. The file may be damaged.
 
 Details: {details}</source>
         <translation>»{name}« ni bilo mogoče prebrati kot datoteko {format}. Datoteka je morda poškodovana.
@@ -934,11 +923,11 @@ Details: {details}</source>
 Podrobnosti: {details}</translation>
     </message>
     <message>
-        <source>Skipped non-mesh element &apos;{name}&apos; (points or lines).</source>
+        <source>Skipped non-mesh element '{name}' (points or lines).</source>
         <translation>Element »{name}« je izpuščen (točke ali črte, ni mreža).</translation>
     </message>
     <message>
-        <source>&apos;{name}&apos; contains no triangles.</source>
+        <source>'{name}' contains no triangles.</source>
         <translation>»{name}« ne vsebuje trikotnikov.</translation>
     </message>
     <message>
@@ -950,11 +939,11 @@ Podrobnosti: {details}</translation>
         <translation>Prenos modela</translation>
     </message>
     <message>
-        <source>Not enough memory to open &apos;{name}&apos;.</source>
+        <source>Not enough memory to open '{name}'.</source>
         <translation>Za odpiranje »{name}« ni dovolj pomnilnika.</translation>
     </message>
     <message>
-        <source>An unexpected error occurred while reading &apos;{name}&apos;: {details}</source>
+        <source>An unexpected error occurred while reading '{name}': {details}</source>
         <translation>Med branjem »{name}« je prišlo do nepričakovane napake: {details}</translation>
     </message>
     <message>
@@ -962,7 +951,7 @@ Podrobnosti: {details}</translation>
         <translation>Začetek uvoza {name}</translation>
     </message>
     <message>
-        <source>Reading &apos;{name}&apos; stopped unexpectedly (exit code {code}). The file is probably damaged or uses features that are not supported.</source>
+        <source>Reading '{name}' stopped unexpectedly (exit code {code}). The file is probably damaged or uses features that are not supported.</source>
         <translation>Branje »{name}« se je nepričakovano ustavilo (izhodna koda {code}). Datoteka je verjetno poškodovana ali uporablja nepodprte funkcije.</translation>
     </message>
     <message>
@@ -974,7 +963,7 @@ Podrobnosti: {details}</translation>
         <translation>Izdelava mreže za prikaz ({done}/{total})</translation>
     </message>
     <message>
-        <source>&apos;{name}&apos; could not be read as a {format} file. The file may be damaged or not a valid file of this type.</source>
+        <source>'{name}' could not be read as a {format} file. The file may be damaged or not a valid file of this type.</source>
         <translation>»{name}« ni bilo mogoče prebrati kot datoteko {format}. Datoteka je morda poškodovana ali ni veljavna datoteka te vrste.</translation>
     </message>
     <message>
@@ -982,7 +971,7 @@ Podrobnosti: {details}</translation>
         <translation>Pretvarjanje geometrije</translation>
     </message>
     <message>
-        <source>The geometry in &apos;{name}&apos; could not be converted.</source>
+        <source>The geometry in '{name}' could not be converted.</source>
         <translation>Geometrije v »{name}« ni bilo mogoče pretvoriti.</translation>
     </message>
     <message>
@@ -990,7 +979,7 @@ Podrobnosti: {details}</translation>
         <translation>Branje strukture sestava</translation>
     </message>
     <message>
-        <source>&apos;{name}&apos; contains no displayable geometry.</source>
+        <source>'{name}' contains no displayable geometry.</source>
         <translation>»{name}« ne vsebuje geometrije, ki bi jo bilo mogoče prikazati.</translation>
     </message>
     <message>

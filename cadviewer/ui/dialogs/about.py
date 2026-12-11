@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
 
 from cadviewer.app_info import APP_NAME, AUTHOR, VERSION
 from cadviewer.ui.icons import app_pixmap
-from cadviewer.utils.paths import package_resources
+from cadviewer.utils.paths import package_resources, resource_root
 
 
 def library_versions() -> list[tuple[str, str]]:
@@ -62,9 +62,10 @@ class AboutDialog(QDialog):
         purpose = self.tr("A viewer for open 3D CAD formats. Opened files are never modified.")
         built = self.tr("Built with free, open-source software:")
         icons = self.tr("Toolbar icons: Tabler Icons (MIT licence).")
+        own = self.tr("Free software under the MIT licence: anyone may use, change and share it.")
         text = QLabel(
             f"<h2>{APP_NAME}</h2><p>{version}</p><p><b>{ideas}</b></p><p>{purpose}</p>"
-            f"<p>{built}</p><table>{libs}</table><p>{icons}</p>"
+            f"<p>{built}</p><table>{libs}</table><p>{icons}</p><p>{own}</p>"
         )
         text.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         text.setWordWrap(True)
@@ -93,12 +94,15 @@ class LicencesDialog(QDialog):
         self.setWindowTitle(self.tr("Open-Source Licences"))
         folder = package_resources() / "licenses"
         self._files: list[Path] = [folder / "THIRD_PARTY_NOTICES.md", folder / "PACKAGES.txt"]
+        own = resource_root() / "LICENSE"
+        if own.is_file():
+            self._files.insert(0, own)
         self._files += sorted((folder / "texts").glob("*.txt"))
         self._files = [f for f in self._files if f.is_file()]
         layout = QHBoxLayout(self)
         self.list = QListWidget()
         for f in self._files:
-            self.list.addItem(f.stem.replace("_", " "))
+            self.list.addItem("CAD Viewer (MIT)" if f.name == "LICENSE" else f.stem.replace("_", " "))
         self.list.setMaximumWidth(220)
         self.view = QTextBrowser()
         self.view.setOpenExternalLinks(True)

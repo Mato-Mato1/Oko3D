@@ -157,6 +157,10 @@ A new language needs a new `cadviewer_<code>.ts` file and an entry in `LANGUAGES
 
 ## 6. Licences
 
+CAD Viewer itself is free software under the **MIT licence** (see `LICENSE`): anyone
+may use, change and share it, also commercially, as long as the licence text is kept.
+
+
 CAD Viewer only uses free, open-source components. **Help > About > Licences** shows the
 list of components (`cadviewer/resources/licenses/THIRD_PARTY_NOTICES.md`), every
 licence text and the full package list of the build environment. Before a release,

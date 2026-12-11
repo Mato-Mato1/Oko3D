@@ -28,6 +28,10 @@
         <translation>Symbole der Werkzeugleiste: Tabler Icons (MIT-Lizenz).</translation>
     </message>
     <message>
+        <source>Free software under the MIT licence: anyone may use, change and share it.</source>
+        <translation>Freie Software unter der MIT-Lizenz: Jeder darf sie nutzen, ändern und weitergeben.</translation>
+    </message>
+    <message>
         <source>Licences…</source>
         <translation>Lizenzen…</translation>
     </message>
@@ -292,7 +296,7 @@
         <translation>&amp;Protokollordner öffnen</translation>
     </message>
     <message>
-        <source>Show the folder with the program&apos;s log files</source>
+        <source>Show the folder with the program's log files</source>
         <translation>Den Ordner mit den Protokolldateien des Programms anzeigen</translation>
     </message>
     <message>
@@ -458,10 +462,7 @@ Unterstützte Formate:
     </message>
     <message numerus="yes">
         <source>%n match(es)</source>
-        <translation>
-            <numerusform>%n Treffer</numerusform>
-            <numerusform>%n Treffer</numerusform>
-        </translation>
+        <translation><numerusform>%n Treffer</numerusform><numerusform>%n Treffer</numerusform></translation>
     </message>
     <message>
         <source>No matches</source>
@@ -563,10 +564,7 @@ Unterstützte Formate:
     </message>
     <message numerus="yes">
         <source>&lt;b&gt;%n items selected&lt;/b&gt;</source>
-        <translation>
-            <numerusform>&lt;b&gt;%n Element ausgewählt&lt;/b&gt;</numerusform>
-            <numerusform>&lt;b&gt;%n Elemente ausgewählt&lt;/b&gt;</numerusform>
-        </translation>
+        <translation><numerusform>&lt;b&gt;%n Element ausgewählt&lt;/b&gt;</numerusform><numerusform>&lt;b&gt;%n Elemente ausgewählt&lt;/b&gt;</numerusform></translation>
     </message>
     <message>
         <source>Source file</source>
@@ -586,10 +584,7 @@ Unterstützte Formate:
     </message>
     <message numerus="yes">
         <source>Calculate properties of %n parts</source>
-        <translation>
-            <numerusform>Eigenschaften von %n Teil berechnen</numerusform>
-            <numerusform>Eigenschaften von %n Teilen berechnen</numerusform>
-        </translation>
+        <translation><numerusform>Eigenschaften von %n Teil berechnen</numerusform><numerusform>Eigenschaften von %n Teilen berechnen</numerusform></translation>
     </message>
     <message>
         <source>mm (assumed – mesh files have no units)</source>
@@ -864,7 +859,7 @@ Unterstützte Formate:
     <name>core</name>
     <message>
         <source>All supported files ({patterns})</source>
-        <extracomment>Human readable format name, e.g. &quot;STEP&quot;. Lower-case extensions including the dot, e.g. (&quot;.step&quot;, &quot;.stp&quot;). Kind of model this importer produces. Model kinds this exporter accepts as input.</extracomment>
+        <extracomment>Human readable format name, e.g. "STEP". Lower-case extensions including the dot, e.g. (".step", ".stp"). Kind of model this importer produces. Model kinds this exporter accepts as input.</extracomment>
         <translation>Alle unterstützten Dateien ({patterns})</translation>
     </message>
     <message>
@@ -872,7 +867,7 @@ Unterstützte Formate:
         <translation>Alle Dateien (*)</translation>
     </message>
     <message>
-        <source>The file type &apos;{type}&apos; is not supported.
+        <source>The file type '{type}' is not supported.
 
 Supported formats:
 {formats}</source>
@@ -888,7 +883,7 @@ Unterstützte Formate:
 {path}</translation>
     </message>
     <message>
-        <source>&apos;{name}&apos; could not be read as a BREP file. The file may be damaged.</source>
+        <source>'{name}' could not be read as a BREP file. The file may be damaged.</source>
         <translation>„{name}“ konnte nicht als BREP-Datei gelesen werden. Die Datei ist möglicherweise beschädigt.</translation>
     </message>
     <message>
@@ -900,7 +895,7 @@ Unterstützte Formate:
         <translation>Fertig</translation>
     </message>
     <message>
-        <source>&apos;{name}&apos; could not be read as a DXF file. The file may be damaged.
+        <source>'{name}' could not be read as a DXF file. The file may be damaged.
 
 Details: {details}</source>
         <translation>„{name}“ konnte nicht als DXF-Datei gelesen werden. Die Datei ist möglicherweise beschädigt.
@@ -912,7 +907,7 @@ Details: {details}</translation>
         <translation>Zeichnung wird umgewandelt</translation>
     </message>
     <message>
-        <source>&apos;{name}&apos; contains no drawable 2D geometry.</source>
+        <source>'{name}' contains no drawable 2D geometry.</source>
         <translation>„{name}“ enthält keine darstellbare 2D-Geometrie.</translation>
     </message>
     <message>
@@ -920,7 +915,7 @@ Details: {details}</translation>
         <translation>{count} DXF-Elemente (Text, Bilder, …) werden nicht angezeigt.</translation>
     </message>
     <message>
-        <source>&apos;{name}&apos; could not be read as a {format} file. The file may be damaged.
+        <source>'{name}' could not be read as a {format} file. The file may be damaged.
 
 Details: {details}</source>
         <translation>„{name}“ konnte nicht als {format}-Datei gelesen werden. Die Datei ist möglicherweise beschädigt.
@@ -928,11 +923,11 @@ Details: {details}</source>
 Details: {details}</translation>
     </message>
     <message>
-        <source>Skipped non-mesh element &apos;{name}&apos; (points or lines).</source>
+        <source>Skipped non-mesh element '{name}' (points or lines).</source>
         <translation>Element „{name}“ übersprungen (Punkte oder Linien, kein Netz).</translation>
     </message>
     <message>
-        <source>&apos;{name}&apos; contains no triangles.</source>
+        <source>'{name}' contains no triangles.</source>
         <translation>„{name}“ enthält keine Dreiecke.</translation>
     </message>
     <message>
@@ -944,11 +939,11 @@ Details: {details}</translation>
         <translation>Modell wird übertragen</translation>
     </message>
     <message>
-        <source>Not enough memory to open &apos;{name}&apos;.</source>
+        <source>Not enough memory to open '{name}'.</source>
         <translation>Nicht genug Speicher, um „{name}“ zu öffnen.</translation>
     </message>
     <message>
-        <source>An unexpected error occurred while reading &apos;{name}&apos;: {details}</source>
+        <source>An unexpected error occurred while reading '{name}': {details}</source>
         <translation>Beim Lesen von „{name}“ ist ein unerwarteter Fehler aufgetreten: {details}</translation>
     </message>
     <message>
@@ -956,7 +951,7 @@ Details: {details}</translation>
         <translation>Import von {name} wird gestartet</translation>
     </message>
     <message>
-        <source>Reading &apos;{name}&apos; stopped unexpectedly (exit code {code}). The file is probably damaged or uses features that are not supported.</source>
+        <source>Reading '{name}' stopped unexpectedly (exit code {code}). The file is probably damaged or uses features that are not supported.</source>
         <translation>Das Lesen von „{name}“ wurde unerwartet beendet (Exit-Code {code}). Die Datei ist wahrscheinlich beschädigt oder verwendet nicht unterstützte Funktionen.</translation>
     </message>
     <message>
@@ -968,7 +963,7 @@ Details: {details}</translation>
         <translation>Anzeigenetz wird erstellt ({done}/{total})</translation>
     </message>
     <message>
-        <source>&apos;{name}&apos; could not be read as a {format} file. The file may be damaged or not a valid file of this type.</source>
+        <source>'{name}' could not be read as a {format} file. The file may be damaged or not a valid file of this type.</source>
         <translation>„{name}“ konnte nicht als {format}-Datei gelesen werden. Die Datei ist möglicherweise beschädigt oder keine gültige Datei dieses Typs.</translation>
     </message>
     <message>
@@ -976,7 +971,7 @@ Details: {details}</translation>
         <translation>Geometrie wird umgewandelt</translation>
     </message>
     <message>
-        <source>The geometry in &apos;{name}&apos; could not be converted.</source>
+        <source>The geometry in '{name}' could not be converted.</source>
         <translation>Die Geometrie in „{name}“ konnte nicht umgewandelt werden.</translation>
     </message>
     <message>
@@ -984,7 +979,7 @@ Details: {details}</translation>
         <translation>Baugruppenstruktur wird gelesen</translation>
     </message>
     <message>
-        <source>&apos;{name}&apos; contains no displayable geometry.</source>
+        <source>'{name}' contains no displayable geometry.</source>
         <translation>„{name}“ enthält keine darstellbare Geometrie.</translation>
     </message>
     <message>
