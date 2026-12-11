@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import faulthandler
 import logging
 import multiprocessing
 import os
 import sys
+import time
 import traceback
 from pathlib import Path
 
 log = logging.getLogger("cadviewer")
+#: Objects that must live until the program exits (the crash log file).
+_KEEP: list = []
 
 
 def _set_windows_app_id() -> None:
@@ -111,6 +115,16 @@ def main(argv: list[str] | None = None) -> int:
     from cadviewer.utils.paths import log_dir
 
     setup_logging(log_dir())
+    # A crash inside a native library (Qt, OpenCASCADE) bypasses the Python error
+    # handling; faulthandler still writes where it happened into crash.log.
+    try:
+        crash_file = open(log_dir() / "crash.log", "a", encoding="utf-8")  # noqa: SIM115 - open all session
+        crash_file.write(f"\n--- {APP_NAME} started {time.strftime('%Y-%m-%d %H:%M:%S')} ---\n")
+        crash_file.flush()
+        faulthandler.enable(crash_file, all_threads=True)
+        _KEEP.append(crash_file)
+    except OSError:
+        log.warning("Could not open crash.log", exc_info=True)
 
     def excepthook(exc_type, exc, tb) -> None:
         log.critical("Unhandled error", exc_info=(exc_type, exc, tb))

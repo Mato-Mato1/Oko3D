@@ -752,6 +752,23 @@ class ViewerWidget(QWidget):
             self._display.Context.Remove(ais, False)
             self.redraw()
 
+    def set_overlay_visible(self, ais, visible: bool) -> None:
+        """Hide or show a helper object without deleting it."""
+        key = hash(ais)
+        if not self.initialized or key not in self._overlays:
+            return
+        ctx = self._display.Context
+        if visible:
+            ctx.Display(ais, False)
+            ctx.Deactivate(ais)
+            if key in self._pickable_overlays:
+                if self._pick_vertices:
+                    ctx.Activate(ais, AIS_Shape.SelectionMode(TopAbs_VERTEX), False)
+                ctx.Activate(ais, AIS_Shape.SelectionMode(TopAbs_EDGE), False)
+        else:
+            ctx.Erase(ais, False)
+        self.redraw()
+
     def update_overlay(self, ais) -> None:
         """Redraw a helper object after changing it."""
         if self.initialized and hash(ais) in self._overlays:

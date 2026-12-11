@@ -290,7 +290,7 @@ def test_tick_box_click_keeps_the_row(window, qtbot, data_dir):
         )
         qtbot.wait(50)
         assert tab.measurements.items[0].visible is visible
-        assert bool(presentation.objects) is visible  # label shown or removed in 3D
+        assert presentation.visible is visible and presentation.objects  # label hidden, not deleted
         assert table.topLevelItem(0) is row  # same row object: nothing was deleted
     row.setText(0, "Edge")
     assert table.topLevelItem(0) is row and tab.measurements.items[0].name == "Edge"

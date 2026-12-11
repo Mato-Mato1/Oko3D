@@ -77,13 +77,12 @@ class MeasurementPresentation:
         self.measurement = measurement
         self.objects: list = []
         self.label: Optional[AIS_TextLabel] = None
+        self.visible = False
 
     def build(self, unit: str, decimals: int) -> None:
         """(Re)create the objects for the current values and display settings."""
         self.remove()
         m = self.measurement
-        if not m.visible:
-            return
         objs: list = []
         pts = m.points
         if m.kind in (MeasureKind.DISTANCE, MeasureKind.MIN_DISTANCE, MeasureKind.EDGE) and len(pts) >= 2:
@@ -112,6 +111,16 @@ class MeasurementPresentation:
         self.objects = [o for o in objs if o is not None]
         for obj in self.objects:
             self.viewer.add_overlay(obj)
+        self.visible = True
+        if not m.visible:
+            self.set_visible(False)
+
+    def set_visible(self, visible: bool) -> None:
+        """Hide or show the objects. They are kept, not deleted and recreated:
+        repeatedly freeing text labels was the suspected cause of a crash on Windows."""
+        self.visible = visible
+        for obj in self.objects:
+            self.viewer.set_overlay_visible(obj, visible)
 
     def remove(self) -> None:
         """Take the objects out of the view."""

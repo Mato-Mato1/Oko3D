@@ -80,7 +80,7 @@ class MeasurementSet(QObject):
         m = self.get(uid)
         if m is not None and m.visible != visible:
             m.visible = visible
-            self._presentations[uid].build(self.unit, self.decimals)
+            self._presentations[uid].set_visible(visible)
             self.changed.emit()
 
     def set_units(self, unit: str, decimals: int) -> None:
