@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import platform
+from pathlib import Path
 from typing import Optional
 
 from PySide6 import __version__ as pyside_version
@@ -12,12 +13,15 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QHBoxLayout,
     QLabel,
+    QListWidget,
+    QTextBrowser,
     QVBoxLayout,
     QWidget,
 )
 
-from cadviewer.app_info import APP_NAME, VERSION
+from cadviewer.app_info import APP_NAME, AUTHOR, VERSION
 from cadviewer.ui.icons import app_pixmap
+from cadviewer.utils.paths import package_resources
 
 
 def library_versions() -> list[tuple[str, str]]:
@@ -39,7 +43,7 @@ def library_versions() -> list[tuple[str, str]]:
 
 
 class AboutDialog(QDialog):
-    """Shows the icon, version and library information."""
+    """Shows the icon, version, author and library information."""
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -53,18 +57,69 @@ class AboutDialog(QDialog):
         icon.setAlignment(Qt.AlignmentFlag.AlignTop)
         top.addWidget(icon)
         libs = "".join(f"<tr><td>{n}</td><td>&nbsp;{v}</td></tr>" for n, v in library_versions())
+        version = self.tr("Version %1").replace("%1", VERSION)
+        ideas = self.tr("Ideas by %1").replace("%1", AUTHOR)
+        purpose = self.tr("A viewer for open 3D CAD formats. Opened files are never modified.")
+        built = self.tr("Built with free, open-source software:")
+        icons = self.tr("Toolbar icons: Tabler Icons (MIT licence).")
         text = QLabel(
-            f"<h2>{APP_NAME}</h2>"
-            f"<p>{self.tr('Version')} {VERSION}</p>"
-            f"<p>{self.tr('A viewer for open 3D CAD formats. Opened files are never modified.')}</p>"
-            f"<p>{self.tr('Built with free, open-source software:')}</p><table>{libs}</table>"
-            f"<p>{self.tr('Toolbar icons: Tabler Icons (MIT licence).')}</p>"
+            f"<h2>{APP_NAME}</h2><p>{version}</p><p><b>{ideas}</b></p><p>{purpose}</p>"
+            f"<p>{built}</p><table>{libs}</table><p>{icons}</p>"
         )
         text.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         text.setWordWrap(True)
         top.addWidget(text, 1)
         layout.addLayout(top)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok)
+        licences = buttons.addButton(self.tr("Licences…"), QDialogButtonBox.ButtonRole.ActionRole)
+        licences.setToolTip(self.tr("Licences of the open-source components"))
+        licences.clicked.connect(self.show_licences)
         buttons.accepted.connect(self.accept)
         layout.addWidget(buttons)
-        self.resize(480, 300)
+        text.setMinimumWidth(380)
+        self.setMinimumWidth(540)
+        self.adjustSize()
+
+    def show_licences(self) -> None:
+        """Show the third-party notices and the licence texts."""
+        LicencesDialog(self).exec()
+
+
+class LicencesDialog(QDialog):
+    """Third-party notices plus every licence text, selectable from a list."""
+
+    def __init__(self, parent: Optional[QWidget] = None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(self.tr("Open-Source Licences"))
+        folder = package_resources() / "licenses"
+        self._files: list[Path] = [folder / "THIRD_PARTY_NOTICES.md", folder / "PACKAGES.txt"]
+        self._files += sorted((folder / "texts").glob("*.txt"))
+        self._files = [f for f in self._files if f.is_file()]
+        layout = QHBoxLayout(self)
+        self.list = QListWidget()
+        for f in self._files:
+            self.list.addItem(f.stem.replace("_", " "))
+        self.list.setMaximumWidth(220)
+        self.view = QTextBrowser()
+        self.view.setOpenExternalLinks(True)
+        right = QVBoxLayout()
+        right.addWidget(self.view, 1)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.rejected.connect(self.reject)
+        right.addWidget(buttons)
+        layout.addWidget(self.list)
+        layout.addLayout(right, 1)
+        self.list.currentRowChanged.connect(self._show)
+        if self._files:
+            self.list.setCurrentRow(0)
+        self.resize(900, 600)
+
+    def _show(self, row: int) -> None:
+        if not 0 <= row < len(self._files):
+            return
+        path = self._files[row]
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if path.suffix == ".md":
+            self.view.setMarkdown(text)
+        else:
+            self.view.setPlainText(text)

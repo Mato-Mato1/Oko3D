@@ -61,6 +61,12 @@ from OCC.Core.TopExp import topexp
 from OCC.Core.TopTools import TopTools_IndexedMapOfShape
 from OCC.Core.V3d import (
     V3d_TypeOfOrientation,
+    V3d_TypeOfOrientation_Zup_Back,
+    V3d_TypeOfOrientation_Zup_Bottom,
+    V3d_TypeOfOrientation_Zup_Front,
+    V3d_TypeOfOrientation_Zup_Left,
+    V3d_TypeOfOrientation_Zup_Right,
+    V3d_TypeOfOrientation_Zup_Top,
     V3d_Xneg,
     V3d_XnegYnegZpos,
     V3d_Xpos,
@@ -69,10 +75,11 @@ from OCC.Core.V3d import (
     V3d_Zneg,
     V3d_Zpos,
 )
-from PySide6.QtCore import QPoint, Qt, QTimer, Signal
+from PySide6.QtCore import QCoreApplication, QPoint, Qt, QTimer, Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent, QWheelEvent
 from PySide6.QtWidgets import QWidget
 
+from cadviewer.core.i18n import QT_TRANSLATE_NOOP
 from cadviewer.core.model import RGB, ModelDocument, ModelKind, ModelNode
 
 log = logging.getLogger(__name__)
@@ -98,12 +105,22 @@ DEFAULT_COLORS: dict[ModelKind, RGB] = {
     ModelKind.DRAWING: (0.20, 0.20, 0.20),
 }
 
+# Labels of the view cube faces (plain ASCII capitals keep them readable in its font).
+CUBE_LABELS = {
+    V3d_TypeOfOrientation_Zup_Front: QT_TRANSLATE_NOOP("ViewCube", "FRONT"),
+    V3d_TypeOfOrientation_Zup_Back: QT_TRANSLATE_NOOP("ViewCube", "BACK"),
+    V3d_TypeOfOrientation_Zup_Left: QT_TRANSLATE_NOOP("ViewCube", "LEFT"),
+    V3d_TypeOfOrientation_Zup_Right: QT_TRANSLATE_NOOP("ViewCube", "RIGHT"),
+    V3d_TypeOfOrientation_Zup_Top: QT_TRANSLATE_NOOP("ViewCube", "TOP"),
+    V3d_TypeOfOrientation_Zup_Bottom: QT_TRANSLATE_NOOP("ViewCube", "BOTTOM"),
+}
+
 # Mouse presets: (description, {(button, modifiers): gesture})
 _L, _M, _R = Aspect_VKeyMouse_LeftButton, Aspect_VKeyMouse_MiddleButton, Aspect_VKeyMouse_RightButton
 _CTRL, _SHIFT = Aspect_VKeyFlags_CTRL, Aspect_VKeyFlags_SHIFT
 MOUSE_PRESETS: dict[str, tuple[str, dict[int, int]]] = {
     "left_rotate": (
-        "Left: rotate · Middle: pan · Wheel: zoom",
+        QT_TRANSLATE_NOOP("MousePresets", "Left: rotate · Middle: pan · Wheel: zoom"),
         {
             _L: AIS_MouseGesture_RotateOrbit,
             _M: AIS_MouseGesture_Pan,
@@ -112,7 +129,9 @@ MOUSE_PRESETS: dict[str, tuple[str, dict[int, int]]] = {
         },
     ),
     "middle_rotate": (
-        "Middle: rotate · Ctrl+Middle: pan · Shift+Middle: zoom · Wheel: zoom",
+        QT_TRANSLATE_NOOP(
+            "MousePresets", "Middle: rotate · Ctrl+Middle: pan · Shift+Middle: zoom · Wheel: zoom"
+        ),
         {
             _M: AIS_MouseGesture_RotateOrbit,
             _M | _CTRL: AIS_MouseGesture_Pan,
@@ -120,7 +139,7 @@ MOUSE_PRESETS: dict[str, tuple[str, dict[int, int]]] = {
         },
     ),
     "right_rotate": (
-        "Right: rotate · Middle: pan · Wheel: zoom",
+        QT_TRANSLATE_NOOP("MousePresets", "Right: rotate · Middle: pan · Wheel: zoom"),
         {
             _R: AIS_MouseGesture_RotateOrbit,
             _M: AIS_MouseGesture_Pan,
@@ -260,6 +279,8 @@ class ViewerWidget(QWidget):
         cube.SetSize(55)
         cube.SetFontHeight(11)
         cube.SetAxesLabels("X", "Y", "Z")
+        for side, label in CUBE_LABELS.items():
+            cube.SetBoxSideLabel(side, QCoreApplication.translate("ViewCube", label))
         cube.SetTransformPersistence(
             Graphic3d_TransformPers(
                 Graphic3d_TMF_TriedronPers, Aspect_TOTP_RIGHT_UPPER, Graphic3d_Vec2i(85, 85)

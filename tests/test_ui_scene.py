@@ -217,3 +217,36 @@ def test_settings_dialog_applies(window, assembly):
     assert window.properties.unit == "in" and window.properties.decimals == 2
     assert assembly.viewer._mouse_preset == "middle_rotate"
     assert window.settings.get("units/length") == "in"
+
+
+def test_german_user_interface(qtbot, tmp_path, qapp):
+    from PySide6.QtCore import QSettings
+
+    from cadviewer.ui.i18n import install_translators
+    from cadviewer.ui.main_window import MainWindow
+    from cadviewer.utils.settings import Settings
+
+    install_translators(qapp, "de")
+    try:
+        settings = Settings(QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat))
+        win = MainWindow(settings)
+        qtbot.addWidget(win)
+        menus = [a.text() for a in win.menuBar().actions()]
+        assert menus[:3] == ["&Datei", "&Bearbeiten", "&Ansicht"]
+        assert win.tree_dock.windowTitle() == "Modellbaum"
+        win.close()
+    finally:
+        install_translators(qapp, "en")
+
+
+def test_about_and_licences(window):
+    from cadviewer.ui.dialogs.about import AboutDialog, LicencesDialog
+
+    about = AboutDialog(window)
+    from PySide6.QtWidgets import QLabel
+
+    assert any("Ideas by OKO3D" in w.text() for w in about.findChildren(QLabel))
+    lic = LicencesDialog(about)
+    names = [lic.list.item(i).text() for i in range(lic.list.count())]
+    assert "THIRD PARTY NOTICES" in names and "LGPL-3.0" in names and "TablerIcons-MIT" in names
+    assert "Open CASCADE" in lic.view.toPlainText()

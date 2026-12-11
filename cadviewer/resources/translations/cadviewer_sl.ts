@@ -1,0 +1,1032 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="sl" sourcelanguage="en">
+<context>
+    <name>AboutDialog</name>
+    <message>
+        <source>About %1</source>
+        <translation>O programu %1</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation>Različica %1</translation>
+    </message>
+    <message>
+        <source>Ideas by %1</source>
+        <translation>Ideje: %1</translation>
+    </message>
+    <message>
+        <source>A viewer for open 3D CAD formats. Opened files are never modified.</source>
+        <translation>Pregledovalnik za odprte 3D CAD formate. Odprte datoteke se nikoli ne spremenijo.</translation>
+    </message>
+    <message>
+        <source>Built with free, open-source software:</source>
+        <translation>Narejeno s prosto odprtokodno programsko opremo:</translation>
+    </message>
+    <message>
+        <source>Toolbar icons: Tabler Icons (MIT licence).</source>
+        <translation>Ikone orodne vrstice: Tabler Icons (licenca MIT).</translation>
+    </message>
+    <message>
+        <source>Licences…</source>
+        <translation>Licence…</translation>
+    </message>
+    <message>
+        <source>Licences of the open-source components</source>
+        <translation>Licence odprtokodnih komponent</translation>
+    </message>
+</context>
+<context>
+    <name>DocumentTab</name>
+    <message>
+        <source>Loading…</source>
+        <translation>Nalaganje…</translation>
+    </message>
+</context>
+<context>
+    <name>LicencesDialog</name>
+    <message>
+        <source>Open-Source Licences</source>
+        <translation>Odprtokodne licence</translation>
+    </message>
+</context>
+<context>
+    <name>LoadProgressWidget</name>
+    <message>
+        <source>Opening %1</source>
+        <translation>Odpiranje %1</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Prekliči</translation>
+    </message>
+    <message>
+        <source>Stop loading this file</source>
+        <translation>Ustavi nalaganje te datoteke</translation>
+    </message>
+</context>
+<context>
+    <name>MainWindow</name>
+    <message>
+        <source>&amp;Open…</source>
+        <translation>&amp;Odpri…</translation>
+    </message>
+    <message>
+        <source>Open one or more model files in new tabs</source>
+        <translation>Odpri eno ali več datotek modelov v novih zavihkih</translation>
+    </message>
+    <message>
+        <source>&amp;Add to Current Tab…</source>
+        <translation>&amp;Dodaj v trenutni zavihek…</translation>
+    </message>
+    <message>
+        <source>Load another model into the current tab (for comparison and interference)</source>
+        <translation>Naloži še en model v trenutni zavihek (za primerjavo in preverjanje prekrivanj)</translation>
+    </message>
+    <message>
+        <source>&amp;Close Tab</source>
+        <translation>&amp;Zapri zavihek</translation>
+    </message>
+    <message>
+        <source>Close the current tab</source>
+        <translation>Zapri trenutni zavihek</translation>
+    </message>
+    <message>
+        <source>E&amp;xit</source>
+        <translation>Iz&amp;hod</translation>
+    </message>
+    <message>
+        <source>Quit</source>
+        <translation>Zapri program</translation>
+    </message>
+    <message>
+        <source>&amp;Fit All</source>
+        <translation>&amp;Prilagodi vse</translation>
+    </message>
+    <message>
+        <source>Zoom to show the whole model</source>
+        <translation>Povečaj tako, da je viden ves model</translation>
+    </message>
+    <message>
+        <source>&amp;Front</source>
+        <translation>&amp;Spredaj</translation>
+    </message>
+    <message>
+        <source>Look at the model from the front</source>
+        <translation>Poglej model od spredaj</translation>
+    </message>
+    <message>
+        <source>&amp;Back</source>
+        <translation>&amp;Zadaj</translation>
+    </message>
+    <message>
+        <source>Look at the model from the back</source>
+        <translation>Poglej model od zadaj</translation>
+    </message>
+    <message>
+        <source>&amp;Left</source>
+        <translation>&amp;Levo</translation>
+    </message>
+    <message>
+        <source>Look at the model from the left</source>
+        <translation>Poglej model z leve</translation>
+    </message>
+    <message>
+        <source>&amp;Right</source>
+        <translation>&amp;Desno</translation>
+    </message>
+    <message>
+        <source>Look at the model from the right</source>
+        <translation>Poglej model z desne</translation>
+    </message>
+    <message>
+        <source>&amp;Top</source>
+        <translation>Z&amp;goraj</translation>
+    </message>
+    <message>
+        <source>Look at the model from above</source>
+        <translation>Poglej model od zgoraj</translation>
+    </message>
+    <message>
+        <source>B&amp;ottom</source>
+        <translation>Spo&amp;daj</translation>
+    </message>
+    <message>
+        <source>Look at the model from below</source>
+        <translation>Poglej model od spodaj</translation>
+    </message>
+    <message>
+        <source>&amp;Isometric</source>
+        <translation>&amp;Izometrično</translation>
+    </message>
+    <message>
+        <source>Isometric view</source>
+        <translation>Izometrični pogled</translation>
+    </message>
+    <message>
+        <source>&amp;Perspective</source>
+        <translation>&amp;Perspektiva</translation>
+    </message>
+    <message>
+        <source>Switch between perspective and orthographic projection</source>
+        <translation>Preklopi med perspektivno in ortografsko projekcijo</translation>
+    </message>
+    <message>
+        <source>&amp;Shaded</source>
+        <translation>&amp;Senčeno</translation>
+    </message>
+    <message>
+        <source>Shaded with &amp;Edges</source>
+        <translation>Senčeno z &amp;robovi</translation>
+    </message>
+    <message>
+        <source>&amp;Wireframe</source>
+        <translation>Ž&amp;ični model</translation>
+    </message>
+    <message>
+        <source>&amp;Transparent</source>
+        <translation>Pr&amp;osojno</translation>
+    </message>
+    <message>
+        <source>Display mode: %1</source>
+        <translation>Način prikaza: %1</translation>
+    </message>
+    <message>
+        <source>&amp;Hide</source>
+        <translation>&amp;Skrij</translation>
+    </message>
+    <message>
+        <source>Hide the selected parts</source>
+        <translation>Skrij izbrane dele</translation>
+    </message>
+    <message>
+        <source>&amp;Show</source>
+        <translation>&amp;Prikaži</translation>
+    </message>
+    <message>
+        <source>Show the selected parts</source>
+        <translation>Prikaži izbrane dele</translation>
+    </message>
+    <message>
+        <source>&amp;Isolate</source>
+        <translation>&amp;Izoliraj</translation>
+    </message>
+    <message>
+        <source>Show only the selected parts</source>
+        <translation>Prikaži samo izbrane dele</translation>
+    </message>
+    <message>
+        <source>Show &amp;All</source>
+        <translation>Prikaži &amp;vse</translation>
+    </message>
+    <message>
+        <source>Show all parts</source>
+        <translation>Prikaži vse dele</translation>
+    </message>
+    <message>
+        <source>In&amp;vert Visibility</source>
+        <translation>&amp;Obrni vidnost</translation>
+    </message>
+    <message>
+        <source>Show the hidden parts and hide the visible ones</source>
+        <translation>Prikaži skrite dele in skrij vidne</translation>
+    </message>
+    <message>
+        <source>Make &amp;Transparent</source>
+        <translation>Naredi &amp;prosojno</translation>
+    </message>
+    <message>
+        <source>Make the selected parts see-through (again: opaque)</source>
+        <translation>Naredi izbrane dele prosojne (ponovno: neprosojne)</translation>
+    </message>
+    <message>
+        <source>Change &amp;Colour…</source>
+        <translation>Spremeni &amp;barvo…</translation>
+    </message>
+    <message>
+        <source>Give the selected parts a colour</source>
+        <translation>Izbranim delom določi barvo</translation>
+    </message>
+    <message>
+        <source>&amp;Reset Colour</source>
+        <translation>Po&amp;nastavi barvo</translation>
+    </message>
+    <message>
+        <source>Restore the colour from the file</source>
+        <translation>Obnovi barvo iz datoteke</translation>
+    </message>
+    <message>
+        <source>&amp;Zoom to Selection</source>
+        <translation>Povečaj na i&amp;zbor</translation>
+    </message>
+    <message>
+        <source>Zoom to the selected parts</source>
+        <translation>Povečaj na izbrane dele</translation>
+    </message>
+    <message>
+        <source>Clear &amp;Selection</source>
+        <translation>Počisti i&amp;zbor</translation>
+    </message>
+    <message>
+        <source>Deselect everything</source>
+        <translation>Prekliči ves izbor</translation>
+    </message>
+    <message>
+        <source>&amp;Settings…</source>
+        <translation>&amp;Nastavitve…</translation>
+    </message>
+    <message>
+        <source>Units, theme, mouse buttons and other options</source>
+        <translation>Enote, tema, miškini gumbi in druge možnosti</translation>
+    </message>
+    <message>
+        <source>&amp;Keyboard Shortcuts</source>
+        <translation>&amp;Bližnjice na tipkovnici</translation>
+    </message>
+    <message>
+        <source>List all keyboard shortcuts</source>
+        <translation>Seznam vseh bližnjic na tipkovnici</translation>
+    </message>
+    <message>
+        <source>Open &amp;Log Folder</source>
+        <translation>Odpri mapo &amp;dnevnikov</translation>
+    </message>
+    <message>
+        <source>Show the folder with the program&apos;s log files</source>
+        <translation>Prikaži mapo z dnevniškimi datotekami programa</translation>
+    </message>
+    <message>
+        <source>&amp;About %1</source>
+        <translation>&amp;O programu %1</translation>
+    </message>
+    <message>
+        <source>Version and licence information</source>
+        <translation>Različica in podatki o licencah</translation>
+    </message>
+    <message>
+        <source>&amp;File</source>
+        <translation>&amp;Datoteka</translation>
+    </message>
+    <message>
+        <source>&amp;Recent Files</source>
+        <translation>&amp;Nedavne datoteke</translation>
+    </message>
+    <message>
+        <source>&amp;Edit</source>
+        <translation>&amp;Urejanje</translation>
+    </message>
+    <message>
+        <source>&amp;View</source>
+        <translation>&amp;Pogled</translation>
+    </message>
+    <message>
+        <source>Standard &amp;Views</source>
+        <translation>Standardni &amp;pogledi</translation>
+    </message>
+    <message>
+        <source>&amp;Panels</source>
+        <translation>P&amp;lošče</translation>
+    </message>
+    <message>
+        <source>&amp;Help</source>
+        <translation>Po&amp;moč</translation>
+    </message>
+    <message>
+        <source>Main toolbar</source>
+        <translation>Glavna orodna vrstica</translation>
+    </message>
+    <message>
+        <source>Model Tree</source>
+        <translation>Drevo modela</translation>
+    </message>
+    <message>
+        <source>Properties</source>
+        <translation>Lastnosti</translation>
+    </message>
+    <message>
+        <source>Navigate</source>
+        <translation>Navigacija</translation>
+    </message>
+    <message>
+        <source>Active tool</source>
+        <translation>Aktivno orodje</translation>
+    </message>
+    <message>
+        <source>Model coordinates under the cursor</source>
+        <translation>Koordinate modela pod kazalcem</translation>
+    </message>
+    <message>
+        <source> · Double-click: set rotation centre</source>
+        <translation> · Dvojni klik: nastavi središče vrtenja</translation>
+    </message>
+    <message>
+        <source>Make &amp;Opaque</source>
+        <translation>Naredi &amp;neprosojno</translation>
+    </message>
+    <message>
+        <source>Open Model</source>
+        <translation>Odpri model</translation>
+    </message>
+    <message>
+        <source>Add Model to Current Tab</source>
+        <translation>Dodaj model v trenutni zavihek</translation>
+    </message>
+    <message>
+        <source>Unsupported file type</source>
+        <translation>Nepodprta vrsta datoteke</translation>
+    </message>
+    <message>
+        <source>These files cannot be opened:
+%1
+
+Supported formats:
+%2</source>
+        <translation>Teh datotek ni mogoče odpreti:
+%1
+
+Podprti formati:
+%2</translation>
+    </message>
+    <message>
+        <source>File not found</source>
+        <translation>Datoteke ni mogoče najti</translation>
+    </message>
+    <message>
+        <source>The file does not exist:
+%1</source>
+        <translation>Datoteka ne obstaja:
+%1</translation>
+    </message>
+    <message>
+        <source>(no recent files)</source>
+        <translation>(ni nedavnih datotek)</translation>
+    </message>
+    <message>
+        <source>Clear List</source>
+        <translation>Počisti seznam</translation>
+    </message>
+    <message>
+        <source>Opened %1</source>
+        <translation>Odprto: %1</translation>
+    </message>
+    <message>
+        <source>Could not open file</source>
+        <translation>Datoteke ni bilo mogoče odpreti</translation>
+    </message>
+    <message>
+        <source>Technical details were written to the log file.</source>
+        <translation>Tehnične podrobnosti so zapisane v dnevniško datoteko.</translation>
+    </message>
+    <message>
+        <source>Loading of %1 cancelled</source>
+        <translation>Nalaganje %1 preklicano</translation>
+    </message>
+    <message>
+        <source>Selected: %1</source>
+        <translation>Izbrano: %1</translation>
+    </message>
+    <message>
+        <source>Part Colour</source>
+        <translation>Barva dela</translation>
+    </message>
+    <message>
+        <source>File units set to %1</source>
+        <translation>Enota datoteke nastavljena na %1</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Jezik</translation>
+    </message>
+    <message>
+        <source>The new language is used after restarting %1.</source>
+        <translation>Novi jezik bo uporabljen po ponovnem zagonu programa %1.</translation>
+    </message>
+</context>
+<context>
+    <name>ModelTreePanel</name>
+    <message>
+        <source>Search part name…</source>
+        <translation>Išči ime dela…</translation>
+    </message>
+    <message>
+        <source>Show only parts whose name contains this text and highlight them in the 3D view</source>
+        <translation>Prikaži samo dele, katerih ime vsebuje to besedilo, in jih označi v 3D-pogledu</translation>
+    </message>
+    <message>
+        <source>No model open</source>
+        <translation>Noben model ni odprt</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n match(es)</source>
+        <translation>
+            <numerusform>%n zadetek</numerusform>
+            <numerusform>%n zadetka</numerusform>
+            <numerusform>%n zadetki</numerusform>
+            <numerusform>%n zadetkov</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No matches</source>
+        <translation>Ni zadetkov</translation>
+    </message>
+</context>
+<context>
+    <name>ModelTreeView</name>
+    <message>
+        <source>(unnamed)</source>
+        <translation>(brez imena)</translation>
+    </message>
+</context>
+<context>
+    <name>MousePresets</name>
+    <message>
+        <source>Left: rotate · Middle: pan · Wheel: zoom</source>
+        <translation>Levi: vrtenje · Srednji: premik · Kolesce: povečava</translation>
+    </message>
+    <message>
+        <source>Middle: rotate · Ctrl+Middle: pan · Shift+Middle: zoom · Wheel: zoom</source>
+        <translation>Srednji: vrtenje · Ctrl+srednji: premik · Shift+srednji: povečava · Kolesce: povečava</translation>
+    </message>
+    <message>
+        <source>Right: rotate · Middle: pan · Wheel: zoom</source>
+        <translation>Desni: vrtenje · Srednji: premik · Kolesce: povečava</translation>
+    </message>
+</context>
+<context>
+    <name>NodeKind</name>
+    <message>
+        <source>Assembly</source>
+        <extracomment>Languages offered in the settings: (code, name in that language).</extracomment>
+        <translation>Sestav</translation>
+    </message>
+    <message>
+        <source>Part</source>
+        <translation>Del</translation>
+    </message>
+    <message>
+        <source>Body</source>
+        <translation>Telo</translation>
+    </message>
+    <message>
+        <source>Layer</source>
+        <translation>Plast</translation>
+    </message>
+</context>
+<context>
+    <name>PropertiesPanel</name>
+    <message>
+        <source>millimetres (mm)</source>
+        <extracomment>Above this many parts without cached results, properties are computed on request.</extracomment>
+        <translation>milimetri (mm)</translation>
+    </message>
+    <message>
+        <source>centimetres (cm)</source>
+        <translation>centimetri (cm)</translation>
+    </message>
+    <message>
+        <source>metres (m)</source>
+        <translation>metri (m)</translation>
+    </message>
+    <message>
+        <source>inches (in)</source>
+        <translation>palci (in)</translation>
+    </message>
+    <message>
+        <source>File units:</source>
+        <translation>Enota datoteke:</translation>
+    </message>
+    <message>
+        <source>Mesh files do not store units. Millimetres are assumed; choose the unit the file was actually made in to get correct sizes.</source>
+        <translation>Datoteke mrež ne hranijo enot. Privzeti so milimetri; izberite enoto, v kateri je bila datoteka narejena, da dobite pravilne mere.</translation>
+    </message>
+    <message>
+        <source>Property</source>
+        <translation>Lastnost</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Vrednost</translation>
+    </message>
+    <message>
+        <source>Calculate volume, area and centre of mass</source>
+        <translation>Izračunaj prostornino, površino in težišče</translation>
+    </message>
+    <message>
+        <source>&lt;i&gt;No model open&lt;/i&gt;</source>
+        <translation>&lt;i&gt;Noben model ni odprt&lt;/i&gt;</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Ime</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Vrsta</translation>
+    </message>
+    <message numerus="yes">
+        <source>&lt;b&gt;%n items selected&lt;/b&gt;</source>
+        <translation>
+            <numerusform>&lt;b&gt;%n izbran element&lt;/b&gt;</numerusform>
+            <numerusform>&lt;b&gt;%n izbrana elementa&lt;/b&gt;</numerusform>
+            <numerusform>&lt;b&gt;%n izbrani elementi&lt;/b&gt;</numerusform>
+            <numerusform>&lt;b&gt;%n izbranih elementov&lt;/b&gt;</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Source file</source>
+        <translation>Izvorna datoteka</translation>
+    </message>
+    <message>
+        <source>Format</source>
+        <translation>Format</translation>
+    </message>
+    <message>
+        <source>File units</source>
+        <translation>Enota datoteke</translation>
+    </message>
+    <message>
+        <source>Parts</source>
+        <translation>Deli</translation>
+    </message>
+    <message numerus="yes">
+        <source>Calculate properties of %n parts</source>
+        <translation>
+            <numerusform>Izračunaj lastnosti %n dela</numerusform>
+            <numerusform>Izračunaj lastnosti %n delov</numerusform>
+            <numerusform>Izračunaj lastnosti %n delov</numerusform>
+            <numerusform>Izračunaj lastnosti %n delov</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>mm (assumed – mesh files have no units)</source>
+        <translation>mm (privzeto – datoteke mrež nimajo enot)</translation>
+    </message>
+    <message>
+        <source>%1 (chosen by you)</source>
+        <translation>%1 (vaša izbira)</translation>
+    </message>
+    <message>
+        <source>not stated (mm assumed)</source>
+        <translation>ni navedeno (privzeto mm)</translation>
+    </message>
+    <message>
+        <source>Size (X × Y × Z)</source>
+        <translation>Velikost (X × Y × Z)</translation>
+    </message>
+    <message>
+        <source>Bounding box min</source>
+        <translation>Očrtani kvader min</translation>
+    </message>
+    <message>
+        <source>Bounding box max</source>
+        <translation>Očrtani kvader maks</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Prostornina</translation>
+    </message>
+    <message>
+        <source>not available</source>
+        <translation>ni na voljo</translation>
+    </message>
+    <message>
+        <source>Surface area</source>
+        <translation>Površina</translation>
+    </message>
+    <message>
+        <source>Centre of mass</source>
+        <translation>Težišče</translation>
+    </message>
+    <message>
+        <source>Triangles</source>
+        <translation>Trikotniki</translation>
+    </message>
+    <message>
+        <source>Bodies (solids)</source>
+        <translation>Telesa (polna telesa)</translation>
+    </message>
+    <message>
+        <source>Faces</source>
+        <translation>Ploskve</translation>
+    </message>
+    <message>
+        <source>Edges</source>
+        <translation>Robovi</translation>
+    </message>
+    <message>
+        <source>Closed mesh</source>
+        <translation>Zaprta mreža</translation>
+    </message>
+    <message>
+        <source>yes</source>
+        <translation>da</translation>
+    </message>
+    <message>
+        <source>no</source>
+        <translation>ne</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Opomba</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDialog</name>
+    <message>
+        <source>Settings</source>
+        <translation>Nastavitve</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>Splošno</translation>
+    </message>
+    <message>
+        <source>Follow the operating system</source>
+        <translation>Po operacijskem sistemu</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Svetla</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Temna</translation>
+    </message>
+    <message>
+        <source>Theme:</source>
+        <translation>Tema:</translation>
+    </message>
+    <message>
+        <source>Takes effect after restarting the program.</source>
+        <translation>Velja po ponovnem zagonu programa.</translation>
+    </message>
+    <message>
+        <source>Language:</source>
+        <translation>Jezik:</translation>
+    </message>
+    <message>
+        <source>3D view</source>
+        <translation>3D-pogled</translation>
+    </message>
+    <message>
+        <source>Mouse buttons:</source>
+        <translation>Miškini gumbi:</translation>
+    </message>
+    <message>
+        <source>Orthographic</source>
+        <translation>Ortografska</translation>
+    </message>
+    <message>
+        <source>Perspective</source>
+        <translation>Perspektivna</translation>
+    </message>
+    <message>
+        <source>Projection for new tabs:</source>
+        <translation>Projekcija za nove zavihke:</translation>
+    </message>
+    <message>
+        <source>Shaded</source>
+        <translation>Senčeno</translation>
+    </message>
+    <message>
+        <source>Shaded with edges</source>
+        <translation>Senčeno z robovi</translation>
+    </message>
+    <message>
+        <source>Wireframe</source>
+        <translation>Žični model</translation>
+    </message>
+    <message>
+        <source>Transparent</source>
+        <translation>Prosojno</translation>
+    </message>
+    <message>
+        <source>Display mode:</source>
+        <translation>Način prikaza:</translation>
+    </message>
+    <message>
+        <source>Units</source>
+        <translation>Enote</translation>
+    </message>
+    <message>
+        <source>Millimetres (mm)</source>
+        <translation>Milimetri (mm)</translation>
+    </message>
+    <message>
+        <source>Centimetres (cm)</source>
+        <translation>Centimetri (cm)</translation>
+    </message>
+    <message>
+        <source>Metres (m)</source>
+        <translation>Metri (m)</translation>
+    </message>
+    <message>
+        <source>Inches (in)</source>
+        <translation>Palci (in)</translation>
+    </message>
+    <message>
+        <source>Length unit:</source>
+        <translation>Enota dolžine:</translation>
+    </message>
+    <message>
+        <source>Decimal places:</source>
+        <translation>Decimalna mesta:</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Uvoz</translation>
+    </message>
+    <message>
+        <source>Coarse (fastest)</source>
+        <translation>Groba (najhitrejša)</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Običajna</translation>
+    </message>
+    <message>
+        <source>Fine (smoothest)</source>
+        <translation>Fina (najbolj gladka)</translation>
+    </message>
+    <message>
+        <source>How finely curved surfaces of STEP/IGES/BREP models are divided into triangles for display. Applies to files opened afterwards.</source>
+        <translation>Kako fino so ukrivljene ploskve modelov STEP/IGES/BREP za prikaz razdeljene na trikotnike. Velja za datoteke, odprte po spremembi.</translation>
+    </message>
+    <message>
+        <source>Display quality:</source>
+        <translation>Kakovost prikaza:</translation>
+    </message>
+</context>
+<context>
+    <name>ShortcutsDialog</name>
+    <message>
+        <source>Double-click on model</source>
+        <translation>Dvojni klik na model</translation>
+    </message>
+    <message>
+        <source>Set rotation centre</source>
+        <translation>Nastavi središče vrtenja</translation>
+    </message>
+    <message>
+        <source>Mouse wheel</source>
+        <translation>Miškino kolesce</translation>
+    </message>
+    <message>
+        <source>Zoom at cursor</source>
+        <translation>Povečava ob kazalcu</translation>
+    </message>
+    <message>
+        <source>Keyboard Shortcuts</source>
+        <translation>Bližnjice na tipkovnici</translation>
+    </message>
+    <message>
+        <source>Shortcut</source>
+        <translation>Bližnjica</translation>
+    </message>
+    <message>
+        <source>Command</source>
+        <translation>Ukaz</translation>
+    </message>
+</context>
+<context>
+    <name>ViewCube</name>
+    <message>
+        <source>FRONT</source>
+        <translation>SPREDAJ</translation>
+    </message>
+    <message>
+        <source>BACK</source>
+        <translation>ZADAJ</translation>
+    </message>
+    <message>
+        <source>LEFT</source>
+        <translation>LEVO</translation>
+    </message>
+    <message>
+        <source>RIGHT</source>
+        <translation>DESNO</translation>
+    </message>
+    <message>
+        <source>TOP</source>
+        <translation>ZGORAJ</translation>
+    </message>
+    <message>
+        <source>BOTTOM</source>
+        <translation>SPODAJ</translation>
+    </message>
+</context>
+<context>
+    <name>WelcomePage</name>
+    <message>
+        <source>Drag and drop CAD files here, or use &lt;b&gt;File &amp;gt; Open&lt;/b&gt; (Ctrl+O).&lt;br&gt;Hold &lt;b&gt;Ctrl&lt;/b&gt; while dropping to add the files to the current tab.</source>
+        <translation>Povlecite datoteke CAD sem ali uporabite &lt;b&gt;Datoteka &amp;gt; Odpri&lt;/b&gt; (Ctrl+O).&lt;br&gt;Med spuščanjem držite &lt;b&gt;Ctrl&lt;/b&gt;, da datoteke dodate v trenutni zavihek.</translation>
+    </message>
+    <message>
+        <source>Supported: STEP, IGES, BREP, STL, OBJ, PLY, 3MF, glTF/GLB, OFF, DXF</source>
+        <translation>Podprto: STEP, IGES, BREP, STL, OBJ, PLY, 3MF, glTF/GLB, OFF, DXF</translation>
+    </message>
+</context>
+<context>
+    <name>core</name>
+    <message>
+        <source>All supported files ({patterns})</source>
+        <extracomment>Human readable format name, e.g. &quot;STEP&quot;. Lower-case extensions including the dot, e.g. (&quot;.step&quot;, &quot;.stp&quot;). Kind of model this importer produces. Model kinds this exporter accepts as input.</extracomment>
+        <translation>Vse podprte datoteke ({patterns})</translation>
+    </message>
+    <message>
+        <source>All files (*)</source>
+        <translation>Vse datoteke (*)</translation>
+    </message>
+    <message>
+        <source>The file type &apos;{type}&apos; is not supported.
+
+Supported formats:
+{formats}</source>
+        <translation>Vrsta datoteke »{type}« ni podprta.
+
+Podprti formati:
+{formats}</translation>
+    </message>
+    <message>
+        <source>The file does not exist:
+{path}</source>
+        <translation>Datoteka ne obstaja:
+{path}</translation>
+    </message>
+    <message>
+        <source>&apos;{name}&apos; could not be read as a BREP file. The file may be damaged.</source>
+        <translation>»{name}« ni bilo mogoče prebrati kot datoteko BREP. Datoteka je morda poškodovana.</translation>
+    </message>
+    <message>
+        <source>Reading {name}</source>
+        <translation>Branje {name}</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Končano</translation>
+    </message>
+    <message>
+        <source>&apos;{name}&apos; could not be read as a DXF file. The file may be damaged.
+
+Details: {details}</source>
+        <translation>»{name}« ni bilo mogoče prebrati kot datoteko DXF. Datoteka je morda poškodovana.
+
+Podrobnosti: {details}</translation>
+    </message>
+    <message>
+        <source>Converting drawing</source>
+        <translation>Pretvarjanje risbe</translation>
+    </message>
+    <message>
+        <source>&apos;{name}&apos; contains no drawable 2D geometry.</source>
+        <translation>»{name}« ne vsebuje 2D-geometrije, ki bi jo bilo mogoče prikazati.</translation>
+    </message>
+    <message>
+        <source>{count} DXF elements (text, images, ...) are not shown.</source>
+        <translation>{count} elementov DXF (besedila, slike, …) ni prikazanih.</translation>
+    </message>
+    <message>
+        <source>&apos;{name}&apos; could not be read as a {format} file. The file may be damaged.
+
+Details: {details}</source>
+        <translation>»{name}« ni bilo mogoče prebrati kot datoteko {format}. Datoteka je morda poškodovana.
+
+Podrobnosti: {details}</translation>
+    </message>
+    <message>
+        <source>Skipped non-mesh element &apos;{name}&apos; (points or lines).</source>
+        <translation>Element »{name}« je izpuščen (točke ali črte, ni mreža).</translation>
+    </message>
+    <message>
+        <source>&apos;{name}&apos; contains no triangles.</source>
+        <translation>»{name}« ne vsebuje trikotnikov.</translation>
+    </message>
+    <message>
+        <source>Preparing mesh ({done}/{total})</source>
+        <translation>Priprava mreže ({done}/{total})</translation>
+    </message>
+    <message>
+        <source>Transferring model</source>
+        <translation>Prenos modela</translation>
+    </message>
+    <message>
+        <source>Not enough memory to open &apos;{name}&apos;.</source>
+        <translation>Za odpiranje »{name}« ni dovolj pomnilnika.</translation>
+    </message>
+    <message>
+        <source>An unexpected error occurred while reading &apos;{name}&apos;: {details}</source>
+        <translation>Med branjem »{name}« je prišlo do nepričakovane napake: {details}</translation>
+    </message>
+    <message>
+        <source>Starting import of {name}</source>
+        <translation>Začetek uvoza {name}</translation>
+    </message>
+    <message>
+        <source>Reading &apos;{name}&apos; stopped unexpectedly (exit code {code}). The file is probably damaged or uses features that are not supported.</source>
+        <translation>Branje »{name}« se je nepričakovano ustavilo (izhodna koda {code}). Datoteka je verjetno poškodovana ali uporablja nepodprte funkcije.</translation>
+    </message>
+    <message>
+        <source>The file contains no geometry.</source>
+        <translation>Datoteka ne vsebuje geometrije.</translation>
+    </message>
+    <message>
+        <source>Creating display mesh ({done}/{total})</source>
+        <translation>Izdelava mreže za prikaz ({done}/{total})</translation>
+    </message>
+    <message>
+        <source>&apos;{name}&apos; could not be read as a {format} file. The file may be damaged or not a valid file of this type.</source>
+        <translation>»{name}« ni bilo mogoče prebrati kot datoteko {format}. Datoteka je morda poškodovana ali ni veljavna datoteka te vrste.</translation>
+    </message>
+    <message>
+        <source>Converting geometry</source>
+        <translation>Pretvarjanje geometrije</translation>
+    </message>
+    <message>
+        <source>The geometry in &apos;{name}&apos; could not be converted.</source>
+        <translation>Geometrije v »{name}« ni bilo mogoče pretvoriti.</translation>
+    </message>
+    <message>
+        <source>Reading assembly structure</source>
+        <translation>Branje strukture sestava</translation>
+    </message>
+    <message>
+        <source>&apos;{name}&apos; contains no displayable geometry.</source>
+        <translation>»{name}« ne vsebuje geometrije, ki bi jo bilo mogoče prikazati.</translation>
+    </message>
+    <message>
+        <source>No closed solid: volume not available.</source>
+        <translation>Ni zaprtega telesa: prostornina ni na voljo.</translation>
+    </message>
+    <message>
+        <source>Mesh is not closed: volume is not available.</source>
+        <translation>Mreža ni zaprta: prostornina ni na voljo.</translation>
+    </message>
+    <message>
+        <source>The model could not be transferred: {details}</source>
+        <translation>Modela ni bilo mogoče prenesti: {details}</translation>
+    </message>
+</context>
+<context>
+    <name>main</name>
+    <message>
+        <source>Version %1</source>
+        <translation>Različica %1</translation>
+    </message>
+    <message>
+        <source>Starting…</source>
+        <translation>Zagon…</translation>
+    </message>
+    <message>
+        <source>An unexpected error occurred:</source>
+        <translation>Prišlo je do nepričakovane napake:</translation>
+    </message>
+    <message>
+        <source>The program keeps running. Details were written to the log file.</source>
+        <translation>Program deluje naprej. Podrobnosti so zapisane v dnevniško datoteko.</translation>
+    </message>
+    <message>
+        <source>Loading 3D engine…</source>
+        <translation>Nalaganje 3D-pogona…</translation>
+    </message>
+</context>
+</TS>

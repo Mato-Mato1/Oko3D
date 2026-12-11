@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from cadviewer.core.i18n import QT_TRANSLATE_NOOP
 from cadviewer.core.model import ModelKind
 from cadviewer.core.properties import NodeProperties
 from cadviewer.core.units import (
@@ -26,12 +27,18 @@ from cadviewer.core.units import (
     format_volume,
     to_unit,
 )
+from cadviewer.ui.i18n import kind_name, tr_core, translate
 from cadviewer.ui.scene import NodeRef, Scene
 
 #: Above this many parts without cached results, properties are computed on request.
 AUTO_COMPUTE_LIMIT = 150
 
-UNIT_NAMES = {"mm": "millimetres (mm)", "cm": "centimetres (cm)", "m": "metres (m)", "in": "inches (in)"}
+UNIT_NAMES = {
+    "mm": QT_TRANSLATE_NOOP("PropertiesPanel", "millimetres (mm)"),
+    "cm": QT_TRANSLATE_NOOP("PropertiesPanel", "centimetres (cm)"),
+    "m": QT_TRANSLATE_NOOP("PropertiesPanel", "metres (m)"),
+    "in": QT_TRANSLATE_NOOP("PropertiesPanel", "inches (in)"),
+}
 
 
 class PropertiesPanel(QWidget):
@@ -61,7 +68,7 @@ class PropertiesPanel(QWidget):
         self.units_label = QLabel(self.tr("File units:"))
         self.units_combo = QComboBox()
         for unit in DISPLAY_UNITS:
-            self.units_combo.addItem(UNIT_NAMES[unit], unit)
+            self.units_combo.addItem(translate("PropertiesPanel", UNIT_NAMES[unit]), unit)
         self.units_combo.setToolTip(
             self.tr(
                 "Mesh files do not store units. Millimetres are assumed; choose the unit "
@@ -126,7 +133,7 @@ class PropertiesPanel(QWidget):
             doc = scene.document(ref)
             self.title.setText(f"<b>{node.name}</b>")
             self._row(self.tr("Name"), node.name)
-            self._row(self.tr("Type"), self.tr(node.kind.value.capitalize()))
+            self._row(self.tr("Type"), kind_name(node.kind))
         else:
             self.title.setText(self.tr("<b>%n items selected</b>", "", len(targets)))
 
@@ -204,7 +211,7 @@ class PropertiesPanel(QWidget):
         if p.watertight is not None:
             self._row(self.tr("Closed mesh"), self.tr("yes") if p.watertight else self.tr("no"))
         for note in p.notes:
-            self._row(self.tr("Note"), self.tr(note))
+            self._row(self.tr("Note"), tr_core(note))
 
     def _point(self, pnt) -> str:
         u, d = self.unit, self.decimals

@@ -12,6 +12,7 @@ from OCC.Core.BRepBuilderAPI import BRepBuilderAPI_MakeEdge, BRepBuilderAPI_Make
 from OCC.Core.gp import gp_Ax2, gp_Circ, gp_Dir, gp_Pnt
 
 from cadviewer.core import geometry
+from cadviewer.core.i18n import QT_TRANSLATE_NOOP, Text
 from cadviewer.core.io.base import (
     Importer,
     ImportOptions,
@@ -60,12 +61,20 @@ class DxfImporter(Importer):
         from ezdxf import recover, units
         from ezdxf.disassemble import recursive_decompose, to_primitives
 
-        progress(-1.0, f"Reading {path.name}")
+        progress(-1.0, Text(QT_TRANSLATE_NOOP("core", "Reading {name}"), name=path.name))
         try:
             doc, auditor = recover.readfile(str(path))
         except (IOError, ezdxf.DXFStructureError) as exc:
             raise ModelImportError(
-                f"'{path.name}' could not be read as a DXF file. The file may be damaged.\n\nDetails: {exc}"
+                Text(
+                    QT_TRANSLATE_NOOP(
+                        "core",
+                        "'{name}' could not be read as a DXF file. "
+                        "The file may be damaged.\n\nDetails: {details}",
+                    ),
+                    name=path.name,
+                    details=str(exc),
+                )
             ) from exc
 
         insunits = int(doc.header.get("$INSUNITS", 0) or 0)
@@ -78,7 +87,7 @@ class DxfImporter(Importer):
             except Exception:
                 scale, unit_name = 1.0, ""
 
-        progress(0.3, "Converting drawing")
+        progress(0.3, Text(QT_TRANSLATE_NOOP("core", "Converting drawing")))
         edges_by_layer: dict[str, list] = defaultdict(list)
         skipped = 0
         msp = doc.modelspace()
@@ -108,7 +117,9 @@ class DxfImporter(Importer):
                 skipped += 1
 
         if not any(edges_by_layer.values()):
-            raise ModelImportError(f"'{path.name}' contains no drawable 2D geometry.")
+            raise ModelImportError(
+                Text(QT_TRANSLATE_NOOP("core", "'{name}' contains no drawable 2D geometry."), name=path.name)
+            )
 
         root = ModelNode(name=path.stem, kind=NodeKind.ASSEMBLY)
         for layer_name in sorted(edges_by_layer):
@@ -126,8 +137,13 @@ class DxfImporter(Importer):
             )
         warnings = []
         if skipped:
-            warnings.append(f"{skipped} DXF elements (text, images, ...) are not shown.")
-        progress(1.0, "Done")
+            warnings.append(
+                Text(
+                    QT_TRANSLATE_NOOP("core", "{count} DXF elements (text, images, ...) are not shown."),
+                    count=skipped,
+                )
+            )
+        progress(1.0, Text(QT_TRANSLATE_NOOP("core", "Done")))
         return ModelDocument(
             path=path,
             format_name=self.format_name,

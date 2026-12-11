@@ -15,10 +15,18 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from cadviewer.core.i18n import QT_TRANSLATE_NOOP
+
 # Shortcuts handled directly by the viewer (not QActions).
 EXTRA_SHORTCUTS: list[tuple[str, str]] = [
-    ("Double-click on model", "Set rotation centre"),
-    ("Mouse wheel", "Zoom at cursor"),
+    (
+        QT_TRANSLATE_NOOP("ShortcutsDialog", "Double-click on model"),
+        QT_TRANSLATE_NOOP("ShortcutsDialog", "Set rotation centre"),
+    ),
+    (
+        QT_TRANSLATE_NOOP("ShortcutsDialog", "Mouse wheel"),
+        QT_TRANSLATE_NOOP("ShortcutsDialog", "Zoom at cursor"),
+    ),
 ]
 
 

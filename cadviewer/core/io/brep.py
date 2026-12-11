@@ -9,6 +9,7 @@ from OCC.Core.BRepTools import breptools
 from OCC.Core.TopoDS import TopoDS_Shape
 
 from cadviewer.core import geometry
+from cadviewer.core.i18n import QT_TRANSLATE_NOOP, Text
 from cadviewer.core.io.base import (
     Importer,
     ImportOptions,
@@ -38,7 +39,14 @@ def read_brep_shape(path: Path) -> TopoDS_Shape:
         except Exception:
             ok = False
     if not ok or shape.IsNull():
-        raise ModelImportError(f"'{path.name}' could not be read as a BREP file. The file may be damaged.")
+        raise ModelImportError(
+            Text(
+                QT_TRANSLATE_NOOP(
+                    "core", "'{name}' could not be read as a BREP file. The file may be damaged."
+                ),
+                name=path.name,
+            )
+        )
     return shape
 
 
@@ -52,7 +60,7 @@ class BrepImporter(Importer):
     def load(
         self, path: Path, options: ImportOptions, progress: ProgressCallback = no_progress
     ) -> ModelDocument:
-        progress(-1.0, f"Reading {path.name}")
+        progress(-1.0, Text(QT_TRANSLATE_NOOP("core", "Reading {name}"), name=path.name))
         shape = read_brep_shape(path)
         bodies = geometry.solids(shape) + geometry.free_shells(shape)
         root = ModelNode(name=path.stem, kind=NodeKind.PART, prototype="brep")
@@ -63,5 +71,5 @@ class BrepImporter(Importer):
                 root.add(ModelNode(name=f"Body {i}", kind=NodeKind.BODY, shape=body, prototype=f"brep#{i}"))
         doc = ModelDocument(path=path, format_name=self.format_name, kind=ModelKind.BREP, root=root)
         tessellate_document(doc, options, progress)
-        progress(1.0, "Done")
+        progress(1.0, Text(QT_TRANSLATE_NOOP("core", "Done")))
         return doc

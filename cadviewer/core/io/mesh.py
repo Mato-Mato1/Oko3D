@@ -9,6 +9,7 @@ from typing import Optional
 import numpy as np
 
 from cadviewer.core import geometry
+from cadviewer.core.i18n import QT_TRANSLATE_NOOP, Text
 from cadviewer.core.io.base import (
     Importer,
     ImportOptions,
@@ -65,14 +66,22 @@ class MeshImporter(Importer):
     ) -> ModelDocument:
         import trimesh
 
-        progress(-1.0, f"Reading {path.name}")
+        progress(-1.0, Text(QT_TRANSLATE_NOOP("core", "Reading {name}"), name=path.name))
         try:
             scene = trimesh.load(str(path), file_type=self.file_type, force="scene", process=True)
         except Exception as exc:
             log.exception("trimesh failed on %s", path)
             raise ModelImportError(
-                f"'{path.name}' could not be read as a {self.format_name} file. "
-                f"The file may be damaged.\n\nDetails: {exc}"
+                Text(
+                    QT_TRANSLATE_NOOP(
+                        "core",
+                        "'{name}' could not be read as a {format} file. "
+                        "The file may be damaged.\n\nDetails: {details}",
+                    ),
+                    name=path.name,
+                    format=self.format_name,
+                    details=str(exc),
+                )
             ) from exc
 
         items = []  # (name, Trimesh in world coordinates)
@@ -81,7 +90,12 @@ class MeshImporter(Importer):
             transform, geom_name = scene.graph[node_name]
             geom = scene.geometry.get(geom_name)
             if not isinstance(geom, trimesh.Trimesh):
-                warnings.append(f"Skipped non-mesh element '{geom_name}' (points or lines).")
+                warnings.append(
+                    Text(
+                        QT_TRANSLATE_NOOP("core", "Skipped non-mesh element '{name}' (points or lines)."),
+                        name=geom_name,
+                    )
+                )
                 continue
             if len(geom.faces) == 0:
                 continue
@@ -89,14 +103,21 @@ class MeshImporter(Importer):
             mesh.apply_transform(transform)
             items.append((str(node_name), mesh))
         if not items:
-            raise ModelImportError(f"'{path.name}' contains no triangles.")
+            raise ModelImportError(
+                Text(QT_TRANSLATE_NOOP("core", "'{name}' contains no triangles."), name=path.name)
+            )
 
         scale = options.mesh_units_scale
         total_tris = sum(len(m.faces) for _, m in items)
         done = 0
         root = ModelNode(name=path.stem, kind=NodeKind.ASSEMBLY if len(items) > 1 else NodeKind.PART)
         for i, (name, mesh) in enumerate(items):
-            progress(0.3 + 0.7 * done / max(total_tris, 1), f"Preparing mesh ({i + 1}/{len(items)})")
+            progress(
+                0.3 + 0.7 * done / max(total_tris, 1),
+                Text(
+                    QT_TRANSLATE_NOOP("core", "Preparing mesh ({done}/{total})"), done=i + 1, total=len(items)
+                ),
+            )
             verts = np.asarray(mesh.vertices, dtype=np.float64) * scale
             faces = np.asarray(mesh.faces, dtype=np.int64)
             node = (
@@ -118,7 +139,7 @@ class MeshImporter(Importer):
             node.prototype = f"mesh:{node.name}"
             done += len(faces)
 
-        progress(1.0, "Done")
+        progress(1.0, Text(QT_TRANSLATE_NOOP("core", "Done")))
         return ModelDocument(
             path=path,
             format_name=self.format_name,

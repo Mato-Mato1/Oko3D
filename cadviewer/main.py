@@ -27,7 +27,7 @@ def _set_windows_app_id() -> None:
 
 def _make_splash(app):
     """Splash screen with the app icon, name and version."""
-    from PySide6.QtCore import QRect, Qt
+    from PySide6.QtCore import QCoreApplication, QRect, Qt
     from PySide6.QtGui import QColor, QFont, QPainter, QPixmap
     from PySide6.QtWidgets import QSplashScreen
 
@@ -57,7 +57,11 @@ def _make_splash(app):
     font.setBold(False)
     painter.setFont(font)
     painter.setPen(QColor("#5b6472"))
-    painter.drawText(QRect(0, 228, width, 24), Qt.AlignmentFlag.AlignCenter, f"Version {VERSION}")
+    painter.drawText(
+        QRect(0, 228, width, 24),
+        Qt.AlignmentFlag.AlignCenter,
+        QCoreApplication.translate("main", "Version %1").replace("%1", VERSION),
+    )
     painter.end()
     splash = QSplashScreen(pix)
     splash.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
@@ -84,17 +88,23 @@ def main(argv: list[str] | None = None) -> int:
     QCoreApplication.setApplicationVersion(VERSION)
     app = QApplication(argv)
 
+    from cadviewer.ui.i18n import install_translators
     from cadviewer.ui.theme import apply_theme
     from cadviewer.utils.settings import Settings
 
-    apply_theme(app, Settings().get("ui/theme"))
+    startup_settings = Settings()
+    apply_theme(app, startup_settings.get("ui/theme"))
+    install_translators(app, startup_settings.get("ui/language"))
 
     from cadviewer.ui.icons import app_icon
 
     app.setWindowIcon(app_icon())
     splash = _make_splash(app)
     splash.show()
-    splash.showMessage("Starting…", Qt.AlignmentFlag.AlignBottom | Qt.AlignmentFlag.AlignHCenter)
+    splash.showMessage(
+        QCoreApplication.translate("main", "Starting…"),
+        Qt.AlignmentFlag.AlignBottom | Qt.AlignmentFlag.AlignHCenter,
+    )
     app.processEvents()
 
     from cadviewer.utils.logging_setup import setup_logging
@@ -110,8 +120,12 @@ def main(argv: list[str] | None = None) -> int:
             box = QMessageBox()
             box.setIcon(QMessageBox.Icon.Critical)
             box.setWindowTitle(APP_NAME)
-            box.setText(f"An unexpected error occurred:\n{exc}")
-            box.setInformativeText("The program keeps running. Details were written to the log file.")
+            box.setText(QCoreApplication.translate("main", "An unexpected error occurred:") + f"\n{exc}")
+            box.setInformativeText(
+                QCoreApplication.translate(
+                    "main", "The program keeps running. Details were written to the log file."
+                )
+            )
             box.setDetailedText("".join(traceback.format_exception(exc_type, exc, tb)))
             box.exec()
         except Exception:
@@ -119,7 +133,10 @@ def main(argv: list[str] | None = None) -> int:
 
     sys.excepthook = excepthook
 
-    splash.showMessage("Loading 3D engine…", Qt.AlignmentFlag.AlignBottom | Qt.AlignmentFlag.AlignHCenter)
+    splash.showMessage(
+        QCoreApplication.translate("main", "Loading 3D engine…"),
+        Qt.AlignmentFlag.AlignBottom | Qt.AlignmentFlag.AlignHCenter,
+    )
     app.processEvents()
     from cadviewer.ui.main_window import MainWindow
 

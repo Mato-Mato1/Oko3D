@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from cadviewer.core.units import DISPLAY_UNITS
+from cadviewer.ui.i18n import LANGUAGES, translate
 from cadviewer.ui.viewer import DISPLAY_MODES, MOUSE_PRESETS
 from cadviewer.utils.settings import Settings
 
@@ -36,71 +37,81 @@ class SettingsDialog(QDialog):
         super().__init__(parent)
         self.settings = settings
         self.setWindowTitle(self.tr("Settings"))
-        tr = self.tr
         layout = QVBoxLayout(self)
 
-        general = QGroupBox(tr("General"))
+        general = QGroupBox(self.tr("General"))
         form = QFormLayout(general)
         self.theme = _combo(
-            [("system", tr("Follow the operating system")), ("light", tr("Light")), ("dark", tr("Dark"))],
+            [
+                ("system", self.tr("Follow the operating system")),
+                ("light", self.tr("Light")),
+                ("dark", self.tr("Dark")),
+            ],
             settings.get("ui/theme"),
         )
-        form.addRow(tr("Theme:"), self.theme)
-        self.language = _combo([("en", "English")], settings.get("ui/language"))
-        self.language.setToolTip(tr("More languages can be added with Qt translation files."))
-        form.addRow(tr("Language:"), self.language)
+        form.addRow(self.tr("Theme:"), self.theme)
+        self.language = _combo(
+            [("system", self.tr("Follow the operating system")), *LANGUAGES], settings.get("ui/language")
+        )
+        self.language.setToolTip(self.tr("Takes effect after restarting the program."))
+        form.addRow(self.tr("Language:"), self.language)
         layout.addWidget(general)
 
-        view = QGroupBox(tr("3D view"))
+        view = QGroupBox(self.tr("3D view"))
         form = QFormLayout(view)
         self.mouse = _combo(
-            [(key, text) for key, (text, _) in MOUSE_PRESETS.items()], settings.get("view/mouse_preset")
+            [(key, translate("MousePresets", text)) for key, (text, _) in MOUSE_PRESETS.items()],
+            settings.get("view/mouse_preset"),
         )
-        form.addRow(tr("Mouse buttons:"), self.mouse)
+        form.addRow(self.tr("Mouse buttons:"), self.mouse)
         self.projection = _combo(
-            [("orthographic", tr("Orthographic")), ("perspective", tr("Perspective"))],
+            [("orthographic", self.tr("Orthographic")), ("perspective", self.tr("Perspective"))],
             settings.get("view/default_projection"),
         )
-        form.addRow(tr("Projection for new tabs:"), self.projection)
+        form.addRow(self.tr("Projection for new tabs:"), self.projection)
         names = {
-            "shaded": tr("Shaded"),
-            "shaded_edges": tr("Shaded with edges"),
-            "wireframe": tr("Wireframe"),
-            "transparent": tr("Transparent"),
+            "shaded": self.tr("Shaded"),
+            "shaded_edges": self.tr("Shaded with edges"),
+            "wireframe": self.tr("Wireframe"),
+            "transparent": self.tr("Transparent"),
         }
         self.display_mode = _combo([(m, names[m]) for m in DISPLAY_MODES], settings.get("view/display_mode"))
-        form.addRow(tr("Display mode:"), self.display_mode)
+        form.addRow(self.tr("Display mode:"), self.display_mode)
         layout.addWidget(view)
 
-        units = QGroupBox(tr("Units"))
+        units = QGroupBox(self.tr("Units"))
         form = QFormLayout(units)
         unit_names = {
-            "mm": tr("Millimetres (mm)"),
-            "cm": tr("Centimetres (cm)"),
-            "m": tr("Metres (m)"),
-            "in": tr("Inches (in)"),
+            "mm": self.tr("Millimetres (mm)"),
+            "cm": self.tr("Centimetres (cm)"),
+            "m": self.tr("Metres (m)"),
+            "in": self.tr("Inches (in)"),
         }
         self.unit = _combo([(u, unit_names[u]) for u in DISPLAY_UNITS], settings.get("units/length"))
-        form.addRow(tr("Length unit:"), self.unit)
+        form.addRow(self.tr("Length unit:"), self.unit)
         self.decimals = QSpinBox()
         self.decimals.setRange(0, 6)
         self.decimals.setValue(int(settings.get("units/decimals")))
-        form.addRow(tr("Decimal places:"), self.decimals)
+        form.addRow(self.tr("Decimal places:"), self.decimals)
         layout.addWidget(units)
 
-        quality = QGroupBox(tr("Import"))
+        quality = QGroupBox(self.tr("Import"))
         form = QFormLayout(quality)
         self.tessellation = _combo(
-            [("coarse", tr("Coarse (fastest)")), ("normal", tr("Normal")), ("fine", tr("Fine (smoothest)"))],
+            [
+                ("coarse", self.tr("Coarse (fastest)")),
+                ("normal", self.tr("Normal")),
+                ("fine", self.tr("Fine (smoothest)")),
+            ],
             settings.get("import/tessellation_quality"),
         )
         self.tessellation.setToolTip(
-            tr(
+            self.tr(
                 "How finely curved surfaces of STEP/IGES/BREP models are divided into triangles "
                 "for display. Applies to files opened afterwards."
             )
         )
-        form.addRow(tr("Display quality:"), self.tessellation)
+        form.addRow(self.tr("Display quality:"), self.tessellation)
         layout.addWidget(quality)
 
         buttons = QDialogButtonBox(

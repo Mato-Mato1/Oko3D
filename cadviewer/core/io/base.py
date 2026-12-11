@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Optional
 
+from cadviewer.core.i18n import QT_TRANSLATE_NOOP, Text
 from cadviewer.core.model import ModelDocument, ModelKind
 
 ProgressCallback = Callable[[float, str], None]
@@ -133,10 +134,12 @@ def supported_formats_text() -> str:
 def open_file_filters() -> list[str]:
     """File dialog filters: "All supported", then one per format, then "All files"."""
     all_patterns = " ".join(f"*{e}" for e in supported_extensions())
-    filters = [f"All supported files ({all_patterns})"]
+    filters: list[str] = [
+        Text(QT_TRANSLATE_NOOP("core", "All supported files ({patterns})"), patterns=all_patterns)
+    ]
     for imp in importers():
         filters.append(f"{imp.format_name} ({' '.join('*' + e for e in imp.extensions)})")
-    filters.append("All files (*)")
+    filters.append(Text(QT_TRANSLATE_NOOP("core", "All files (*)")))
     return filters
 
 
@@ -167,11 +170,18 @@ def load_model(
     imp = importer_for(path)
     if imp is None:
         raise UnsupportedFormatError(
-            f"The file type '{path.suffix or path.name}' is not supported.\n\n"
-            f"Supported formats:\n{supported_formats_text()}"
+            Text(
+                QT_TRANSLATE_NOOP(
+                    "core", "The file type '{type}' is not supported.\n\nSupported formats:\n{formats}"
+                ),
+                type=path.suffix or path.name,
+                formats=supported_formats_text(),
+            )
         )
     if not path.is_file():
-        raise ModelImportError(f"The file does not exist:\n{path}")
+        raise ModelImportError(
+            Text(QT_TRANSLATE_NOOP("core", "The file does not exist:\n{path}"), path=str(path))
+        )
     doc = imp.load(path, options or ImportOptions(), progress)
     doc.assign_uids()
     return doc

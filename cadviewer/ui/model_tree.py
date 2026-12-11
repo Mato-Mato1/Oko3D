@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 from cadviewer.core.model import NodeKind
+from cadviewer.ui.i18n import kind_name
 from cadviewer.ui.icons import tool_icon
 from cadviewer.ui.scene import NodeRef, Scene
 
@@ -84,7 +85,7 @@ class ModelTreeView(QTreeWidget):
 
     def _make_item(self, ref: NodeRef) -> QTreeWidgetItem:
         node = self.scene.node(ref)
-        item = QTreeWidgetItem([node.name or "(unnamed)"])
+        item = QTreeWidgetItem([node.name or self.tr("(unnamed)")])
         item.setData(0, REF_ROLE, ref)
         item.setFlags(
             Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsUserCheckable
@@ -95,7 +96,7 @@ class ModelTreeView(QTreeWidget):
             doc = self.scene.document(ref)
             item.setToolTip(0, f"{doc.path}\n{doc.format_name}")
         else:
-            item.setToolTip(0, f"{node.name} ({node.kind.value})")
+            item.setToolTip(0, f"{node.name} ({kind_name(node.kind)})")
         self._items[ref] = item
         for child in self.scene.children(ref):
             item.addChild(self._make_item(child))

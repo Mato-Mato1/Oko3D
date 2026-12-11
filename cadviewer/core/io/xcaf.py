@@ -27,6 +27,7 @@ from OCC.Core.XCAFDoc import (
 )
 
 from cadviewer.core import geometry
+from cadviewer.core.i18n import QT_TRANSLATE_NOOP, Text
 from cadviewer.core.io.base import (
     Importer,
     ImportOptions,
@@ -142,7 +143,7 @@ class XcafTreeBuilder:
         self.shape_tool.GetFreeShapes(labels)
         tops = [labels.Value(i) for i in range(1, labels.Length() + 1)]
         if not tops:
-            raise ModelImportError("The file contains no geometry.")
+            raise ModelImportError(Text(QT_TRANSLATE_NOOP("core", "The file contains no geometry.")))
         nodes = [self._build_label(lbl, TopLoc_Location(), None, "") for lbl in tops]
         nodes = [n for n in nodes if n is not None]
         if len(nodes) == 1:
@@ -224,7 +225,12 @@ def tessellate_document(doc: ModelDocument, options: ImportOptions, progress: Pr
     deflection = max(geometry.bbox_diagonal(box) * options.linear_deflection, 0.001)
     total = max(len(leaves), 1)
     for i, node in enumerate(leaves):
-        progress(0.6 + 0.4 * i / total, f"Creating display mesh ({i + 1}/{total})")
+        progress(
+            0.6 + 0.4 * i / total,
+            Text(
+                QT_TRANSLATE_NOOP("core", "Creating display mesh ({done}/{total})"), done=i + 1, total=total
+            ),
+        )
         geometry.tessellate(node.shape, deflection, options.angular_deflection)
 
 
@@ -243,7 +249,7 @@ class _XcafImporter(Importer):
         self, path: Path, options: ImportOptions, progress: ProgressCallback = no_progress
     ) -> ModelDocument:
         Interface_Static.SetCVal("xstep.cascade.unit", "MM")
-        progress(-1.0, f"Reading {path.name}")
+        progress(-1.0, Text(QT_TRANSLATE_NOOP("core", "Reading {name}"), name=path.name))
         reader = self._make_reader()
         reader.SetColorMode(True)
         reader.SetNameMode(True)
@@ -251,15 +257,27 @@ class _XcafImporter(Importer):
         status = reader.ReadFile(str(path))
         if status != IFSelect_RetDone:
             raise ModelImportError(
-                f"'{path.name}' could not be read as a {self.format_name} file. "
-                "The file may be damaged or not a valid file of this type."
+                Text(
+                    QT_TRANSLATE_NOOP(
+                        "core",
+                        "'{name}' could not be read as a {format} file. "
+                        "The file may be damaged or not a valid file of this type.",
+                    ),
+                    name=path.name,
+                    format=self.format_name,
+                )
             )
         units = self._file_units(reader)
-        progress(0.3, "Converting geometry")
+        progress(0.3, Text(QT_TRANSLATE_NOOP("core", "Converting geometry")))
         doc = new_xcaf_document()
         if not reader.Transfer(doc):
-            raise ModelImportError(f"The geometry in '{path.name}' could not be converted.")
-        progress(0.5, "Reading assembly structure")
+            raise ModelImportError(
+                Text(
+                    QT_TRANSLATE_NOOP("core", "The geometry in '{name}' could not be converted."),
+                    name=path.name,
+                )
+            )
+        progress(0.5, Text(QT_TRANSLATE_NOOP("core", "Reading assembly structure")))
         builder = XcafTreeBuilder(doc, progress)
         root = builder.build(path.stem)
         model = ModelDocument(
@@ -270,9 +288,11 @@ class _XcafImporter(Importer):
             source_units=units,
         )
         if not model.leaf_nodes():
-            raise ModelImportError(f"'{path.name}' contains no displayable geometry.")
+            raise ModelImportError(
+                Text(QT_TRANSLATE_NOOP("core", "'{name}' contains no displayable geometry."), name=path.name)
+            )
         tessellate_document(model, options, progress)
-        progress(1.0, "Done")
+        progress(1.0, Text(QT_TRANSLATE_NOOP("core", "Done")))
         return model
 
 

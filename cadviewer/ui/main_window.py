@@ -34,6 +34,7 @@ from cadviewer.core.io.mesh import set_mesh_units
 from cadviewer.core.model import ModelDocument
 from cadviewer.core.units import format_number, to_unit
 from cadviewer.ui.document_tab import DocumentTab
+from cadviewer.ui.i18n import tr_core, translate
 from cadviewer.ui.icons import app_icon, app_pixmap, tool_icon
 from cadviewer.ui.loading import LoadController, LoadProgressWidget, LoadRequest
 from cadviewer.ui.model_tree import ModelTreePanel
@@ -150,70 +151,69 @@ class MainWindow(QMainWindow):
         return action
 
     def _create_actions(self) -> None:
-        tr = self.tr
         self.act_open = self._action(
-            tr("&Open…"),
+            self.tr("&Open…"),
             self.open_dialog,
             QKeySequence.StandardKey.Open,
             "folder-open",
-            tr("Open one or more model files in new tabs"),
+            self.tr("Open one or more model files in new tabs"),
         )
         self.act_add = self._action(
-            tr("&Add to Current Tab…"),
+            self.tr("&Add to Current Tab…"),
             self.add_dialog,
             "Ctrl+Shift+O",
             "file-plus",
-            tr("Load another model into the current tab (for comparison and interference)"),
+            self.tr("Load another model into the current tab (for comparison and interference)"),
         )
         self.act_close_tab = self._action(
-            tr("&Close Tab"),
+            self.tr("&Close Tab"),
             lambda: self.close_tab(self.tabs.currentIndex()),
             QKeySequence.StandardKey.Close,
             "",
-            tr("Close the current tab"),
+            self.tr("Close the current tab"),
         )
-        self.act_exit = self._action(tr("E&xit"), self.close, QKeySequence.StandardKey.Quit, "", tr("Quit"))
+        self.act_exit = self._action(
+            self.tr("E&xit"), self.close, QKeySequence.StandardKey.Quit, "", self.tr("Quit")
+        )
 
         self.act_fit = self._action(
-            tr("&Fit All"), self.fit_all, "F", "maximize", tr("Zoom to show the whole model")
+            self.tr("&Fit All"), self.fit_all, "F", "maximize", self.tr("Zoom to show the whole model")
         )
         self.view_actions: dict[str, QAction] = {}
         view_names = {
-            "front": (tr("&Front"), "Ctrl+1"),
-            "back": (tr("&Back"), "Ctrl+2"),
-            "left": (tr("&Left"), "Ctrl+3"),
-            "right": (tr("&Right"), "Ctrl+4"),
-            "top": (tr("&Top"), "Ctrl+5"),
-            "bottom": (tr("B&ottom"), "Ctrl+6"),
-            "isometric": (tr("&Isometric"), "Ctrl+0"),
+            "front": (self.tr("&Front"), "Ctrl+1", self.tr("Look at the model from the front")),
+            "back": (self.tr("&Back"), "Ctrl+2", self.tr("Look at the model from the back")),
+            "left": (self.tr("&Left"), "Ctrl+3", self.tr("Look at the model from the left")),
+            "right": (self.tr("&Right"), "Ctrl+4", self.tr("Look at the model from the right")),
+            "top": (self.tr("&Top"), "Ctrl+5", self.tr("Look at the model from above")),
+            "bottom": (self.tr("B&ottom"), "Ctrl+6", self.tr("Look at the model from below")),
+            "isometric": (self.tr("&Isometric"), "Ctrl+0", self.tr("Isometric view")),
         }
         for key in STANDARD_VIEWS:
-            text, shortcut = view_names[key]
+            text, shortcut, tip = view_names[key]
             self.view_actions[key] = self._action(
                 text,
                 lambda checked=False, k=key: self.set_standard_view(k),
                 shortcut,
                 "cube" if key == "isometric" else "",
-                tr("Look at the model from the %1 side").replace("%1", key)
-                if key != "isometric"
-                else tr("Isometric view"),
+                tip,
             )
         self.act_perspective = self._action(
-            tr("&Perspective"),
+            self.tr("&Perspective"),
             self.toggle_perspective,
             "P",
             "perspective",
-            tr("Switch between perspective and orthographic projection"),
+            self.tr("Switch between perspective and orthographic projection"),
             checkable=True,
         )
         self.act_perspective.setChecked(self.settings.get("view/default_projection") == "perspective")
 
         self.display_group = QActionGroup(self)
         mode_names = {
-            "shaded": (tr("&Shaded"), "box", "Alt+1"),
-            "shaded_edges": (tr("Shaded with &Edges"), "cube-3d-sphere", "Alt+2"),
-            "wireframe": (tr("&Wireframe"), "border-outer", "Alt+3"),
-            "transparent": (tr("&Transparent"), "eye", "Alt+4"),
+            "shaded": (self.tr("&Shaded"), "box", "Alt+1"),
+            "shaded_edges": (self.tr("Shaded with &Edges"), "cube-3d-sphere", "Alt+2"),
+            "wireframe": (self.tr("&Wireframe"), "border-outer", "Alt+3"),
+            "transparent": (self.tr("&Transparent"), "eye", "Alt+4"),
         }
         self.display_actions: dict[str, QAction] = {}
         for mode in DISPLAY_MODES:
@@ -223,7 +223,7 @@ class MainWindow(QMainWindow):
                 lambda checked=False, m=mode: self.set_display_mode(m),
                 shortcut,
                 icon,
-                tr("Display mode: %1").replace("%1", text.replace("&", "")),
+                self.tr("Display mode: %1").replace("%1", text.replace("&", "")),
                 checkable=True,
             )
             self.display_group.addAction(act)
@@ -233,108 +233,115 @@ class MainWindow(QMainWindow):
 
         # --- show / hide / appearance of the selected parts
         self.act_hide = self._action(
-            tr("&Hide"), self.hide_selected, "H", "eye-closed", tr("Hide the selected parts")
+            self.tr("&Hide"), self.hide_selected, "H", "eye-closed", self.tr("Hide the selected parts")
         )
         self.act_show = self._action(
-            tr("&Show"), self.show_selected, None, "eye", tr("Show the selected parts")
+            self.tr("&Show"), self.show_selected, None, "eye", self.tr("Show the selected parts")
         )
         self.act_isolate = self._action(
-            tr("&Isolate"),
+            self.tr("&Isolate"),
             self.isolate_selected,
             "I",
             "zoom-in-area",
-            tr("Show only the selected parts"),
+            self.tr("Show only the selected parts"),
         )
         self.act_show_all = self._action(
-            tr("Show &All"), self.show_all, "Shift+H", "stack-2", tr("Show all parts")
+            self.tr("Show &All"), self.show_all, "Shift+H", "stack-2", self.tr("Show all parts")
         )
         self.act_invert = self._action(
-            tr("In&vert Visibility"),
+            self.tr("In&vert Visibility"),
             self.invert_visibility,
             None,
             "arrows-exchange",
-            tr("Show the hidden parts and hide the visible ones"),
+            self.tr("Show the hidden parts and hide the visible ones"),
         )
         self.act_transparent = self._action(
-            tr("Make &Transparent"),
+            self.tr("Make &Transparent"),
             self.toggle_transparent,
             "T",
             "box-model-2",
-            tr("Make the selected parts see-through (again: opaque)"),
+            self.tr("Make the selected parts see-through (again: opaque)"),
         )
         self.act_color = self._action(
-            tr("Change &Colour…"), self.change_color, None, "palette", tr("Give the selected parts a colour")
+            self.tr("Change &Colour…"),
+            self.change_color,
+            None,
+            "palette",
+            self.tr("Give the selected parts a colour"),
         )
         self.act_reset_color = self._action(
-            tr("&Reset Colour"),
+            self.tr("&Reset Colour"),
             self.reset_color,
             None,
             "palette-off",
-            tr("Restore the colour from the file"),
+            self.tr("Restore the colour from the file"),
         )
         self.act_zoom_selected = self._action(
-            tr("&Zoom to Selection"),
+            self.tr("&Zoom to Selection"),
             self.zoom_to_selection,
             "Z",
             "zoom-in-area",
-            tr("Zoom to the selected parts"),
+            self.tr("Zoom to the selected parts"),
         )
         self.act_clear_selection = self._action(
-            tr("Clear &Selection"), self.clear_selection, "Esc", "square-x", tr("Deselect everything")
+            self.tr("Clear &Selection"),
+            self.clear_selection,
+            "Esc",
+            "square-x",
+            self.tr("Deselect everything"),
         )
         self.act_settings = self._action(
-            tr("&Settings…"),
+            self.tr("&Settings…"),
             self.show_settings,
             "Ctrl+,",
             "adjustments-horizontal",
-            tr("Units, theme, mouse buttons and other options"),
+            self.tr("Units, theme, mouse buttons and other options"),
         )
 
         self.act_shortcuts = self._action(
-            tr("&Keyboard Shortcuts"),
+            self.tr("&Keyboard Shortcuts"),
             self.show_shortcuts,
             None,
             "keyboard",
-            tr("List all keyboard shortcuts"),
+            self.tr("List all keyboard shortcuts"),
         )
         self.act_log = self._action(
-            tr("Open &Log Folder"),
+            self.tr("Open &Log Folder"),
             self.open_log_folder,
             None,
             "",
-            tr("Show the folder with the program's log files"),
+            self.tr("Show the folder with the program's log files"),
         )
         self.act_about = self._action(
-            tr("&About %1").replace("%1", APP_NAME),
+            self.tr("&About %1").replace("%1", APP_NAME),
             self.show_about,
             None,
             "info-circle",
-            tr("Version and licence information"),
+            self.tr("Version and licence information"),
         )
 
     def _create_menus(self) -> None:
-        tr = self.tr
         bar = self.menuBar()
-        file_menu = bar.addMenu(tr("&File"))
+        file_menu = bar.addMenu(self.tr("&File"))
         file_menu.addAction(self.act_open)
         file_menu.addAction(self.act_add)
-        self.recent_menu = file_menu.addMenu(tr("&Recent Files"))
+        self.recent_menu = file_menu.addMenu(self.tr("&Recent Files"))
         self.recent_menu.aboutToShow.connect(self._fill_recent_menu)
         file_menu.addSeparator()
         file_menu.addAction(self.act_close_tab)
         file_menu.addSeparator()
         file_menu.addAction(self.act_exit)
 
-        edit_menu = bar.addMenu(tr("&Edit"))
+        edit_menu = bar.addMenu(self.tr("&Edit"))
         self._add_selection_actions(edit_menu)
         edit_menu.addSeparator()
         edit_menu.addAction(self.act_clear_selection)
         edit_menu.addSeparator()
         edit_menu.addAction(self.act_settings)
 
-        view_menu = bar.addMenu(tr("&View"))
+        view_menu = bar.addMenu(self.tr("&View"))
         view_menu.addAction(self.act_fit)
-        views = view_menu.addMenu(tr("Standard &Views"))
+        views = view_menu.addMenu(self.tr("Standard &Views"))
         for act in self.view_actions.values():
             views.addAction(act)
         view_menu.addAction(self.act_perspective)
@@ -343,11 +350,11 @@ class MainWindow(QMainWindow):
             view_menu.addAction(act)
         view_menu.addSeparator()
         view_menu.addAction(self.act_zoom_selected)
-        panels = view_menu.addMenu(tr("&Panels"))
+        panels = view_menu.addMenu(self.tr("&Panels"))
         panels.addAction(self.tree_dock.toggleViewAction())
         panels.addAction(self.props_dock.toggleViewAction())
 
-        help_menu = bar.addMenu(tr("&Help"))
+        help_menu = bar.addMenu(self.tr("&Help"))
         help_menu.addAction(self.act_shortcuts)
         help_menu.addAction(self.act_log)
         help_menu.addSeparator()
@@ -380,12 +387,11 @@ class MainWindow(QMainWindow):
             menu.addAction(act)
 
     def _create_docks(self) -> None:
-        tr = self.tr
         self.tree_panel = ModelTreePanel()
         self.tree_panel.nodesSelected.connect(self._on_tree_selection)
         self.tree_panel.contextMenuRequested.connect(self._show_context_menu)
         self.tree_panel.zoomRequested.connect(self.zoom_to_selection)
-        self.tree_dock = QDockWidget(tr("Model Tree"), self)
+        self.tree_dock = QDockWidget(self.tr("Model Tree"), self)
         self.tree_dock.setObjectName("model_tree_dock")
         self.tree_dock.setWidget(self.tree_panel)
         self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, self.tree_dock)
@@ -393,7 +399,7 @@ class MainWindow(QMainWindow):
         self.properties = PropertiesPanel()
         self.properties.set_units(self.settings.get("units/length"), int(self.settings.get("units/decimals")))
         self.properties.meshUnitsChanged.connect(self._on_mesh_units_changed)
-        self.props_dock = QDockWidget(tr("Properties"), self)
+        self.props_dock = QDockWidget(self.tr("Properties"), self)
         self.props_dock.setObjectName("properties_dock")
         self.props_dock.setWidget(self.properties)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.props_dock)
@@ -404,7 +410,7 @@ class MainWindow(QMainWindow):
         self.tool_label.setToolTip(self.tr("Active tool"))
         self.coord_label = QLabel("")
         self.coord_label.setMinimumWidth(260)
-        self.coord_label.setToolTip(self.tr("Model coordinates under the cursor (mm)"))
+        self.coord_label.setToolTip(self.tr("Model coordinates under the cursor"))
         sb.addPermanentWidget(self.coord_label)
         sb.addPermanentWidget(self.tool_label)
         self.show_hint()
@@ -414,7 +420,7 @@ class MainWindow(QMainWindow):
         from cadviewer.ui.viewer import MOUSE_PRESETS
 
         preset = self.settings.get("view/mouse_preset")
-        text = MOUSE_PRESETS.get(preset, MOUSE_PRESETS["left_rotate"])[0]
+        text = translate("MousePresets", MOUSE_PRESETS.get(preset, MOUSE_PRESETS["left_rotate"])[0])
         self.statusBar().showMessage(text + self.tr(" · Double-click: set rotation centre"))
 
     # ------------------------------------------------------------------ window state
@@ -555,7 +561,9 @@ class MainWindow(QMainWindow):
 
     def _ask_files(self, title: str) -> list[str]:
         start = self.settings.get("last_folder", "") or str(Path.home())
-        paths, _ = QFileDialog.getOpenFileNames(self, title, start, ";;".join(open_file_filters()))
+        paths, _ = QFileDialog.getOpenFileNames(
+            self, title, start, ";;".join(tr_core(f) for f in open_file_filters())
+        )
         if paths:
             self.settings.set("last_folder", str(Path(paths[0]).parent))
         return paths
@@ -636,7 +644,7 @@ class MainWindow(QMainWindow):
             self.properties.show_refs(tab.scene, tab.scene.selected)
         self.settings.add_recent_file(request.path)
         if document.warnings:
-            self.statusBar().showMessage(" ".join(document.warnings), 10000)
+            self.statusBar().showMessage(" ".join(tr_core(w) for w in document.warnings), 10000)
         else:
             self.statusBar().showMessage(self.tr("Opened %1").replace("%1", request.path.name), 5000)
 
@@ -651,7 +659,7 @@ class MainWindow(QMainWindow):
         box = QMessageBox(self)
         box.setIcon(QMessageBox.Icon.Warning)
         box.setWindowTitle(self.tr("Could not open file"))
-        box.setText(message)
+        box.setText(tr_core(message))
         box.setInformativeText(self.tr("Technical details were written to the log file."))
         if details:
             box.setDetailedText(details)
@@ -830,8 +838,15 @@ class MainWindow(QMainWindow):
         """Edit > Settings."""
         from cadviewer.ui.dialogs.settings import SettingsDialog
 
+        language_before = self.settings.get("ui/language")
         if SettingsDialog(self.settings, self).exec():
             self.apply_settings()
+            if self.settings.get("ui/language") != language_before:
+                QMessageBox.information(
+                    self,
+                    self.tr("Language"),
+                    self.tr("The new language is used after restarting %1.").replace("%1", APP_NAME),
+                )
 
     def apply_settings(self) -> None:
         """Apply changed settings to the open tabs and panels."""

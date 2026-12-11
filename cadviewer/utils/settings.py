@@ -13,7 +13,7 @@ MAX_RECENT = 10
 
 DEFAULTS: dict[str, Any] = {
     "ui/theme": "system",  # system | light | dark
-    "ui/language": "en",
+    "ui/language": "system",  # "system", "en", "de" or "sl"
     "view/mouse_preset": "left_rotate",  # see MOUSE_PRESETS in ui.viewer
     "view/default_projection": "orthographic",
     "view/display_mode": "shaded_edges",

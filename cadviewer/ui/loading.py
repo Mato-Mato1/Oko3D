@@ -11,8 +11,10 @@ from typing import Any, Optional
 from PySide6.QtCore import QObject, QTimer, Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QToolButton, QWidget
 
+from cadviewer.core.i18n import QT_TRANSLATE_NOOP, Text
 from cadviewer.core.io.base import ImportOptions
 from cadviewer.core.io.worker import ImportJob, JobState
+from cadviewer.ui.i18n import tr_core
 
 log = logging.getLogger(__name__)
 _ids = itertools.count(1)
@@ -91,7 +93,14 @@ class LoadController(QObject):
                     doc = job.result()
                 except Exception as exc:  # noqa: BLE001
                     log.exception("Could not read import result")
-                    self.failed.emit(request, f"The model could not be transferred: {exc}", "")
+                    self.failed.emit(
+                        request,
+                        Text(
+                            QT_TRANSLATE_NOOP("core", "The model could not be transferred: {details}"),
+                            details=str(exc),
+                        ),
+                        "",
+                    )
                     continue
                 log.info("Loaded %s", request.path)
                 self.finished.emit(request, doc)
@@ -134,5 +143,5 @@ class LoadProgressWidget(QWidget):
         else:
             self.bar.setRange(0, 1000)
             self.bar.setValue(int(max(0.0, min(1.0, fraction)) * 1000))
-        self.label.setText(f"{self.request.path.name}: {message}")
+        self.label.setText(f"{self.request.path.name}: {tr_core(message)}")
         self.label.setToolTip(str(self.request.path))

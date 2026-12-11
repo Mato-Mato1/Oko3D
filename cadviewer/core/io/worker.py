@@ -24,6 +24,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Optional
 
+from cadviewer.core.i18n import QT_TRANSLATE_NOOP, Text
 from cadviewer.core.io.base import ImportOptions, ModelImportError, load_model
 from cadviewer.core.model import ModelDocument
 
@@ -51,19 +52,32 @@ def _worker_main(path: str, options: dict, result_path: str, messages) -> None:
 
     try:
         doc = load_model(Path(path), ImportOptions(**options), progress)
-        messages.put(("progress", 1.0, "Transferring model"))
+        messages.put(("progress", 1.0, Text(QT_TRANSLATE_NOOP("core", "Transferring model"))))
         with open(result_path, "wb") as fh:
             pickle.dump(doc, fh, protocol=pickle.HIGHEST_PROTOCOL)
         messages.put(("done", result_path, ""))
     except ModelImportError as exc:
-        messages.put(("error", str(exc), traceback.format_exc()))
+        message = exc.args[0] if exc.args and isinstance(exc.args[0], Text) else str(exc)
+        messages.put(("error", message, traceback.format_exc()))
     except MemoryError:
-        messages.put(("error", f"Not enough memory to open '{Path(path).name}'.", traceback.format_exc()))
+        messages.put(
+            (
+                "error",
+                Text(QT_TRANSLATE_NOOP("core", "Not enough memory to open '{name}'."), name=Path(path).name),
+                traceback.format_exc(),
+            )
+        )
     except Exception as exc:  # noqa: BLE001 - everything must be reported to the parent
         messages.put(
             (
                 "error",
-                f"An unexpected error occurred while reading '{Path(path).name}': {exc}",
+                Text(
+                    QT_TRANSLATE_NOOP(
+                        "core", "An unexpected error occurred while reading '{name}': {details}"
+                    ),
+                    name=Path(path).name,
+                    details=str(exc),
+                ),
                 traceback.format_exc(),
             )
         )
@@ -82,7 +96,7 @@ class ImportJob:
         self.options = options or ImportOptions()
         self.state = JobState.RUNNING
         self.fraction = -1.0
-        self.message = f"Starting import of {self.path.name}"
+        self.message: str = Text(QT_TRANSLATE_NOOP("core", "Starting import of {name}"), name=self.path.name)
         self.error = ""
         self.error_details = ""
         self._result_path = ""
@@ -135,9 +149,14 @@ class ImportJob:
             except Exception:
                 pass
             code = self._process.exitcode
-            self.error = (
-                f"Reading '{self.path.name}' stopped unexpectedly (exit code {code}). "
-                "The file is probably damaged or uses features that are not supported."
+            self.error = Text(
+                QT_TRANSLATE_NOOP(
+                    "core",
+                    "Reading '{name}' stopped unexpectedly (exit code {code}). "
+                    "The file is probably damaged or uses features that are not supported.",
+                ),
+                name=self.path.name,
+                code=code,
             )
             self.error_details = f"Import process exit code: {code}"
             self.state = JobState.FAILED

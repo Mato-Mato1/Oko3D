@@ -17,6 +17,7 @@ from OCC.Core.TopExp import topexp
 from OCC.Core.TopTools import TopTools_IndexedMapOfShape
 
 from cadviewer.core import geometry
+from cadviewer.core.i18n import QT_TRANSLATE_NOOP, Text
 from cadviewer.core.model import ModelDocument, ModelKind, ModelNode
 
 Vec3 = tuple[float, float, float]
@@ -83,7 +84,7 @@ def brep_properties(shape) -> NodeProperties:
     else:
         c = surface.CentreOfMass()
         if props.faces:
-            props.notes.append("No closed solid: volume not available.")
+            props.notes.append(Text(QT_TRANSLATE_NOOP("core", "No closed solid: volume not available.")))
     if props.area > 0 or props.volume:
         props.center_of_mass = (c.X(), c.Y(), c.Z())
     return props
@@ -103,7 +104,7 @@ def mesh_properties(vertices: np.ndarray, faces: np.ndarray) -> NodeProperties:
         props.volume = abs(float(mesh.volume))
         props.center_of_mass = tuple(float(v) for v in mesh.center_mass)  # type: ignore[assignment]
     else:
-        props.notes.append("Mesh is not closed: volume is not available.")
+        props.notes.append(Text(QT_TRANSLATE_NOOP("core", "Mesh is not closed: volume is not available.")))
         tri_centers = mesh.triangles_center
         weights = mesh.area_faces
         if weights.sum() > 0:
