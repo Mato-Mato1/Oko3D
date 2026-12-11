@@ -13,9 +13,9 @@ files you open.
 Built only with free, open-source software: Python, Qt (PySide6), OpenCASCADE
 (pythonocc-core), trimesh, numpy, scipy and ezdxf. Toolbar icons: Tabler Icons (MIT).
 
-> **Status:** milestone 1 of 7 is finished (main window, 3D view, opening files).
-> The remaining features (model tree, measuring, sections, BOM, comparison, installer)
-> are added milestone by milestone. See [PROMPT.md](PROMPT.md) for the full plan.
+> **Status:** milestones 1 and 2 of 7 are finished (main window, 3D view, opening
+> files, model tree, show/hide, properties, themes). The remaining features (measuring,
+> sections, exploded view, BOM, comparison, installer) are added milestone by milestone. See [PROMPT.md](PROMPT.md) for the full plan.
 
 ---
 
@@ -85,7 +85,48 @@ Keyboard: **F** fit all, **Ctrl+1…6** front/back/left/right/top/bottom, **Ctrl
 isometric, **P** perspective on/off, **Alt+1…4** display modes (shaded, shaded with
 edges, wireframe, transparent). **Help > Keyboard Shortcuts** lists all shortcuts.
 
-The status bar shows the model coordinates under the cursor (in mm).
+The status bar shows the model coordinates under the cursor, in the unit chosen in
+**Edit > Settings**.
+
+### Model tree and selecting parts
+* The **Model Tree** panel (left) shows the assembly structure: assembly > sub-assembly >
+  part > body. Click a part to select it; it is highlighted in orange in the 3D view.
+  Ctrl+click or Shift+click selects several parts.
+* Clicking a part in the 3D view selects it in the tree as well. Ctrl+click adds to the
+  selection. **Esc** clears the selection.
+* **Search:** type part of a name into the search field above the tree. Only matching
+  parts (and the assemblies they belong to) stay in the list, and they are highlighted
+  in the 3D view.
+* Double-click a tree entry, or press **Z**, to zoom to the selected parts.
+
+### Show, hide and colours
+* The **checkbox** in front of each tree entry shows or hides it. Hiding an assembly hides
+  everything in it.
+* Right-click a part (in the tree or in the 3D view) for: **Hide**, **Show**, **Isolate**
+  (show only the selection), **Show All**, **Invert Visibility**, **Make Transparent**,
+  **Change Colour**, **Reset Colour** and **Zoom to Selection**. The same commands are in
+  the **Edit** menu and the toolbar.
+* Keyboard: **H** hide selected, **Shift+H** show all, **I** isolate, **T** transparent on/off.
+
+### Properties
+The **Properties** panel (right) shows the selected item, or the whole model when
+nothing is selected: name, source file, file units, size and bounding box, volume,
+surface area, centre of mass and the number of bodies, faces and edges (or triangles for
+mesh files). For several selected parts the values are added up.
+
+Mesh files (STL, OBJ, …) do not store units; millimetres are assumed. If a mesh was made
+in another unit, choose it under **File units** in the Properties panel: the model is
+rescaled at once (the file itself is not changed).
+
+For very large assemblies (more than 150 parts) volume and area are calculated when
+you click **Calculate volume, area and centre of mass**, so selecting stays fast.
+
+### Settings and themes
+**Edit > Settings** (Ctrl+,): theme (follow the system, light or dark), mouse buttons,
+projection and display mode for new tabs, length unit (mm, cm, m, inch) and decimal
+places, and tessellation quality (how finely curved surfaces are drawn; applies to files
+opened afterwards). Window size and panel layout are remembered; panels can be moved,
+closed and brought back with **View > Panels**.
 
 ## 5. Running the tests
 
@@ -117,6 +158,7 @@ cadviewer/            the program (Python package)
     model.py          model tree (assembly > part > body) in millimetres
     geometry.py       bounding box, tessellation, mesh helpers
     units.py          length units
+    properties.py     volume, area, centre of mass, bounding box of parts
     io/               one importer per format behind a common interface
       base.py         Importer / Exporter interface and registry
       xcaf.py         STEP and IGES (assembly, names, colours, units)
@@ -126,6 +168,11 @@ cadviewer/            the program (Python package)
     main_window.py    menus, toolbar, tabs, status bar, opening files
     viewer.py         the 3D view (OpenCASCADE in a Qt widget)
     loading.py        background loading with progress and cancel
+    scene.py          visibility, selection and colours of the parts in a tab
+    model_tree.py     model tree panel with search
+    properties_panel.py  properties of the selection
+    theme.py          light and dark theme
+    dialogs/          settings, keyboard shortcuts, about
   utils/              settings, folders, logging
 tests/                pytest tests and the test model generator
 assets/icon/          application icons

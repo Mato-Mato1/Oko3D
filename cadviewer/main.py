@@ -83,7 +83,11 @@ def main(argv: list[str] | None = None) -> int:
     QCoreApplication.setApplicationName(APP_NAME)
     QCoreApplication.setApplicationVersion(VERSION)
     app = QApplication(argv)
-    app.setStyle("Fusion")
+
+    from cadviewer.ui.theme import apply_theme
+    from cadviewer.utils.settings import Settings
+
+    apply_theme(app, Settings().get("ui/theme"))
 
     from cadviewer.ui.icons import app_icon
 

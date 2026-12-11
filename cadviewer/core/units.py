@@ -67,16 +67,24 @@ def from_unit(value: float, unit: str) -> float:
     return value * LENGTH_UNITS[unit]
 
 
+def format_number(value: float, decimals: int = 3) -> str:
+    """Fixed-point text without a confusing "-0.000" for tiny negative values."""
+    text = f"{value:.{decimals}f}"
+    if text.startswith("-") and float(text) == 0.0:
+        text = text[1:]
+    return text
+
+
 def format_length(value_mm: float, unit: str = "mm", decimals: int = 3) -> str:
     """Format a length for display, e.g. "12.500 mm"."""
-    return f"{to_unit(value_mm, unit):.{decimals}f} {unit}"
+    return f"{format_number(to_unit(value_mm, unit), decimals)} {unit}"
 
 
 def format_area(value_mm2: float, unit: str = "mm", decimals: int = 3) -> str:
     """Format an area (input in mm²)."""
-    return f"{value_mm2 / LENGTH_UNITS[unit] ** 2:.{decimals}f} {unit}²"
+    return f"{format_number(value_mm2 / LENGTH_UNITS[unit] ** 2, decimals)} {unit}²"
 
 
 def format_volume(value_mm3: float, unit: str = "mm", decimals: int = 3) -> str:
     """Format a volume (input in mm³)."""
-    return f"{value_mm3 / LENGTH_UNITS[unit] ** 3:.{decimals}f} {unit}³"
+    return f"{format_number(value_mm3 / LENGTH_UNITS[unit] ** 3, decimals)} {unit}³"

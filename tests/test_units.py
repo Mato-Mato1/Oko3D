@@ -33,3 +33,11 @@ def test_conversion_and_formatting():
     assert format_length(12.5, "mm", 2) == "12.50 mm"
     assert format_area(100.0, "cm", 1) == "1.0 cm²"
     assert format_volume(1e9, "m", 3) == "1.000 m³"
+
+
+def test_format_number_hides_negative_zero():
+    from cadviewer.core.units import format_number
+
+    assert format_number(-0.0000001, 3) == "0.000"
+    assert format_number(-0.0006, 3) == "-0.001"
+    assert format_number(2.5, 1) == "2.5"

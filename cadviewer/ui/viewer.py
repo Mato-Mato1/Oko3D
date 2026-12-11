@@ -36,6 +36,8 @@ from OCC.Core.Aspect import (
     Aspect_VKeyMouse_NONE,
     Aspect_VKeyMouse_RightButton,
 )
+from OCC.Core.Bnd import Bnd_Box
+from OCC.Core.BRepBndLib import brepbndlib
 from OCC.Core.gp import gp_Pnt, gp_Vec
 from OCC.Core.Graphic3d import (
     Graphic3d_Camera,
@@ -50,6 +52,8 @@ from OCC.Core.Prs3d import (
     Prs3d_DatumParts_YAxis,
     Prs3d_DatumParts_ZAxis,
     Prs3d_LineAspect,
+    Prs3d_TypeOfHighlight_Dynamic,
+    Prs3d_TypeOfHighlight_Selected,
 )
 from OCC.Core.Quantity import Quantity_Color, Quantity_TOC_sRGB
 from OCC.Core.TopAbs import TopAbs_FACE
@@ -131,14 +135,26 @@ def qcolor_to_occ(rgb: RGB) -> Quantity_Color:
     return Quantity_Color(float(rgb[0]), float(rgb[1]), float(rgb[2]), Quantity_TOC_sRGB)
 
 
-@dataclass
+@dataclass(eq=False)
 class SceneObject:
-    """A node displayed in the viewer."""
+    """A node displayed in the viewer.
+
+    Attributes:
+        node, document: The model node and its document.
+        ais: The OpenCASCADE presentation.
+        base_color: Colour from the file (or the default colour).
+        visible: Whether the object is currently shown.
+        color_override: Colour chosen by the user, or None.
+        transparent: Drawn transparent regardless of the display mode.
+    """
 
     node: ModelNode
     document: ModelDocument
     ais: AIS_ColoredShape
     base_color: RGB
+    visible: bool = True
+    color_override: Optional[RGB] = None
+    transparent: bool = False
 
 
 class ViewerWidget(QWidget):
@@ -147,11 +163,15 @@ class ViewerWidget(QWidget):
     Signals:
         cursorPosition: (x, y, z) in mm of the model point under the cursor, or None.
         filesDropped: (list of paths, add_to_current) when files are dropped on the view.
+        selectionChanged: list of :class:`SceneObject` selected by clicking in the view.
+        contextMenuRequested: global position of a right click (without dragging).
     """
 
     cursorPosition = Signal(object)
     filesDropped = Signal(list, bool)
     viewerReady = Signal()
+    selectionChanged = Signal(list)  # list[SceneObject], after the user clicked in the view
+    contextMenuRequested = Signal(QPoint)  # global position, after a right click
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -169,11 +189,14 @@ class ViewerWidget(QWidget):
         self._vc = AIS_ViewController()
         self._view_cube: Optional[AIS_ViewCube] = None
         self._objects: list[SceneObject] = []
+        self._by_hash: dict[int, SceneObject] = {}
+        self._selection_keys: list[int] = []
         self._display_mode = "shaded_edges"
         self._dark = False
         self._mouse_preset = "left_rotate"
         self._pending: list[Callable[[], None]] = []
         self._press_pos: Optional[QPoint] = None
+        self._right_press: Optional[QPoint] = None
         self._cursor_timer = QTimer(self)
         self._cursor_timer.setSingleShot(True)
         self._cursor_timer.setInterval(40)
@@ -207,6 +230,12 @@ class ViewerWidget(QWidget):
         drawer.FaceBoundaryAspect().SetWidth(1.0)
         ctx.SetDisplayMode(AIS_Shaded, False)
         ctx.SetPixelTolerance(4)
+        selected = ctx.HighlightStyle(Prs3d_TypeOfHighlight_Selected)
+        selected.SetColor(qcolor_to_occ((1.0, 0.55, 0.0)))
+        selected.SetDisplayMode(AIS_Shaded)
+        hover = ctx.HighlightStyle(Prs3d_TypeOfHighlight_Dynamic)
+        hover.SetColor(qcolor_to_occ((0.35, 0.75, 1.0)))
+        hover.SetDisplayMode(AIS_Shaded)
         try:
             display.EnableAntiAliasing()
         except Exception:  # pragma: no cover - some drivers do not support MSAA
@@ -272,6 +301,7 @@ class ViewerWidget(QWidget):
         except Exception:  # pragma: no cover
             log.debug("Error while releasing the 3D view", exc_info=True)
         self._objects.clear()
+        self._by_hash.clear()
         # pythonocc's Display3d and AIS_ViewCube wrappers must not be destroyed
         # explicitly: their destructors free memory twice (heap corruption).
         # Keep these small wrappers alive until the process exits.
@@ -303,6 +333,7 @@ class ViewerWidget(QWidget):
         self._vc.FlushViewEvents(self._display.Context, view, True)
         if self._vc.toAskNextFrame():
             self.update()
+        self._check_selection()
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
@@ -350,6 +381,8 @@ class ViewerWidget(QWidget):
         if not self.initialized:
             return
         self._press_pos = event.position().toPoint()
+        if event.button() == Qt.MouseButton.RightButton:
+            self._right_press = event.position().toPoint()
         self._vc.PressMouseButton(
             self._pos(event),
             self._qt_buttons(event.button()),
@@ -361,6 +394,11 @@ class ViewerWidget(QWidget):
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:
         if not self.initialized:
             return
+        if event.button() == Qt.MouseButton.RightButton and self._right_press is not None:
+            moved = (event.position().toPoint() - self._right_press).manhattanLength()
+            self._right_press = None
+            if moved <= 4:
+                self._right_click(event.position().toPoint(), event.globalPosition().toPoint())
         self._vc.ReleaseMouseButton(
             self._pos(event),
             self._qt_buttons(event.button()),
@@ -493,8 +531,8 @@ class ViewerWidget(QWidget):
             qcolor_to_occ(top), qcolor_to_occ(bottom), Aspect_GFM_VER, False
         )
         if self._view_cube is not None:
-            text = (0.9, 0.9, 0.9) if self._dark else (0.1, 0.1, 0.1)
-            self._view_cube.SetTextColor(qcolor_to_occ(text))
+            # The cube faces are light in both themes, so the labels stay dark.
+            self._view_cube.SetTextColor(qcolor_to_occ((0.1, 0.1, 0.1)))
             self._display.Context.Redisplay(self._view_cube, False)
 
     # ------------------------------------------------------------------ scene content
@@ -524,6 +562,7 @@ class ViewerWidget(QWidget):
                 self._apply_face_colors(ais, node)
             obj = SceneObject(node=node, document=document, ais=ais, base_color=color)
             self._objects.append(obj)
+            self._by_hash[hash(ais)] = obj
             self._apply_display_mode(obj)
             ctx.Display(ais, False)
         if fit:
@@ -547,7 +586,111 @@ class ViewerWidget(QWidget):
         for obj in self._objects:
             ctx.Remove(obj.ais, False)
         self._objects.clear()
+        self._by_hash.clear()
         self.redraw()
+
+    # ------------------------------------------------------------------ selection
+    def _check_selection(self) -> None:
+        """Emit selectionChanged if clicking in the view changed the selection."""
+        keys = self._current_selection_keys()
+        if keys != self._selection_keys:
+            self._selection_keys = keys
+            self.selectionChanged.emit([self._by_hash[k] for k in keys])
+
+    def _current_selection_keys(self) -> list[int]:
+        ctx = self._display.Context
+        keys: list[int] = []
+        ctx.InitSelected()
+        while ctx.MoreSelected():
+            key = hash(ctx.SelectedInteractive())
+            if key in self._by_hash and key not in keys:
+                keys.append(key)
+            ctx.NextSelected()
+        return keys
+
+    def object_at(self, pos: QPoint) -> Optional[SceneObject]:
+        """The scene object under a widget position, or None."""
+        if not self.initialized:
+            return None
+        ratio = self.devicePixelRatioF()
+        ctx = self._display.Context
+        ctx.MoveTo(int(pos.x() * ratio), int(pos.y() * ratio), self._display.View, False)
+        if not ctx.HasDetected():
+            return None
+        return self._by_hash.get(hash(ctx.DetectedInteractive()))
+
+    def _right_click(self, pos: QPoint, global_pos: QPoint) -> None:
+        obj = self.object_at(pos)
+        if obj is not None and obj not in self.selected_objects():
+            self.select_objects([obj])
+            self.selectionChanged.emit([obj])
+        self.contextMenuRequested.emit(global_pos)
+
+    def selected_objects(self) -> list[SceneObject]:
+        """Objects currently selected (highlighted)."""
+        if not self.initialized:
+            return []
+        return [self._by_hash[k] for k in self._current_selection_keys()]
+
+    def select_objects(self, objects: list[SceneObject]) -> None:
+        """Select (highlight) exactly these objects. Does not emit selectionChanged."""
+        if not self.initialized:
+            return
+        ctx = self._display.Context
+        ctx.ClearSelected(False)
+        for obj in objects:
+            if obj.visible:
+                ctx.AddOrRemoveSelected(obj.ais, False)
+        self._selection_keys = self._current_selection_keys()
+        self.redraw()
+
+    # ------------------------------------------------------------------ object appearance
+    def set_visible(self, objects: list[SceneObject], visible: bool) -> None:
+        """Show or hide objects."""
+        if not self.initialized:
+            return
+        ctx = self._display.Context
+        for obj in objects:
+            if obj.visible == visible:
+                continue
+            obj.visible = visible
+            if visible:
+                ctx.Display(obj.ais, False)
+            else:
+                ctx.Erase(obj.ais, False)
+        self._selection_keys = self._current_selection_keys()
+        self.redraw()
+
+    def set_color(self, objects: list[SceneObject], rgb: Optional[RGB]) -> None:
+        """Give objects a user colour (``None`` restores the colour from the file)."""
+        for obj in objects:
+            obj.color_override = rgb
+            self._refresh_object(obj)
+        self.redraw()
+
+    def set_transparent(self, objects: list[SceneObject], transparent: bool) -> None:
+        """Draw objects transparent (independent of the display mode)."""
+        for obj in objects:
+            obj.transparent = transparent
+            self._refresh_object(obj)
+        self.redraw()
+
+    def replace_shape(self, obj: SceneObject, shape) -> None:
+        """Show a new shape for an object (e.g. after changing mesh units)."""
+        obj.ais.SetShape(shape)
+        self._refresh_object(obj)
+
+    def _refresh_object(self, obj: SceneObject) -> None:
+        """Re-apply colour, face colours, display mode and transparency."""
+        ais = obj.ais
+        ais.ClearCustomAspects()
+        ais.SetColor(qcolor_to_occ(obj.color_override or obj.base_color))
+        if obj.color_override is None and obj.node.face_colors:
+            self._apply_face_colors(ais, obj.node)
+        if self.initialized:
+            self._apply_display_mode(obj)
+            if obj.visible:
+                self._display.Context.Redisplay(ais, False, True)
 
     # ------------------------------------------------------------------ view commands
     def fit_all(self) -> None:
@@ -557,6 +700,26 @@ class ViewerWidget(QWidget):
             view = self._display.View
             # Hide the view cube from the fit computation.
             view.FitAll(0.08, False)
+            view.ZFitAll()
+            self.redraw()
+
+        self._run_when_ready(do)
+
+    def fit_objects(self, objects: list[SceneObject]) -> None:
+        """Zoom to the given objects (falls back to fit all when the list is empty)."""
+        visible = [o for o in objects if o.visible]
+        if not visible:
+            self.fit_all()
+            return
+
+        def do() -> None:
+            box = Bnd_Box()
+            for obj in visible:
+                brepbndlib.Add(obj.node.shape, box, True)
+            if box.IsVoid():
+                return
+            view = self._display.View
+            view.FitAll(box, 0.1, False)
             view.ZFitAll()
             self.redraw()
 
@@ -622,10 +785,11 @@ class ViewerWidget(QWidget):
         drawer.SetFaceBoundaryAspect(Prs3d_LineAspect(qcolor_to_occ(edge), Aspect_TOL_SOLID, 1.0))
         if mode == "wireframe":
             ctx.SetDisplayMode(ais, AIS_WireFrame, False)
-            ctx.SetTransparency(ais, 0.0, False)
+            ctx.SetTransparency(ais, 0.6 if obj.transparent else 0.0, False)
         else:
             ctx.SetDisplayMode(ais, AIS_Shaded, False)
-            ctx.SetTransparency(ais, 0.6 if mode == "transparent" else 0.0, False)
+            transparent = mode == "transparent" or obj.transparent
+            ctx.SetTransparency(ais, 0.6 if transparent else 0.0, False)
 
     def screenshot(self, path: str) -> bool:
         """Save the current view as an image file."""

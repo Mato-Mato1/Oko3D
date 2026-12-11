@@ -6,12 +6,16 @@ import logging
 from pathlib import Path
 from typing import Optional
 
-from PySide6.QtCore import QByteArray, Qt, QUrl, Slot
-from PySide6.QtGui import QAction, QActionGroup, QDesktopServices, QKeySequence
+from PySide6.QtCore import QByteArray, Qt, QTimer, QUrl, Slot
+from PySide6.QtGui import QAction, QActionGroup, QColor, QDesktopServices, QGuiApplication, QKeySequence
 from PySide6.QtWidgets import (
+    QApplication,
+    QColorDialog,
+    QDockWidget,
     QFileDialog,
     QLabel,
     QMainWindow,
+    QMenu,
     QMessageBox,
     QStackedWidget,
     QTabWidget,
@@ -26,10 +30,16 @@ from cadviewer.core.io.base import (
     open_file_filters,
     supported_formats_text,
 )
+from cadviewer.core.io.mesh import set_mesh_units
 from cadviewer.core.model import ModelDocument
+from cadviewer.core.units import format_number, to_unit
 from cadviewer.ui.document_tab import DocumentTab
 from cadviewer.ui.icons import app_icon, app_pixmap, tool_icon
 from cadviewer.ui.loading import LoadController, LoadProgressWidget, LoadRequest
+from cadviewer.ui.model_tree import ModelTreePanel
+from cadviewer.ui.properties_panel import PropertiesPanel
+from cadviewer.ui.scene import NodeRef
+from cadviewer.ui.theme import apply_theme, resolve_dark
 from cadviewer.ui.viewer import DISPLAY_MODES, STANDARD_VIEWS
 from cadviewer.utils.paths import log_dir
 from cadviewer.utils.settings import Settings
@@ -98,13 +108,16 @@ class MainWindow(QMainWindow):
         self.stack.addWidget(self.welcome)
         self.stack.addWidget(self.tabs)
         self.setCentralWidget(self.stack)
+        self.dark = resolve_dark(self.settings.get("ui/theme"))
 
         self._create_actions()
+        self._create_docks()
         self._create_menus()
         self._create_toolbar()
         self._create_statusbar()
         self._update_actions()
         self._restore_window_state()
+        QGuiApplication.styleHints().colorSchemeChanged.connect(self._on_system_scheme_changed)
 
     # ------------------------------------------------------------------ UI construction
     def _action(
@@ -119,6 +132,7 @@ class MainWindow(QMainWindow):
         action = QAction(text, self)
         if icon:
             action.setIcon(tool_icon(icon))
+            action.setProperty("icon_name", icon)
         if shortcut:
             action.setShortcut(QKeySequence(shortcut))
         if tip:
@@ -217,6 +231,65 @@ class MainWindow(QMainWindow):
         current_mode = self.settings.get("view/display_mode")
         self.display_actions.get(current_mode, self.display_actions["shaded_edges"]).setChecked(True)
 
+        # --- show / hide / appearance of the selected parts
+        self.act_hide = self._action(
+            tr("&Hide"), self.hide_selected, "H", "eye-closed", tr("Hide the selected parts")
+        )
+        self.act_show = self._action(
+            tr("&Show"), self.show_selected, None, "eye", tr("Show the selected parts")
+        )
+        self.act_isolate = self._action(
+            tr("&Isolate"),
+            self.isolate_selected,
+            "I",
+            "zoom-in-area",
+            tr("Show only the selected parts"),
+        )
+        self.act_show_all = self._action(
+            tr("Show &All"), self.show_all, "Shift+H", "stack-2", tr("Show all parts")
+        )
+        self.act_invert = self._action(
+            tr("In&vert Visibility"),
+            self.invert_visibility,
+            None,
+            "arrows-exchange",
+            tr("Show the hidden parts and hide the visible ones"),
+        )
+        self.act_transparent = self._action(
+            tr("Make &Transparent"),
+            self.toggle_transparent,
+            "T",
+            "box-model-2",
+            tr("Make the selected parts see-through (again: opaque)"),
+        )
+        self.act_color = self._action(
+            tr("Change &Colour…"), self.change_color, None, "palette", tr("Give the selected parts a colour")
+        )
+        self.act_reset_color = self._action(
+            tr("&Reset Colour"),
+            self.reset_color,
+            None,
+            "palette-off",
+            tr("Restore the colour from the file"),
+        )
+        self.act_zoom_selected = self._action(
+            tr("&Zoom to Selection"),
+            self.zoom_to_selection,
+            "Z",
+            "zoom-in-area",
+            tr("Zoom to the selected parts"),
+        )
+        self.act_clear_selection = self._action(
+            tr("Clear &Selection"), self.clear_selection, "Esc", "square-x", tr("Deselect everything")
+        )
+        self.act_settings = self._action(
+            tr("&Settings…"),
+            self.show_settings,
+            "Ctrl+,",
+            "adjustments-horizontal",
+            tr("Units, theme, mouse buttons and other options"),
+        )
+
         self.act_shortcuts = self._action(
             tr("&Keyboard Shortcuts"),
             self.show_shortcuts,
@@ -252,6 +325,13 @@ class MainWindow(QMainWindow):
         file_menu.addSeparator()
         file_menu.addAction(self.act_exit)
 
+        edit_menu = bar.addMenu(tr("&Edit"))
+        self._add_selection_actions(edit_menu)
+        edit_menu.addSeparator()
+        edit_menu.addAction(self.act_clear_selection)
+        edit_menu.addSeparator()
+        edit_menu.addAction(self.act_settings)
+
         view_menu = bar.addMenu(tr("&View"))
         view_menu.addAction(self.act_fit)
         views = view_menu.addMenu(tr("Standard &Views"))
@@ -261,6 +341,11 @@ class MainWindow(QMainWindow):
         view_menu.addSeparator()
         for act in self.display_actions.values():
             view_menu.addAction(act)
+        view_menu.addSeparator()
+        view_menu.addAction(self.act_zoom_selected)
+        panels = view_menu.addMenu(tr("&Panels"))
+        panels.addAction(self.tree_dock.toggleViewAction())
+        panels.addAction(self.props_dock.toggleViewAction())
 
         help_menu = bar.addMenu(tr("&Help"))
         help_menu.addAction(self.act_shortcuts)
@@ -282,7 +367,36 @@ class MainWindow(QMainWindow):
         tb.addSeparator()
         for act in self.display_actions.values():
             tb.addAction(act)
+        tb.addSeparator()
+        for act in (self.act_hide, self.act_isolate, self.act_show_all, self.act_transparent, self.act_color):
+            tb.addAction(act)
         self.toolbar = tb
+
+    def _add_selection_actions(self, menu: QMenu) -> None:
+        for act in (self.act_hide, self.act_show, self.act_isolate, self.act_show_all, self.act_invert):
+            menu.addAction(act)
+        menu.addSeparator()
+        for act in (self.act_transparent, self.act_color, self.act_reset_color):
+            menu.addAction(act)
+
+    def _create_docks(self) -> None:
+        tr = self.tr
+        self.tree_panel = ModelTreePanel()
+        self.tree_panel.nodesSelected.connect(self._on_tree_selection)
+        self.tree_panel.contextMenuRequested.connect(self._show_context_menu)
+        self.tree_panel.zoomRequested.connect(self.zoom_to_selection)
+        self.tree_dock = QDockWidget(tr("Model Tree"), self)
+        self.tree_dock.setObjectName("model_tree_dock")
+        self.tree_dock.setWidget(self.tree_panel)
+        self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, self.tree_dock)
+
+        self.properties = PropertiesPanel()
+        self.properties.set_units(self.settings.get("units/length"), int(self.settings.get("units/decimals")))
+        self.properties.meshUnitsChanged.connect(self._on_mesh_units_changed)
+        self.props_dock = QDockWidget(tr("Properties"), self)
+        self.props_dock.setObjectName("properties_dock")
+        self.props_dock.setWidget(self.properties)
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.props_dock)
 
     def _create_statusbar(self) -> None:
         sb = self.statusBar()
@@ -311,6 +425,13 @@ class MainWindow(QMainWindow):
         state = self.settings.get("window/state")
         if isinstance(state, (QByteArray, bytes)) and state:
             self.restoreState(state)
+        else:  # first start: sensible panel widths once the window has its size
+            QTimer.singleShot(
+                0,
+                lambda: self.resizeDocks(
+                    [self.tree_dock, self.props_dock], [260, 380], Qt.Orientation.Horizontal
+                ),
+            )
 
     def closeEvent(self, event) -> None:
         self.loader.cancel_all()
@@ -335,9 +456,14 @@ class MainWindow(QMainWindow):
         tab.viewer.set_projection("perspective" if self.act_perspective.isChecked() else "orthographic")
         mode = next((m for m, a in self.display_actions.items() if a.isChecked()), "shaded_edges")
         tab.viewer.set_display_mode(mode)
+        tab.viewer.set_dark_background(self.dark)
         tab.viewer.cursorPosition.connect(self._on_cursor_position)
         tab.viewer.filesDropped.connect(self._on_files_dropped)
+        tab.viewer.contextMenuRequested.connect(self._show_context_menu)
         tab.documentsChanged.connect(lambda t=tab: self._refresh_tab_title(t))
+        tab.scene.selectionChanged.connect(lambda refs, t=tab: self._on_view_selection(t, refs))
+        tab.scene.documentsChanged.connect(lambda t=tab: self._on_scene_changed(t))
+        tab.scene.visibilityChanged.connect(self._update_actions)
         index = self.tabs.addTab(tab, tab.title())
         self.tabs.setCurrentIndex(index)
         self.stack.setCurrentWidget(self.tabs)
@@ -363,6 +489,7 @@ class MainWindow(QMainWindow):
                 self.loader.cancel(request)
         if isinstance(widget, DocumentTab):
             widget.shutdown()
+            self.tree_panel.remove_scene(widget.scene)
         self.tabs.removeTab(index)
         widget.deleteLater()
         if self.tabs.count() == 0:
@@ -370,6 +497,9 @@ class MainWindow(QMainWindow):
         self._update_actions()
 
     def _on_tab_changed(self, index: int) -> None:
+        tab = self.current_tab()
+        self.tree_panel.set_scene(tab.scene if tab else None)
+        self.properties.show_refs(tab.scene if tab else None, tab.scene.selected if tab else [])
         self._update_window_title()
         self._update_actions()
 
@@ -389,8 +519,28 @@ class MainWindow(QMainWindow):
             self.act_perspective,
             *self.view_actions.values(),
             *self.display_actions.values(),
+            self.act_show_all,
+            self.act_invert,
         ]:
             act.setEnabled(has_tab)
+        tab = self.current_tab()
+        selected = bool(tab and tab.scene.selected)
+        for act in (
+            self.act_hide,
+            self.act_show,
+            self.act_isolate,
+            self.act_transparent,
+            self.act_color,
+            self.act_reset_color,
+            self.act_zoom_selected,
+            self.act_clear_selection,
+        ):
+            act.setEnabled(selected)
+        if selected and tab.scene.is_transparent(tab.scene.selected):
+            self.act_transparent.setText(self.tr("Make &Opaque"))
+        else:
+            self.act_transparent.setText(self.tr("Make &Transparent"))
+        self.act_zoom_selected.setEnabled(has_tab)
 
     # ------------------------------------------------------------------ opening files
     def open_dialog(self) -> None:
@@ -481,6 +631,9 @@ class MainWindow(QMainWindow):
         self._remove_progress(request)
         tab = self._target_tab(request) or self._new_tab()
         tab.add_document(document)
+        if tab is self.current_tab():
+            self.tree_panel.set_scene(tab.scene)
+            self.properties.show_refs(tab.scene, tab.scene.selected)
         self.settings.add_recent_file(request.path)
         if document.warnings:
             self.statusBar().showMessage(" ".join(document.warnings), 10000)
@@ -556,8 +709,163 @@ class MainWindow(QMainWindow):
         if pos is None:
             self.coord_label.setText("")
         else:
-            x, y, z = pos
-            self.coord_label.setText(f"X {x:.3f}  Y {y:.3f}  Z {z:.3f} mm")
+            unit = self.settings.get("units/length")
+            d = int(self.settings.get("units/decimals"))
+            x, y, z = (to_unit(v, unit) for v in pos)
+            self.coord_label.setText(
+                f"X {format_number(x, d)}  Y {format_number(y, d)}  Z {format_number(z, d)} {unit}"
+            )
+
+    # ------------------------------------------------------------------ selection and visibility
+    def _selection(self) -> list[NodeRef]:
+        tab = self.current_tab()
+        return tab.scene.selected if tab else []
+
+    def _on_tree_selection(self, refs: list[NodeRef]) -> None:
+        tab = self.current_tab()
+        self.properties.show_refs(tab.scene if tab else None, refs)
+        self._update_actions()
+
+    def _on_view_selection(self, tab: DocumentTab, refs: list[NodeRef]) -> None:
+        if tab is self.current_tab():
+            self.properties.show_refs(tab.scene, refs)
+            self._update_actions()
+            if len(refs) == 1:
+                node = tab.scene.node(refs[0])
+                self.statusBar().showMessage(self.tr("Selected: %1").replace("%1", node.name), 4000)
+
+    def _on_scene_changed(self, tab: DocumentTab) -> None:
+        if tab is self.current_tab():
+            self.properties.refresh()
+
+    def _show_context_menu(self, global_pos) -> None:
+        if self.current_tab() is None:
+            return
+        self._update_actions()
+        menu = QMenu(self)
+        self._add_selection_actions(menu)
+        menu.addSeparator()
+        menu.addAction(self.act_zoom_selected)
+        menu.exec(global_pos)
+
+    def hide_selected(self) -> None:
+        """Hide the selected parts (H)."""
+        if (tab := self.current_tab()) and (refs := tab.scene.selected):
+            tab.scene.set_visible(refs, False)
+            self.properties.show_refs(tab.scene, tab.scene.selected)
+            self._update_actions()
+
+    def show_selected(self) -> None:
+        """Show the selected parts."""
+        if (tab := self.current_tab()) and (refs := tab.scene.selected):
+            tab.scene.set_visible(refs, True)
+
+    def isolate_selected(self) -> None:
+        """Show only the selected parts (I)."""
+        if (tab := self.current_tab()) and (refs := tab.scene.selected):
+            tab.scene.isolate(refs)
+            tab.scene.select(refs)
+            tab.viewer.fit_objects(tab.scene.objects(refs))
+
+    def show_all(self) -> None:
+        """Show every part (Shift+H)."""
+        if tab := self.current_tab():
+            tab.scene.show_all()
+
+    def invert_visibility(self) -> None:
+        """Swap shown and hidden parts."""
+        if tab := self.current_tab():
+            tab.scene.invert_visibility()
+            self._update_actions()
+
+    def toggle_transparent(self) -> None:
+        """Make the selected parts transparent, or opaque again (T)."""
+        if (tab := self.current_tab()) and (refs := tab.scene.selected):
+            tab.scene.set_transparent(refs, not tab.scene.is_transparent(refs))
+            self._update_actions()
+
+    def change_color(self) -> None:
+        """Ask for a colour and apply it to the selected parts."""
+        tab = self.current_tab()
+        refs = tab.scene.selected if tab else []
+        if not refs:
+            return
+        objs = tab.scene.objects(refs)
+        start = objs[0].color_override or objs[0].base_color if objs else (0.7, 0.7, 0.7)
+        color = QColorDialog.getColor(QColor.fromRgbF(*start), self, self.tr("Part Colour"))
+        if color.isValid():
+            tab.scene.set_color(refs, (color.redF(), color.greenF(), color.blueF()))
+
+    def reset_color(self) -> None:
+        """Restore the colours from the file for the selected parts."""
+        if (tab := self.current_tab()) and (refs := tab.scene.selected):
+            tab.scene.set_color(refs, None)
+
+    def zoom_to_selection(self) -> None:
+        """Zoom to the selected parts (or everything if nothing is selected)."""
+        if tab := self.current_tab():
+            tab.viewer.fit_objects(tab.scene.objects(tab.scene.selected))
+
+    def clear_selection(self) -> None:
+        """Deselect everything (Esc)."""
+        if tab := self.current_tab():
+            tab.scene.select([])
+            view = self.tree_panel.current_view()
+            if view is not None:
+                view.select_refs([])
+            self.properties.show_refs(tab.scene, [])
+            self._update_actions()
+
+    def _on_mesh_units_changed(self, doc_index: int, unit: str) -> None:
+        tab = self.current_tab()
+        if tab is None or doc_index >= len(tab.documents):
+            return
+        set_mesh_units(tab.documents[doc_index], unit)
+        tab.scene.geometry_changed(doc_index)
+        self.properties.refresh()
+        self.statusBar().showMessage(self.tr("File units set to %1").replace("%1", unit), 5000)
+
+    # ------------------------------------------------------------------ settings and theme
+    def show_settings(self) -> None:
+        """Edit > Settings."""
+        from cadviewer.ui.dialogs.settings import SettingsDialog
+
+        if SettingsDialog(self.settings, self).exec():
+            self.apply_settings()
+
+    def apply_settings(self) -> None:
+        """Apply changed settings to the open tabs and panels."""
+        self.apply_theme()
+        preset = self.settings.get("view/mouse_preset")
+        for tab in self._all_tabs():
+            tab.viewer.set_mouse_preset(preset)
+        self.properties.set_units(self.settings.get("units/length"), int(self.settings.get("units/decimals")))
+        mode = self.settings.get("view/display_mode")
+        if mode in self.display_actions:
+            self.display_actions[mode].setChecked(True)
+            self.set_display_mode(mode)
+        self.show_hint()
+
+    def apply_theme(self) -> None:
+        """Apply the light/dark theme from the settings (or the system's)."""
+        app = QApplication.instance()
+        if app is None:
+            return
+        self.dark = apply_theme(app, self.settings.get("ui/theme"))
+        for act in self.findChildren(QAction):
+            name = act.property("icon_name")
+            if name:
+                act.setIcon(tool_icon(name))
+        self.tree_panel.refresh_icons()
+        for tab in self._all_tabs():
+            tab.viewer.set_dark_background(self.dark)
+
+    def _on_system_scheme_changed(self, *args) -> None:
+        if self.settings.get("ui/theme") == "system":
+            self.apply_theme()
+
+    def _all_tabs(self) -> list[DocumentTab]:
+        return [w for i in range(self.tabs.count()) if isinstance(w := self.tabs.widget(i), DocumentTab)]
 
     # ------------------------------------------------------------------ help
     def show_shortcuts(self) -> None:

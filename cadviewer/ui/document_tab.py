@@ -8,6 +8,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
 from cadviewer.core.model import ModelDocument
+from cadviewer.ui.scene import Scene
 from cadviewer.ui.viewer import ViewerWidget
 
 
@@ -22,17 +23,20 @@ class DocumentTab(QWidget):
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
-        self.documents: list[ModelDocument] = []
         self.viewer = ViewerWidget(self)
+        self.scene = Scene(self.viewer, self)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.viewer)
 
+    @property
+    def documents(self) -> list[ModelDocument]:
+        """Models shown in this tab."""
+        return self.scene.documents
+
     def add_document(self, document: ModelDocument) -> None:
         """Add a model to this tab's scene."""
-        first = not self.documents
-        self.documents.append(document)
-        self.viewer.add_document(document, fit=first)
+        self.scene.add_document(document)
         self.documentsChanged.emit()
 
     def title(self) -> str:

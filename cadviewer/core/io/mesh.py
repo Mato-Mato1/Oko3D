@@ -149,3 +149,26 @@ def mesh_importers() -> list[MeshImporter]:
         MeshImporter("GLB", (".glb",), "glb"),
         MeshImporter("OFF", (".off",), "off"),
     ]
+
+
+def set_mesh_units(document: ModelDocument, unit: str) -> None:
+    """Re-interpret a mesh document's coordinates as being in ``unit``.
+
+    Mesh files carry no units; they are read as millimetres. If the file was in fact
+    written in another unit (for example inches), this rescales all geometry so that
+    measurements are correct. ``unit`` is a key of :data:`cadviewer.core.units.LENGTH_UNITS`.
+    """
+    from cadviewer.core.units import LENGTH_UNITS
+
+    if document.kind != ModelKind.MESH:
+        raise ValueError("Only mesh documents have selectable units")
+    new_scale = LENGTH_UNITS[unit]
+    factor = new_scale / document.unit_scale
+    if abs(factor - 1.0) > 1e-12:
+        for node in document.nodes():
+            if node.mesh is not None:
+                node.mesh.vertices = node.mesh.vertices * factor
+            if node.shape is not None:
+                node.shape = geometry.scale_triangulated_shape(node.shape, factor)
+    document.unit_scale = new_scale
+    document.source_units = unit

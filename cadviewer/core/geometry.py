@@ -148,3 +148,34 @@ def triangulation_arrays(shape: TopoDS_Shape) -> tuple[np.ndarray, np.ndarray]:
     if not verts:
         return np.zeros((0, 3)), np.zeros((0, 3), dtype=np.int64)
     return np.vstack(verts), np.vstack(tris)
+
+
+def scale_triangulated_shape(shape: TopoDS_Shape, factor: float) -> TopoDS_Shape:
+    """Copy of a shape made of triangulation-only faces, scaled about the origin.
+
+    Used to change the assumed units of mesh files (which have no exact surfaces,
+    so OpenCASCADE's normal transformation tools cannot be applied).
+    """
+    builder = BRep_Builder()
+    faces = []
+    exp = TopExp_Explorer(shape, TopAbs_FACE)
+    while exp.More():
+        face = topods.Face(exp.Current())
+        exp.Next()
+        loc = TopLoc_Location()
+        poly = BRep_Tool.Triangulation(face, loc)
+        if poly is None:
+            continue
+        trsf = loc.Transformation()
+        new = Poly_Triangulation(poly.NbNodes(), poly.NbTriangles(), False)
+        for i in range(1, poly.NbNodes() + 1):
+            p = poly.Node(i).Transformed(trsf)
+            new.SetNode(i, gp_Pnt(p.X() * factor, p.Y() * factor, p.Z() * factor))
+        for i in range(1, poly.NbTriangles() + 1):
+            new.SetTriangle(i, poly.Triangle(i))
+        new_face = TopoDS_Face()
+        builder.MakeFace(new_face, new)
+        faces.append(new_face)
+    if len(faces) == 1:
+        return faces[0]
+    return compound(faces)
