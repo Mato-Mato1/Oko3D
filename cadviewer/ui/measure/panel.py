@@ -158,35 +158,58 @@ class MeasurementsPanel(QWidget):
         self.refresh()
 
     def refresh(self) -> None:
-        """Rebuild the list."""
+        """Show the current measurements.
+
+        Rows are updated in place whenever the list itself is unchanged (rename,
+        show/hide, units). Deleting a row while Qt is still handling a click or an
+        edit on it crashes the program on Windows, so rows are only recreated when
+        measurements were added or deleted.
+        """
         self._updating = True
-        selected = {i.data(0, UID_ROLE) for i in self.table.selectedItems()}
-        self.table.clear()
-        mset = self.mset
-        items = mset.items if mset is not None else []
-        kinds = self.kind_names()
-        for m in items:
-            value, details = format_measurement(m, mset.unit, mset.decimals)
-            item = QTreeWidgetItem([m.name, value, details])
-            item.setData(0, UID_ROLE, m.uid)
-            item.setFlags(
-                Qt.ItemFlag.ItemIsEnabled
-                | Qt.ItemFlag.ItemIsSelectable
-                | Qt.ItemFlag.ItemIsEditable
-                | Qt.ItemFlag.ItemIsUserCheckable
-            )
-            item.setCheckState(0, Qt.CheckState.Checked if m.visible else Qt.CheckState.Unchecked)
-            tip = kinds.get(m.kind, "")
-            if m.approximate:
-                tip += " – " + self.tr("approximate (fitted on mesh triangles)")
+        try:
+            mset = self.mset
+            items = mset.items if mset is not None else []
+            rows = [self.table.topLevelItem(i) for i in range(self.table.topLevelItemCount())]
+            if [r.data(0, UID_ROLE) for r in rows] != [m.uid for m in items]:
+                selected = {i.data(0, UID_ROLE) for i in self.table.selectedItems()}
+                self.table.clear()
+                rows = []
+                for m in items:
+                    item = QTreeWidgetItem()
+                    item.setData(0, UID_ROLE, m.uid)
+                    item.setFlags(
+                        Qt.ItemFlag.ItemIsEnabled
+                        | Qt.ItemFlag.ItemIsSelectable
+                        | Qt.ItemFlag.ItemIsEditable
+                        | Qt.ItemFlag.ItemIsUserCheckable
+                    )
+                    self.table.addTopLevelItem(item)
+                    item.setSelected(m.uid in selected)
+                    rows.append(item)
+            kinds = self.kind_names()
+            for item, m in zip(rows, items):
+                self._fill_row(item, m, kinds)
+            has = bool(items)
+            for b in (self.delete_button, self.clear_button, self.export_button):
+                b.setEnabled(has)
+        finally:
+            self._updating = False
+
+    def _fill_row(self, item: QTreeWidgetItem, m, kinds: dict) -> None:
+        """Write one measurement into its row (only what changed)."""
+        value, details = format_measurement(m, self.mset.unit, self.mset.decimals)
+        for col, text in enumerate((m.name, value, details)):
+            if item.text(col) != text:
+                item.setText(col, text)
+        state = Qt.CheckState.Checked if m.visible else Qt.CheckState.Unchecked
+        if item.checkState(0) != state:
+            item.setCheckState(0, state)
+        tip = kinds.get(m.kind, "")
+        if m.approximate:
+            tip += " – " + self.tr("approximate (fitted on mesh triangles)")
+        if item.toolTip(0) != tip:
             for col in range(3):
                 item.setToolTip(col, tip)
-            self.table.addTopLevelItem(item)
-            item.setSelected(m.uid in selected)
-        has = bool(items)
-        for b in (self.delete_button, self.clear_button, self.export_button):
-            b.setEnabled(has)
-        self._updating = False
 
     # ------------------------------------------------------------------ editing
     def _emit_units(self, *args) -> None:
@@ -198,7 +221,7 @@ class MeasurementsPanel(QWidget):
             return
         uid = item.data(0, UID_ROLE)
         if column == 0:
-            # read everything first: renaming refreshes the list and deletes this item
+            # read everything first: renaming refreshes the list
             name = item.text(0).strip()
             visible = item.checkState(0) == Qt.CheckState.Checked
             m = self.mset.get(uid)

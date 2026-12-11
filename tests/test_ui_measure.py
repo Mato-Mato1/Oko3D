@@ -270,3 +270,27 @@ def test_section_plane_drag(window, qtbot, data_dir):
         tab.viewer, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, pos + QPoint(40, 0)
     )
     assert section.planes[0].offset > start + 1.0
+
+
+def test_tick_box_click_keeps_the_row(window, qtbot, data_dir):
+    """Hiding/showing with the mouse must not delete the clicked row (crashed on Windows)."""
+    tab = _open(window, qtbot, data_dir / "cube.step", 1)
+    window.set_measure_mode("edge")
+    _click(tab, qtbot, (10, 0, 20))
+    table = window.measure_panel.table
+    row = table.topLevelItem(0)
+    presentation = tab.measurements._presentations[tab.measurements.items[0].uid]
+    for visible in (False, True, False, True):
+        rect = table.visualItemRect(table.topLevelItem(0))
+        QTest.mouseClick(
+            table.viewport(),
+            Qt.MouseButton.LeftButton,
+            Qt.KeyboardModifier.NoModifier,
+            QPoint(rect.left() + 10, rect.center().y()),
+        )
+        qtbot.wait(50)
+        assert tab.measurements.items[0].visible is visible
+        assert bool(presentation.objects) is visible  # label shown or removed in 3D
+        assert table.topLevelItem(0) is row  # same row object: nothing was deleted
+    row.setText(0, "Edge")
+    assert table.topLevelItem(0) is row and tab.measurements.items[0].name == "Edge"
