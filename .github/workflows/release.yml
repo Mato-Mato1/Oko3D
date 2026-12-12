@@ -3,6 +3,7 @@
 # Start it by hand: Actions > Publish release > Run workflow, and enter the
 # number of the build run (from its address: .../actions/runs/<number>) and the
 # version tag. The release notes are taken from docs/release-notes/<tag>.md.
+# If the release already exists, only its description is updated.
 name: Publish release
 
 on:
@@ -45,7 +46,7 @@ jobs:
             test -s "dist/$f" || { echo "::error::dist/$f is missing in run $RUN_ID"; exit 1; }
           done
 
-      - name: Create the release
+      - name: Create or update the release
         run: |
           sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .head_sha)
           notes="docs/release-notes/$TAG.md"
@@ -61,5 +62,9 @@ jobs:
             echo
             echo "Built by run [$RUN_ID]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN_ID) from commit $sha."
           } >> notes.md
-          gh release create "$TAG" dist/Oko3D_Setup.exe dist/Oko3D.dmg dist/Oko3D.AppImage \
-            --target "$sha" --title "Oko3D ${TAG#v}" --notes-file notes.md
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --title "Oko3D ${TAG#v}" --notes-file notes.md
+          else
+            gh release create "$TAG" dist/Oko3D_Setup.exe dist/Oko3D.dmg dist/Oko3D.AppImage \
+              --target "$sha" --title "Oko3D ${TAG#v}" --notes-file notes.md
+          fi
