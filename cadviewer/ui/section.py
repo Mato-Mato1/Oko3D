@@ -20,13 +20,12 @@ from OCC.Core.Prs3d import Prs3d_LineAspect
 from OCC.Core.TopAbs import TopAbs_FACE
 from PySide6.QtCore import QCoreApplication, QObject, QPoint, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
-    QCheckBox,
     QDoubleSpinBox,
     QFrame,
-    QGridLayout,
     QHBoxLayout,
     QLabel,
-    QPushButton,
+    QMenu,
+    QSizePolicy,
     QSlider,
     QToolButton,
     QVBoxLayout,
@@ -38,8 +37,9 @@ from cadviewer.core.geometry import BBox, bounding_box
 from cadviewer.core.model import ModelKind
 from cadviewer.core.section import MAX_PLANES, SectionPlane, cut_outline, plane_rectangle
 from cadviewer.core.units import from_unit, to_unit
-from cadviewer.ui.icons import tool_icon
 from cadviewer.ui.measure.tool import Pick
+from cadviewer.ui.shell.widgets import EmptyState, icon_button, panel_layout, refresh_icon_buttons
+from cadviewer.ui.theme import icon
 from cadviewer.ui.viewer import SceneObject, ViewerTool, ViewerWidget, qcolor_to_occ
 
 log = logging.getLogger(__name__)
@@ -517,30 +517,40 @@ class FacePickTool(QObject, ViewerTool):
 
 
 class _PlaneRow(QFrame):
-    """Controls of one section plane in the panel."""
+    """A card with the controls of one section plane."""
 
     def __init__(self, panel: "SectionPanel", index: int) -> None:
         super().__init__()
         self.panel = panel
         self.index = index
         self._updating = False
-        self.setFrameShape(QFrame.Shape.StyledPanel)
-        layout = QGridLayout(self)
-        layout.setContentsMargins(6, 4, 6, 4)
+        self.setProperty("card", "true")
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(12, 6, 6, 10)
+        layout.setSpacing(4)
+        top = QHBoxLayout()
+        top.setSpacing(4)
         plane = panel.manager.planes[index]
-        self.enabled = QCheckBox(panel.plane_title(plane, index))
-        self.enabled.setToolTip(QCoreApplication.translate("SectionPanel", "Switch this plane on or off"))
+        self.title = QLabel(panel.plane_title(plane, index))
+        self.title.setProperty("role", "emphasis")
+        top.addWidget(self.title, 1)
+        self.enabled = icon_button(
+            "show", QCoreApplication.translate("SectionPanel", "Switch this plane on or off")
+        )
+        self.enabled.setCheckable(True)
         self.enabled.toggled.connect(lambda on: panel.manager.set_enabled(self.index, on))
-        flip = QToolButton()
-        flip.setIcon(tool_icon("arrows-exchange"))
-        flip.setCheckable(True)
-        flip.setToolTip(QCoreApplication.translate("SectionPanel", "Flip: show the other side"))
-        flip.toggled.connect(lambda on: panel.manager.set_flipped(self.index, on))
-        self.flip = flip
-        remove = QToolButton()
-        remove.setIcon(tool_icon("x"))
-        remove.setToolTip(QCoreApplication.translate("SectionPanel", "Remove this plane"))
-        remove.clicked.connect(lambda: panel.manager.remove_plane(self.index))
+        self.flip = icon_button(
+            "flip", QCoreApplication.translate("SectionPanel", "Flip: show the other side")
+        )
+        self.flip.setCheckable(True)
+        self.flip.toggled.connect(lambda on: panel.manager.set_flipped(self.index, on))
+        remove = icon_button("delete", QCoreApplication.translate("SectionPanel", "Remove this plane"))
+        remove.clicked.connect(lambda: QTimer.singleShot(0, lambda: panel.manager.remove_plane(self.index)))
+        for b in (self.enabled, self.flip, remove):
+            top.addWidget(b)
+        layout.addLayout(top)
+        row = QHBoxLayout()
+        row.setSpacing(8)
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.slider.setRange(0, SLIDER_STEPS)
         self.slider.setToolTip(
@@ -553,13 +563,14 @@ class _PlaneRow(QFrame):
         self.slider.sliderReleased.connect(lambda: panel.manager.update_outlines())
         self.spin = QDoubleSpinBox()
         self.spin.setKeyboardTracking(False)
+        self.spin.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.NoButtons)
+        self.spin.setMinimumWidth(96)
+        self.spin.setAlignment(Qt.AlignmentFlag.AlignRight)
         self.spin.setToolTip(QCoreApplication.translate("SectionPanel", "Position of the plane"))
         self.spin.valueChanged.connect(self._spin_changed)
-        layout.addWidget(self.enabled, 0, 0)
-        layout.addWidget(flip, 0, 1)
-        layout.addWidget(remove, 0, 2)
-        layout.addWidget(self.slider, 1, 0)
-        layout.addWidget(self.spin, 1, 1, 1, 2)
+        row.addWidget(self.slider, 1)
+        row.addWidget(self.spin)
+        layout.addLayout(row)
         self.refresh()
 
     def _offset_mm(self) -> float:
@@ -585,6 +596,9 @@ class _PlaneRow(QFrame):
         unit, decimals = self.panel.unit, self.panel.decimals
         self._updating = True
         self.enabled.setChecked(plane.enabled)
+        role = "show" if plane.enabled else "hide"
+        self.enabled.setProperty("icon_role", role)
+        self.enabled.setIcon(icon(role))
         self.flip.setChecked(plane.flipped)
         self.spin.setDecimals(decimals)
         self.spin.setSuffix(f" {unit}")
@@ -595,11 +609,19 @@ class _PlaneRow(QFrame):
             self.slider.setValue(round((plane.offset - lo) / (hi - lo) * SLIDER_STEPS))
         for w in (self.slider, self.spin, self.flip):
             w.setEnabled(plane.enabled)
+        dim = "false" if plane.enabled else "true"
+        self.title.setProperty("dim", dim)
+        self.title.style().unpolish(self.title)
+        self.title.style().polish(self.title)
         self._updating = False
 
 
 class SectionPanel(QWidget):
-    """Dock contents for the section view of the current tab."""
+    """Panel contents for the section view of the current tab.
+
+    Signals:
+        statusMessage(str): short feedback for the status line.
+    """
 
     statusMessage = Signal(str)
 
@@ -609,60 +631,81 @@ class SectionPanel(QWidget):
         self.face_tool: Optional[FacePickTool] = None
         self.unit, self.decimals = "mm", 3
         self._rows: list[_PlaneRow] = []
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(4, 4, 4, 4)
-        add = QHBoxLayout()
-        self.add_buttons: dict[str, QPushButton] = {}
+        layout = panel_layout(self)
+
+        self.add_row = QFrame()
+        self.add_row.setObjectName("SegmentBar")
+        add = QHBoxLayout(self.add_row)
+        add.setContentsMargins(2, 2, 2, 2)
+        add.setSpacing(2)
+        self.add_buttons: dict[str, QToolButton] = {}
         for axis in ("x", "y", "z"):
-            b = QPushButton(self.tr("+ %1 plane").replace("%1", axis.upper()))
+            b = QToolButton()
+            b.setText(axis.upper())
+            b.setProperty("kind", "segment")
+            b.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
             b.setToolTip(
                 self.tr("Add a section plane perpendicular to the %1 axis").replace("%1", axis.upper())
             )
             b.clicked.connect(lambda _=False, a=axis: self._add_axis(a))
             add.addWidget(b)
             self.add_buttons[axis] = b
-        self.face_button = QPushButton(self.tr("+ From face"))
+        self.face_button = QToolButton()
+        self.face_button.setText(self.tr("Face"))
+        self.face_button.setProperty("kind", "segment")
+        self.face_button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.face_button.setToolTip(self.tr("Click a flat face in the 3D view to place a plane on it"))
         self.face_button.setCheckable(True)
         self.face_button.toggled.connect(self._pick_face)
         add.addWidget(self.face_button)
-        layout.addLayout(add)
+        self.add_caption = QLabel(self.tr("Add a plane"))
+        self.add_caption.setProperty("role", "secondary")
+        layout.addWidget(self.add_caption)
+        layout.addWidget(self.add_row)
+        self.full_label = QLabel(self.tr("Three planes is the maximum. Remove one to add another."))
+        self.full_label.setProperty("role", "secondary")
+        self.full_label.setWordWrap(True)
+        layout.addWidget(self.full_label)
+
         self.rows_layout = QVBoxLayout()
+        self.rows_layout.setSpacing(8)
         layout.addLayout(self.rows_layout)
-        self.empty_label = QLabel(
-            self.tr("No section planes. Add up to three planes to look inside the model.")
+        self.empty = EmptyState(
+            "section",
+            self.tr("No section planes"),
+            self.tr("Add up to three planes to look inside the model. Drag a plane's frame to move it."),
         )
-        self.empty_label.setWordWrap(True)
-        layout.addWidget(self.empty_label)
-        self.show_planes = QCheckBox(self.tr("Show plane frames"))
+        layout.addWidget(self.empty)
+        layout.addStretch(1)
+
+        self.menu = QMenu(self)
+        self.show_planes = self.menu.addAction(self.tr("Show Plane Frames"))
+        self.show_planes.setCheckable(True)
         self.show_planes.setChecked(True)
         self.show_planes.toggled.connect(lambda on: self.manager and self.manager.set_show_planes(on))
-        self.fill = QCheckBox(self.tr("Fill cut surfaces"))
+        self.fill = self.menu.addAction(self.tr("Fill Cut Surfaces"))
+        self.fill.setCheckable(True)
         self.fill.setChecked(True)
         self.fill.setToolTip(self.tr("Switch off if moving the view is slow with very large assemblies"))
         self.fill.toggled.connect(lambda on: self.manager and self.manager.set_fill(on))
-        self.part_colors = QCheckBox(self.tr("Cut surfaces in part colours"))
-        self.part_colors.setToolTip(self.tr("Off: all cut surfaces are red, so they stand out"))
+        self.part_colors = self.menu.addAction(self.tr("Cut Surfaces in Part Colours"))
+        self.part_colors.setCheckable(True)
         self.part_colors.toggled.connect(
             lambda on: self.manager and self.manager.set_cap_color(None if on else CAP_COLOR)
         )
-        self.hatch = QCheckBox(self.tr("Hatch cut surfaces"))
+        self.hatch = self.menu.addAction(self.tr("Hatch Cut Surfaces"))
+        self.hatch.setCheckable(True)
         self.hatch.toggled.connect(lambda on: self.manager and self.manager.set_hatch(on))
-        self.clear_button = QPushButton(self.tr("Remove All Planes"))
-        self.clear_button.clicked.connect(lambda: self.manager and self.manager.clear())
-        layout.addWidget(self.show_planes)
-        layout.addWidget(self.fill)
-        layout.addWidget(self.part_colors)
-        layout.addWidget(self.hatch)
-        layout.addWidget(self.clear_button)
-        layout.addStretch(1)
+        self.menu.addSeparator()
+        self.clear_action = self.menu.addAction(self.tr("Remove All Planes"))
+        self.clear_action.triggered.connect(lambda: self.manager and self.manager.clear())
         self.set_manager(None)
 
     def plane_title(self, plane: SectionPlane, index: int) -> str:
-        """Name shown for a plane, e.g. "1: Z plane"."""
+        """Name shown for a plane, e.g. "Z plane"."""
         if plane.axis == "custom":
-            return self.tr("%1: Plane from face").replace("%1", str(index + 1))
-        return self.tr("%1: %2 plane").replace("%1", str(index + 1)).replace("%2", plane.axis.upper())
+            return self.tr("Plane from face")
+        return self.tr("%1 plane").replace("%1", plane.axis.upper())
 
     def set_units(self, unit: str, decimals: int) -> None:
         """Display unit of the position fields."""
@@ -705,10 +748,11 @@ class SectionPanel(QWidget):
         self.rebuild()
 
     def rebuild(self) -> None:
-        """Recreate the plane rows."""
+        """Recreate the plane cards."""
         for row in self._rows:
             self.rows_layout.removeWidget(row)
-            row.deleteLater()
+            row.hide()
+            row.deleteLater()  # a card's own button may still be handling a click
         self._rows = []
         manager = self.manager
         planes = manager.planes if manager else []
@@ -717,12 +761,19 @@ class SectionPanel(QWidget):
             self.rows_layout.addWidget(row)
             self._rows.append(row)
         full = len(planes) >= MAX_PLANES
+        can_add = manager is not None and not full
         for b in (*self.add_buttons.values(), self.face_button):
-            b.setEnabled(manager is not None and not full)
-        self.empty_label.setVisible(not planes)
-        self.clear_button.setEnabled(bool(planes))
-        for w in (self.show_planes, self.fill, self.part_colors, self.hatch):
-            w.setEnabled(manager is not None)
+            b.setEnabled(can_add)
+        self.add_row.setVisible(can_add)
+        self.add_caption.setVisible(can_add)
+        self.full_label.setVisible(manager is not None and full)
+        self.empty.setVisible(not planes)
+        self.clear_action.setVisible(bool(planes))
+
+    def refresh_icons(self) -> None:
+        """Re-create icons (after a theme change)."""
+        self.empty.refresh_icons()
+        refresh_icon_buttons(self)
 
     def _moved(self, index: int) -> None:
         if 0 <= index < len(self._rows):

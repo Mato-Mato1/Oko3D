@@ -1,28 +1,20 @@
-"""The "Measurements" panel: measuring tools, unit selector and the list of results."""
+"""The Measure panel: tool selection, options of the active tool and the results as cards."""
 
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Optional
 
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QAction, QKeySequence
+from PySide6.QtCore import Signal
+from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
-    QAbstractItemView,
-    QComboBox,
+    QButtonGroup,
     QFileDialog,
-    QGridLayout,
     QHBoxLayout,
-    QHeaderView,
     QLabel,
     QMenu,
     QMessageBox,
-    QPushButton,
-    QSpinBox,
     QToolButton,
-    QTreeWidget,
-    QTreeWidgetItem,
-    QVBoxLayout,
     QWidget,
 )
 
@@ -31,100 +23,117 @@ from cadviewer.core.units import DISPLAY_UNITS
 from cadviewer.ui.i18n import current_language
 from cadviewer.ui.measure.measurement_set import MeasurementSet
 from cadviewer.ui.measure.tool import MIN_DISTANCE_TARGETS
-
-UID_ROLE = Qt.ItemDataRole.UserRole
+from cadviewer.ui.shell.widgets import (
+    CardData,
+    CardList,
+    EmptyState,
+    SegmentedTools,
+    UnitChip,
+    panel_layout,
+    section_label,
+)
 
 
 class MeasurementsPanel(QWidget):
-    """Dock contents for measuring.
+    """Panel contents for measuring.
 
     Signals:
-        unitsChanged: (unit, decimals) chosen in the panel.
+        unitsChanged: (unit, decimals) chosen with the unit chip.
+        menuAvailable: whether the "…" menu has anything to offer.
         minDistanceTargetChanged: "part", "face" or "edge".
     """
 
     unitsChanged = Signal(str, int)
     minDistanceTargetChanged = Signal(str)
+    menuAvailable = Signal(bool)
 
-    def __init__(self, tool_actions: list[QAction], parent: Optional[QWidget] = None) -> None:
+    def __init__(self, tool_actions: dict[str, QAction], parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         self.mset: Optional[MeasurementSet] = None
         self.model_name = ""
-        self._updating = False
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(4, 4, 4, 4)
+        self.tool_actions = tool_actions
+        layout = panel_layout(self)
 
-        tools = QGridLayout()
-        for i, action in enumerate(tool_actions):
-            button = QToolButton()
-            button.setDefaultAction(action)
-            button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-            button.setSizePolicy(
-                button.sizePolicy().horizontalPolicy().Expanding, button.sizePolicy().verticalPolicy()
-            )
-            tools.addWidget(button, i // 2, i % 2)
-        layout.addLayout(tools)
+        self.tools = SegmentedTools(list(tool_actions.values()))
+        layout.addWidget(self.tools)
+        self.tool_hint = QLabel()
+        self.tool_hint.setProperty("role", "secondary")
+        self.tool_hint.setWordWrap(True)
+        layout.addWidget(self.tool_hint)
 
-        options = QGridLayout()
-        options.addWidget(QLabel(self.tr("Minimum distance between:")), 0, 0)
-        self.target = QComboBox()
+        # options: only for the minimum distance tool
+        self.target_row = QWidget()
+        row = QHBoxLayout(self.target_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(4)
+        label = QLabel(self.tr("Between"))
+        label.setProperty("role", "secondary")
+        row.addWidget(label)
+        self.target_group = QButtonGroup(self)
+        self.target_group.setExclusive(True)
         names = {"part": self.tr("Parts"), "face": self.tr("Faces"), "edge": self.tr("Edges")}
+        self.target_buttons: dict[str, QToolButton] = {}
         for key in MIN_DISTANCE_TARGETS:
-            self.target.addItem(names[key], key)
-        self.target.currentIndexChanged.connect(
-            lambda i: self.minDistanceTargetChanged.emit(self.target.itemData(i))
+            b = QToolButton()
+            b.setText(names[key])
+            b.setCheckable(True)
+            b.setProperty("kind", "text")
+            b.clicked.connect(lambda checked=False, k=key: self._set_target(k))
+            self.target_group.addButton(b)
+            row.addWidget(b)
+            self.target_buttons[key] = b
+        row.addStretch(1)
+        self.target_buttons["part"].setChecked(True)
+        self._target = "part"
+        layout.addWidget(self.target_row)
+
+        self.results_label = section_label(self.tr("Results"))
+        layout.addWidget(self.results_label)
+        empty = EmptyState(
+            "measure",
+            self.tr("No measurements yet"),
+            self.tr("Pick a tool above, then click the model. Results appear here."),
         )
-        options.addWidget(self.target, 0, 1, 1, 2)
-        options.addWidget(QLabel(self.tr("Unit:")), 1, 0)
-        self.unit = QComboBox()
-        for u in DISPLAY_UNITS:
-            self.unit.addItem(u, u)
-        self.unit.setToolTip(self.tr("Unit for all lengths, areas and volumes"))
-        self.decimals = QSpinBox()
-        self.decimals.setRange(0, 6)
-        self.decimals.setPrefix(self.tr("Decimals: "))
-        self.unit.currentIndexChanged.connect(self._emit_units)
-        self.decimals.valueChanged.connect(self._emit_units)
-        options.addWidget(self.unit, 1, 1)
-        options.addWidget(self.decimals, 1, 2)
-        layout.addLayout(options)
+        self.cards = CardList(empty, edit_tooltip=self.tr("Rename"))
+        self.cards.renamed.connect(lambda uid, text: self.mset and self.mset.rename(uid, text))
+        self.cards.visibilityToggled.connect(lambda uid, v: self.mset and self.mset.set_visible(uid, v))
+        self.cards.deleteRequested.connect(self._delete)
+        self.cards.contextMenuRequested.connect(self._context_menu)
+        layout.addWidget(self.cards, 1)
 
-        self.table = QTreeWidget()
-        self.table.setColumnCount(3)
-        self.table.setHeaderLabels([self.tr("Name"), self.tr("Value"), self.tr("Details")])
-        self.table.setRootIsDecorated(False)
-        self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
-        self.table.setEditTriggers(
-            QAbstractItemView.EditTrigger.DoubleClicked | QAbstractItemView.EditTrigger.EditKeyPressed
+        # header: unit chip and the "…" menu
+        self.unit_chip = UnitChip(DISPLAY_UNITS)
+        self.unit_chip.changed.connect(self.unitsChanged)
+        self.menu = QMenu(self)
+        self.act_export = self.menu.addAction(self.tr("Export CSV…"), lambda: self.export_csv())
+        self.act_show_all = self.menu.addAction(
+            self.tr("Show All Labels"), lambda: self._set_all_visible(True)
         )
-        self.table.header().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
-        self.table.header().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
-        self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
-        self.table.customContextMenuRequested.connect(self._context_menu)
-        self.table.itemChanged.connect(self._on_item_changed)
-        layout.addWidget(self.table, 1)
+        self.act_hide_all = self.menu.addAction(
+            self.tr("Hide All Labels"), lambda: self._set_all_visible(False)
+        )
+        self.menu.addSeparator()
+        self.act_clear = self.menu.addAction(self.tr("Delete All…"), self.clear_all)
 
-        buttons = QHBoxLayout()
-        self.delete_button = QPushButton(self.tr("Delete"))
-        self.delete_button.setToolTip(self.tr("Delete the selected measurements (Del)"))
-        self.delete_button.clicked.connect(self.delete_selected)
-        self.clear_button = QPushButton(self.tr("Delete All"))
-        self.clear_button.clicked.connect(self.clear_all)
-        self.export_button = QPushButton(self.tr("Export CSV…"))
-        self.export_button.setToolTip(self.tr("Save the list as a CSV file for Excel or LibreOffice"))
-        self.export_button.clicked.connect(self.export_csv)
-        for b in (self.delete_button, self.clear_button, self.export_button):
-            buttons.addWidget(b)
-        layout.addLayout(buttons)
-
-        self.delete_action = QAction(self.tr("Delete"), self)
-        self.delete_action.setShortcut(QKeySequence.StandardKey.Delete)
-        self.delete_action.setShortcutContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
-        self.delete_action.triggered.connect(self.delete_selected)
-        self.table.addAction(self.delete_action)
+        for act in tool_actions.values():
+            act.toggled.connect(lambda checked=False: self._update_tool_state())
         self.set_measurements(None)
+        self._update_tool_state()
 
     # ------------------------------------------------------------------ public
+    @property
+    def target(self) -> "MeasurementsPanel":
+        """Compatibility: ``target.currentData()`` returns the minimum distance target."""
+        return self
+
+    def currentData(self) -> str:  # noqa: N802 - mirrors QComboBox for callers
+        """The chosen minimum distance target ("part", "face" or "edge")."""
+        return self._target
+
+    def header_widgets(self) -> list:
+        """Widgets shown in the panel header."""
+        return [self.unit_chip]
+
     def kind_names(self) -> dict[MeasureKind, str]:
         """Translated names of the measurement types."""
         return {
@@ -137,12 +146,19 @@ class MeasurementsPanel(QWidget):
             MeasureKind.PART: self.tr("Part properties"),
         }
 
+    def tool_hints(self) -> dict[str, str]:
+        """What to do with each tool."""
+        return {
+            "distance": self.tr("Click two points. Snaps to corners, edge midpoints and circle centres."),
+            "edge": self.tr("Click an edge for length or radius, or a face for area or diameter."),
+            "angle": self.tr("Click two straight edges or two flat faces."),
+            "min_distance": self.tr("Click two items to find the shortest distance between them."),
+            "part": self.tr("Click a part for its volume, surface area and centre of mass."),
+        }
+
     def set_units(self, unit: str, decimals: int) -> None:
         """Show the current unit and decimals (without emitting unitsChanged)."""
-        self._updating = True
-        self.unit.setCurrentIndex(max(0, self.unit.findData(unit)))
-        self.decimals.setValue(decimals)
-        self._updating = False
+        self.unit_chip.set_value(unit, decimals)
 
     def set_measurements(self, mset: Optional[MeasurementSet], model_name: str = "") -> None:
         """Show the measurements of the current tab."""
@@ -158,86 +174,53 @@ class MeasurementsPanel(QWidget):
         self.refresh()
 
     def refresh(self) -> None:
-        """Show the current measurements.
+        """Show the current measurements (cards are updated in place)."""
+        items = self.mset.items if self.mset is not None else []
+        kinds = self.kind_names()
+        cards = []
+        for m in items:
+            value, details = format_measurement(m, self.mset.unit, self.mset.decimals)
+            tip = kinds.get(m.kind, "")
+            if m.approximate:
+                tip += " – " + self.tr("approximate (fitted on mesh triangles)")
+            cards.append(CardData(m.uid, m.name, value, details, m.visible, tooltip=tip))
+        self.cards.set_items(cards)
+        self.results_label.setVisible(bool(items))
+        self.menuAvailable.emit(bool(items))
 
-        Rows are updated in place whenever the list itself is unchanged (rename,
-        show/hide, units). Deleting a row while Qt is still handling a click or an
-        edit on it crashes the program on Windows, so rows are only recreated when
-        measurements were added or deleted.
-        """
-        self._updating = True
-        try:
-            mset = self.mset
-            items = mset.items if mset is not None else []
-            rows = [self.table.topLevelItem(i) for i in range(self.table.topLevelItemCount())]
-            if [r.data(0, UID_ROLE) for r in rows] != [m.uid for m in items]:
-                selected = {i.data(0, UID_ROLE) for i in self.table.selectedItems()}
-                self.table.clear()
-                rows = []
-                for m in items:
-                    item = QTreeWidgetItem()
-                    item.setData(0, UID_ROLE, m.uid)
-                    item.setFlags(
-                        Qt.ItemFlag.ItemIsEnabled
-                        | Qt.ItemFlag.ItemIsSelectable
-                        | Qt.ItemFlag.ItemIsEditable
-                        | Qt.ItemFlag.ItemIsUserCheckable
-                    )
-                    self.table.addTopLevelItem(item)
-                    item.setSelected(m.uid in selected)
-                    rows.append(item)
-            kinds = self.kind_names()
-            for item, m in zip(rows, items):
-                self._fill_row(item, m, kinds)
-            has = bool(items)
-            for b in (self.delete_button, self.clear_button, self.export_button):
-                b.setEnabled(has)
-        finally:
-            self._updating = False
+    def card_values(self) -> list[str]:
+        """The large value text of every card (used by tests and the command palette)."""
+        return [c.value.text() for c in self.cards.cards]
 
-    def _fill_row(self, item: QTreeWidgetItem, m, kinds: dict) -> None:
-        """Write one measurement into its row (only what changed)."""
-        value, details = format_measurement(m, self.mset.unit, self.mset.decimals)
-        for col, text in enumerate((m.name, value, details)):
-            if item.text(col) != text:
-                item.setText(col, text)
-        state = Qt.CheckState.Checked if m.visible else Qt.CheckState.Unchecked
-        if item.checkState(0) != state:
-            item.setCheckState(0, state)
-        tip = kinds.get(m.kind, "")
-        if m.approximate:
-            tip += " – " + self.tr("approximate (fitted on mesh triangles)")
-        if item.toolTip(0) != tip:
-            for col in range(3):
-                item.setToolTip(col, tip)
+    def refresh_icons(self) -> None:
+        """Re-create icons (after a theme change)."""
+        self.cards.refresh_icons()
 
-    # ------------------------------------------------------------------ editing
-    def _emit_units(self, *args) -> None:
-        if not self._updating:
-            self.unitsChanged.emit(self.unit.currentData(), self.decimals.value())
+    # ------------------------------------------------------------------ internals
+    def _update_tool_state(self) -> None:
+        active = next((k for k, a in self.tool_actions.items() if a.isChecked()), None)
+        hints = self.tool_hints()
+        self.tool_hint.setText(hints.get(active, self.tr("Choose a measuring tool.")))
+        self.target_row.setVisible(active == "min_distance")
 
-    def _on_item_changed(self, item: QTreeWidgetItem, column: int) -> None:
-        if self._updating or self.mset is None:
-            return
-        uid = item.data(0, UID_ROLE)
-        if column == 0:
-            # read everything first: renaming refreshes the list
-            name = item.text(0).strip()
-            visible = item.checkState(0) == Qt.CheckState.Checked
-            m = self.mset.get(uid)
-            if m is not None and name and name != m.name:
-                self.mset.rename(uid, name)
-            self.mset.set_visible(uid, visible)
+    def _set_target(self, key: str) -> None:
+        self._target = key
+        self.target_buttons[key].setChecked(True)
+        self.minDistanceTargetChanged.emit(key)
 
-    def _selected_uids(self) -> list[str]:
-        return [i.data(0, UID_ROLE) for i in self.table.selectedItems()]
+    def _set_all_visible(self, visible: bool) -> None:
+        if self.mset is not None:
+            for m in list(self.mset.items):
+                self.mset.set_visible(m.uid, visible)
+
+    def _delete(self, uids: list) -> None:
+        if self.mset is not None:
+            for uid in uids:
+                self.mset.remove(uid)
 
     def delete_selected(self) -> None:
-        """Delete the selected rows."""
-        if self.mset is None:
-            return
-        for uid in self._selected_uids():
-            self.mset.remove(uid)
+        """Delete the selected cards."""
+        self._delete(self.cards.selected_uids())
 
     def clear_all(self) -> None:
         """Delete every measurement of the tab (asks first)."""
@@ -249,18 +232,17 @@ class MeasurementsPanel(QWidget):
         if answer == QMessageBox.StandardButton.Yes:
             self.mset.clear()
 
-    def _context_menu(self, pos) -> None:
-        item = self.table.itemAt(pos)
-        if item is None or self.mset is None:
+    def _context_menu(self, uids: list, pos) -> None:
+        if self.mset is None:
             return
         menu = QMenu(self)
-        menu.addAction(self.tr("Rename"), lambda: self.table.editItem(item, 0))
-        uids = self._selected_uids() or [item.data(0, UID_ROLE)]
+        if len(uids) == 1:
+            menu.addAction(self.tr("Rename"), lambda: self.cards.request_edit(uids[0]))
         menu.addAction(self.tr("Show"), lambda: [self.mset.set_visible(u, True) for u in uids])
         menu.addAction(self.tr("Hide"), lambda: [self.mset.set_visible(u, False) for u in uids])
         menu.addSeparator()
-        menu.addAction(self.delete_action)
-        menu.exec(self.table.viewport().mapToGlobal(pos))
+        menu.addAction(self.tr("Delete"), lambda: self._delete(uids))
+        menu.exec(pos)
 
     # ------------------------------------------------------------------ export
     def export_csv(self, path: Optional[str] = None) -> Optional[Path]:

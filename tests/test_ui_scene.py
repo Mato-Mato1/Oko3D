@@ -106,12 +106,11 @@ def test_hide_isolate_show_all_invert(window, assembly):
 
     window.show_all()
     # hiding a parent hides its children; the tree checkbox follows
-    from PySide6.QtCore import Qt
 
     view = window.tree_panel.current_view()
-    view.item_for(_ref(scene, "PinGroup")).setCheckState(0, Qt.CheckState.Unchecked)
+    view.toggle_visibility(_ref(scene, "PinGroup"))
     assert _visible_names(scene) == ["Block_A", "Block_B"]
-    view.item_for(_ref(scene, "PinGroup")).setCheckState(0, Qt.CheckState.Checked)
+    view.toggle_visibility(_ref(scene, "PinGroup"))
     assert _visible_names(scene) == all_names
 
 
@@ -141,13 +140,12 @@ def test_tree_selection_highlights_in_view_and_shows_properties(window, assembly
     view.item_for(_ref(scene, "Block_A")).setSelected(True)
     assert [o.node.name for o in assembly.viewer.selected_objects()] == ["Block_A"]
     props = window.properties
-    rows = {
-        props.table.topLevelItem(i).text(0): props.table.topLevelItem(i).text(1)
-        for i in range(props.table.topLevelItemCount())
-    }
+    rows = props.rows()
     assert "Block_A" in props.title.text()
     assert rows["Volume"].startswith("16000.000")
-    assert rows["Size (X × Y × Z)"].startswith("40.000 × 20.000 × 20.000")
+    assert (rows["X"], rows["Y"], rows["Z"]) == ("40.000 mm", "20.000 mm", "20.000 mm")
+    window.workspace.finish_animations()
+    assert window.workspace.inspector_open()
 
 
 def test_click_in_view_selects_in_tree(window, assembly, qtbot):
@@ -231,9 +229,9 @@ def test_german_user_interface(qtbot, tmp_path, qapp):
         settings = Settings(QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat))
         win = MainWindow(settings)
         qtbot.addWidget(win)
-        menus = [a.text() for a in win.menuBar().actions()]
+        menus = [m.title() for m in win.menus]
         assert menus[:3] == ["&Datei", "&Bearbeiten", "&Ansicht"]
-        assert win.tree_dock.windowTitle() == "Modellbaum"
+        assert win.panel_host.pages["model"].title == "Modell"
         win.close()
     finally:
         install_translators(qapp, "en")
@@ -248,7 +246,8 @@ def test_about_and_licences(window):
     assert any("Ideas by OKO3D" in w.text() for w in about.findChildren(QLabel))
     lic = LicencesDialog(about)
     names = [lic.list.item(i).text() for i in range(lic.list.count())]
-    assert "THIRD PARTY NOTICES" in names and "LGPL-3.0" in names and "TablerIcons-MIT" in names
+    assert "THIRD PARTY NOTICES" in names and "LGPL-3.0" in names
+    assert "LucideIcons-ISC" in names and "Inter-OFL-1.1" in names
     assert names[0] == "CAD Viewer (MIT)" and "MIT License" in lic.view.toPlainText()
     lic.list.setCurrentRow(names.index("THIRD PARTY NOTICES"))
     assert "Open CASCADE" in lic.view.toPlainText()

@@ -13,12 +13,44 @@ from OCC.Core.Graphic3d import Graphic3d_HTA_LEFT, Graphic3d_VTA_BOTTOM
 from OCC.Core.Prs3d import Prs3d_LineAspect, Prs3d_PointAspect
 
 from cadviewer.core.measure import MeasureKind, Measurement, format_measurement
+from cadviewer.ui.theme import hex_to_rgb, palette
 from cadviewer.ui.viewer import ViewerWidget, qcolor_to_occ
 
-MEASURE_COLOR = (0.05, 0.45, 0.9)
-PREVIEW_COLOR = (0.95, 0.45, 0.05)
-LABEL_TEXT = (1.0, 1.0, 1.0)
-LABEL_BACKGROUND = (0.05, 0.3, 0.65)
+
+def measure_color() -> tuple[float, float, float]:
+    """Colour of measurement lines and markers (the theme's measurement orange)."""
+    return hex_to_rgb(palette().measure)
+
+
+def preview_color() -> tuple[float, float, float]:
+    """Colour of the live preview while picking (the theme's accent)."""
+    return hex_to_rgb(palette().accent_indicator)
+
+
+def label_colors() -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+    """(text, background) of measurement labels: orange text on a raised surface."""
+    p = palette()
+    return hex_to_rgb(p.measure), hex_to_rgb(p.raised if p.dark else p.surface)
+
+
+MEASURE_COLOR = None  # resolved per object from the current theme
+PREVIEW_COLOR = None
+LABEL_BACKGROUND = None
+
+
+def label_font() -> str:
+    """Font family for labels in the 3D view (the interface font)."""
+    from cadviewer.ui.theme.fonts import ui_families
+
+    return ui_families()[0]
+
+
+def label_height(points: float = 14.0) -> float:
+    """Text height in device pixels, so labels keep their size at 150 % and 200 % scaling."""
+    from PySide6.QtGui import QGuiApplication
+
+    screen = QGuiApplication.primaryScreen()
+    return points * (screen.devicePixelRatio() if screen is not None else 1.0)
 
 
 def _p(v: Sequence[float]) -> gp_Pnt:
@@ -29,6 +61,7 @@ def make_line(a: Sequence[float], b: Sequence[float], color=MEASURE_COLOR, width
     """A straight line between two points (None if they coincide)."""
     if sum((x - y) ** 2 for x, y in zip(a, b)) < 1e-18:
         return None
+    color = color or measure_color()
     ais = AIS_Shape(BRepBuilderAPI_MakeEdge(_p(a), _p(b)).Edge())
     ais.SetColor(qcolor_to_occ(color))
     ais.SetWidth(width)
@@ -39,6 +72,7 @@ def make_line(a: Sequence[float], b: Sequence[float], color=MEASURE_COLOR, width
 
 def make_marker(p: Sequence[float], color=MEASURE_COLOR, scale: float = 3.0) -> AIS_Point:
     """A round point marker."""
+    color = color or measure_color()
     ais = AIS_Point(Geom_CartesianPoint(_p(p)))
     ais.Attributes().SetPointAspect(Prs3d_PointAspect(Aspect_TOM_BALL, qcolor_to_occ(color), scale))
     return ais
@@ -46,6 +80,7 @@ def make_marker(p: Sequence[float], color=MEASURE_COLOR, scale: float = 3.0) -> 
 
 def make_circle(centre: Sequence[float], axis: Sequence[float], radius: float, color=MEASURE_COLOR):
     """A full circle (used to show a measured diameter)."""
+    color = color or measure_color()
     circ = gp_Circ(gp_Ax2(_p(centre), gp_Dir(*axis)), radius)
     ais = AIS_Shape(BRepBuilderAPI_MakeEdge(circ).Edge())
     ais.SetColor(qcolor_to_occ(color))
@@ -56,12 +91,14 @@ def make_circle(centre: Sequence[float], axis: Sequence[float], radius: float, c
 
 def make_label(text: str, at: Sequence[float], background=LABEL_BACKGROUND) -> AIS_TextLabel:
     """A text label with a coloured box that always faces the viewer."""
+    text_color, box = label_colors()
+    background = background or box
     label = AIS_TextLabel()
-    label.SetText(text)
+    label.SetText(f" {text} ")
     label.SetPosition(_p(at))
-    label.SetColor(qcolor_to_occ(LABEL_TEXT))
-    label.SetHeight(15)
-    label.SetFont("sans-serif")
+    label.SetColor(qcolor_to_occ(text_color))
+    label.SetHeight(label_height())
+    label.SetFont(label_font())
     label.SetHJustification(Graphic3d_HTA_LEFT)
     label.SetVJustification(Graphic3d_VTA_BOTTOM)
     label.SetDisplayType(Aspect_TODT_SUBTITLE)
@@ -146,9 +183,9 @@ class PreviewMarkers:
             self.viewer.remove_overlay(obj)
         self._hover = []
         if point is not None:
-            self._hover.append(make_marker(point, PREVIEW_COLOR, 4.0))
+            self._hover.append(make_marker(point, preview_color(), 4.0))
             if rubber_from is not None:
-                line = make_line(rubber_from, point, PREVIEW_COLOR, 1.5, dashed=True)
+                line = make_line(rubber_from, point, preview_color(), 1.5, dashed=True)
                 if line is not None:
                     self._hover.append(line)
         for obj in self._hover:
@@ -156,7 +193,7 @@ class PreviewMarkers:
 
     def add_picked(self, point: Sequence[float]) -> None:
         """Keep a marker at a picked point until the measurement is complete."""
-        marker = make_marker(point, PREVIEW_COLOR, 4.0)
+        marker = make_marker(point, preview_color(), 4.0)
         self._picked.append(marker)
         self.viewer.add_overlay(marker)
 

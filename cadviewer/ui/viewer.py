@@ -337,11 +337,10 @@ class ViewerWidget(QWidget):
         ctx.SetDisplayMode(AIS_Shaded, False)
         ctx.SetPixelTolerance(4)
         selected = ctx.HighlightStyle(Prs3d_TypeOfHighlight_Selected)
-        selected.SetColor(qcolor_to_occ((1.0, 0.55, 0.0)))
         selected.SetDisplayMode(AIS_Shaded)
         hover = ctx.HighlightStyle(Prs3d_TypeOfHighlight_Dynamic)
-        hover.SetColor(qcolor_to_occ((0.35, 0.75, 1.0)))
         hover.SetDisplayMode(AIS_Shaded)
+        self._apply_highlight_colors()
         try:
             display.EnableAntiAliasing()
         except Exception:  # pragma: no cover - some drivers do not support MSAA
@@ -373,7 +372,6 @@ class ViewerWidget(QWidget):
                 Graphic3d_TMF_TriedronPers, Aspect_TOTP_RIGHT_UPPER, Graphic3d_Vec2i(85, 85)
             )
         )
-        cube.SetBoxColor(Quantity_Color(0.85, 0.87, 0.9, Quantity_TOC_sRGB))
         cube.SetFixedAnimationLoop(True)
         cube.SetAutoStartAnimation(True)
         cube.SetDuration(0.4)
@@ -886,17 +884,54 @@ class ViewerWidget(QWidget):
             self.redraw()
 
     def _apply_background(self) -> None:
-        if self._dark:
-            top, bottom = (0.20, 0.22, 0.25), (0.08, 0.09, 0.10)
-        else:
-            top, bottom = (0.93, 0.95, 0.98), (0.72, 0.76, 0.82)
+        from cadviewer.ui.theme import hex_to_rgb
+        from cadviewer.ui.theme.tokens import DARK, LIGHT
+
+        tokens = DARK if self._dark else LIGHT
+        top, bottom = hex_to_rgb(tokens.viewport_top), hex_to_rgb(tokens.viewport_bottom)
         self._display.View.SetBgGradientColors(
             qcolor_to_occ(top), qcolor_to_occ(bottom), Aspect_GFM_VER, False
         )
+        self._apply_highlight_colors()
         if self._view_cube is not None:
-            # The cube faces are light in both themes, so the labels stay dark.
-            self._view_cube.SetTextColor(qcolor_to_occ((0.1, 0.1, 0.1)))
+            box = (0.30, 0.34, 0.41) if self._dark else (0.97, 0.98, 0.99)
+            text = hex_to_rgb(tokens.text)
+            self._view_cube.SetBoxColor(qcolor_to_occ(box))
+            self._view_cube.SetTextColor(qcolor_to_occ(text))
+            self._apply_axis_label_color(hex_to_rgb(tokens.text2))
             self._display.Context.Redisplay(self._view_cube, False)
+
+    def _apply_axis_label_color(self, rgb) -> None:
+        """X/Y/Z letters next to the view cube in a colour readable on the background."""
+        from OCC.Core.Prs3d import (
+            Prs3d_DatumAspect,
+            Prs3d_DatumParts_XAxis,
+            Prs3d_DatumParts_YAxis,
+            Prs3d_DatumParts_ZAxis,
+        )
+
+        drawer = self._view_cube.Attributes()
+        aspect = drawer.DatumAspect()
+        if aspect is None:
+            aspect = Prs3d_DatumAspect()
+            drawer.SetDatumAspect(aspect)
+        for part in (Prs3d_DatumParts_XAxis, Prs3d_DatumParts_YAxis, Prs3d_DatumParts_ZAxis):
+            text = aspect.TextAspect(part)
+            if text is not None:
+                text.SetColor(qcolor_to_occ(rgb))
+
+    def _apply_highlight_colors(self) -> None:
+        """Selected parts in the accent colour, hovered parts in a lighter tint."""
+        from cadviewer.ui.theme import hex_to_rgb
+        from cadviewer.ui.theme.tokens import DARK, LIGHT
+
+        tokens = DARK if self._dark else LIGHT
+        ctx = self._display.Context
+        ctx.HighlightStyle(Prs3d_TypeOfHighlight_Selected).SetColor(
+            qcolor_to_occ(hex_to_rgb(tokens.selection))
+        )
+        hover = (0.55, 0.85, 0.95) if self._dark else (0.45, 0.78, 0.9)
+        ctx.HighlightStyle(Prs3d_TypeOfHighlight_Dynamic).SetColor(qcolor_to_occ(hover))
 
     # ------------------------------------------------------------------ scene content
     @property

@@ -24,8 +24,8 @@
         <translation>Narejeno s prosto odprtokodno programsko opremo:</translation>
     </message>
     <message>
-        <source>Toolbar icons: Tabler Icons (MIT licence).</source>
-        <translation>Ikone orodne vrstice: Tabler Icons (licenca MIT).</translation>
+        <source>Interface icons: Lucide (ISC licence). Font: Inter (SIL Open Font License).</source>
+        <translation>Ikone vmesnika: Lucide (licenca ISC). Pisava: Inter (SIL Open Font License).</translation>
     </message>
     <message>
         <source>Free software under the MIT licence: anyone may use, change and share it.</source>
@@ -95,14 +95,6 @@
 <context>
     <name>AnnotationsPanel</name>
     <message>
-        <source>Text</source>
-        <translation>Besedilo</translation>
-    </message>
-    <message>
-        <source>Type</source>
-        <translation>Vrsta</translation>
-    </message>
-    <message>
         <source>Edit Text…</source>
         <translation>Uredi besedilo…</translation>
     </message>
@@ -111,12 +103,48 @@
         <translation>Barva…</translation>
     </message>
     <message>
+        <source>Show</source>
+        <translation>Prikaži</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation>Skrij</translation>
+    </message>
+    <message>
         <source>Delete</source>
         <translation>Izbriši</translation>
     </message>
     <message>
         <source>Delete All</source>
         <translation>Izbriši vse</translation>
+    </message>
+    <message>
+        <source>Annotations</source>
+        <translation>Oznake</translation>
+    </message>
+    <message>
+        <source>No annotations yet</source>
+        <translation>Še ni oznak</translation>
+    </message>
+    <message>
+        <source>Pick Note, Arrow, Circle or Highlight above, then click the model.</source>
+        <translation>Zgoraj izberite opombo, puščico, krog ali poudarek, nato kliknite model.</translation>
+    </message>
+    <message>
+        <source>Edit text</source>
+        <translation>Uredi besedilo</translation>
+    </message>
+    <message>
+        <source>Show All</source>
+        <translation>Prikaži vse</translation>
+    </message>
+    <message>
+        <source>Hide All</source>
+        <translation>Skrij vse</translation>
+    </message>
+    <message>
+        <source>Delete All…</source>
+        <translation>Izbriši vse…</translation>
     </message>
     <message>
         <source>Note</source>
@@ -133,6 +161,26 @@
     <message>
         <source>Highlight</source>
         <translation>Poudarek</translation>
+    </message>
+    <message>
+        <source>Click the point the note refers to, then type the text.</source>
+        <translation>Kliknite točko, na katero se nanaša opomba, nato vnesite besedilo.</translation>
+    </message>
+    <message>
+        <source>Click where the arrow points to, then where it starts.</source>
+        <translation>Kliknite, kam kaže puščica, nato njen začetek.</translation>
+    </message>
+    <message>
+        <source>Click the centre, then a point on the circle.</source>
+        <translation>Kliknite središče, nato točko na krogu.</translation>
+    </message>
+    <message>
+        <source>Click the centre of the area, then its edge.</source>
+        <translation>Kliknite središče območja, nato njegov rob.</translation>
+    </message>
+    <message>
+        <source>Choose an annotation tool.</source>
+        <translation>Izberite orodje za oznake.</translation>
     </message>
     <message>
         <source>Edit Text</source>
@@ -296,6 +344,13 @@
         <source>choose a material for every part to get the total weight</source>
         <translation>za skupno maso vsakemu delu izberite material</translation>
     </message>
+</context>
+<context>
+    <name>BomExportMixin</name>
+    <message>
+        <source>Bill of Materials</source>
+        <translation>Kosovnica</translation>
+    </message>
     <message>
         <source>User-defined Material</source>
         <translation>Material po meri</translation>
@@ -332,6 +387,123 @@
     </message>
 </context>
 <context>
+    <name>BomPanel</name>
+    <message>
+        <source>Right-click a part to choose its material.</source>
+        <translation>Z desnim klikom na del izberete njegov material.</translation>
+    </message>
+    <message>
+        <source>No model open</source>
+        <translation>Noben model ni odprt</translation>
+    </message>
+    <message>
+        <source>Open a model to list its parts.</source>
+        <translation>Odprite model za seznam njegovih delov.</translation>
+    </message>
+    <message>
+        <source>Open Full Table…</source>
+        <translation>Odpri celotno tabelo…</translation>
+    </message>
+    <message>
+        <source>Material for All Parts</source>
+        <translation>Material za vse dele</translation>
+    </message>
+    <message>
+        <source>Export CSV…</source>
+        <translation>Izvozi CSV…</translation>
+    </message>
+    <message>
+        <source>Export Excel…</source>
+        <translation>Izvozi Excel…</translation>
+    </message>
+    <message>
+        <source>(none)</source>
+        <translation>(brez)</translation>
+    </message>
+    <message>
+        <source>no material</source>
+        <translation>brez materiala</translation>
+    </message>
+    <message>
+        <source>%1 parts (%2 different)</source>
+        <translation>%1 delov (%2 različnih)</translation>
+    </message>
+    <message>
+        <source>Weight unknown</source>
+        <translation>Teža neznana</translation>
+    </message>
+    <message>
+        <source>choose a material for every part to get the total weight</source>
+        <translation>za skupno maso vsakemu delu izberite material</translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation>Material</translation>
+    </message>
+</context>
+<context>
+    <name>CardList</name>
+    <message>
+        <source>Hide in the 3D view</source>
+        <translation>Skrij v 3D-pogledu</translation>
+    </message>
+    <message>
+        <source>Delete  (Del)</source>
+        <translation>Izbriši  (Del)</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Prikaži</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Preimenuj</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Izbriši</translation>
+    </message>
+</context>
+<context>
+    <name>CommandPalette</name>
+    <message>
+        <source>Type a command, panel, setting or file name…</source>
+        <translation>Vnesite ukaz, ploščo, nastavitev ali ime datoteke…</translation>
+    </message>
+    <message>
+        <source>No matching command.</source>
+        <translation>Ni ustreznega ukaza.</translation>
+    </message>
+    <message>
+        <source>Command</source>
+        <translation>Ukaz</translation>
+    </message>
+    <message>
+        <source>Setting</source>
+        <translation>Nastavitev</translation>
+    </message>
+    <message>
+        <source>Theme: Dark</source>
+        <translation>Tema: temna</translation>
+    </message>
+    <message>
+        <source>Theme: Light</source>
+        <translation>Tema: svetla</translation>
+    </message>
+    <message>
+        <source>Theme: Follow the system</source>
+        <translation>Tema: kot sistem</translation>
+    </message>
+    <message>
+        <source>Units: %1</source>
+        <translation>Enota: %1</translation>
+    </message>
+    <message>
+        <source>Recent file</source>
+        <translation>Nedavna datoteka</translation>
+    </message>
+</context>
+<context>
     <name>DocumentTab</name>
     <message>
         <source>Could not save annotations and views: %1</source>
@@ -364,55 +536,70 @@
     </message>
 </context>
 <context>
+    <name>DropZone</name>
+    <message>
+        <source>Drop a CAD file here or click to open</source>
+        <translation>Spustite datoteko CAD sem ali kliknite za odpiranje</translation>
+    </message>
+    <message>
+        <source>Open a file  (Ctrl+O)</source>
+        <translation>Odpri datoteko  (Ctrl+O)</translation>
+    </message>
+</context>
+<context>
     <name>ExplodePanel</name>
     <message>
         <source>0 % = assembled, 100 % = fully exploded</source>
-        <extracomment>Axes for dragging parts by hand.</extracomment>
         <translation>0 % = sestavljeno, 100 % = popolnoma razstavljeno</translation>
-    </message>
-    <message>
-        <source>Explode:</source>
-        <translation>Razstavi:</translation>
     </message>
     <message>
         <source>Parts move away from the centre of their assembly, sub-assemblies from the centre of the whole model.</source>
         <translation>Deli se odmikajo od središča svojega sklopa, podsklopi od središča celotnega modela.</translation>
     </message>
     <message>
-        <source>Move parts by dragging</source>
-        <translation>Premikaj dele z vlečenjem</translation>
-    </message>
-    <message>
         <source>Drag a part in the 3D view to move it along the chosen direction</source>
         <translation>Povlecite del v 3D-pogledu, da ga premaknete v izbrani smeri</translation>
     </message>
     <message>
-        <source>Explode direction</source>
-        <translation>Smer razstavljanja</translation>
-    </message>
-    <message>
-        <source>X axis</source>
-        <translation>Os X</translation>
-    </message>
-    <message>
-        <source>Y axis</source>
-        <translation>Os Y</translation>
-    </message>
-    <message>
-        <source>Z axis</source>
-        <translation>Os Z</translation>
-    </message>
-    <message>
-        <source>Direction:</source>
-        <translation>Smer:</translation>
-    </message>
-    <message>
         <source>Reset</source>
+        <extracomment>Axes for dragging parts by hand.</extracomment>
         <translation>Ponastavi</translation>
     </message>
     <message>
         <source>Put all parts back together</source>
         <translation>Sestavi vse dele nazaj</translation>
+    </message>
+    <message>
+        <source>Move parts by hand</source>
+        <translation>Ročno premikanje delov</translation>
+    </message>
+    <message>
+        <source>Drag Parts</source>
+        <translation>Vleci dele</translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation>Smer</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Samodejno</translation>
+    </message>
+    <message>
+        <source>Along the explode direction of the part</source>
+        <translation>V smeri razstavljanja dela</translation>
+    </message>
+    <message>
+        <source>Along the X axis</source>
+        <translation>Vzdolž osi X</translation>
+    </message>
+    <message>
+        <source>Along the Y axis</source>
+        <translation>Vzdolž osi Y</translation>
+    </message>
+    <message>
+        <source>Along the Z axis</source>
+        <translation>Vzdolž osi Z</translation>
     </message>
     <message>
         <source>Drag a part to move it. Drag empty space to rotate the view.</source>
@@ -508,8 +695,8 @@
         <translation>Prikaži tudi dele, ki se dotikajo</translation>
     </message>
     <message>
-        <source>Also report parts closer than:</source>
-        <translation>Prikaži tudi dele, bližje kot:</translation>
+        <source>Also report parts closer than</source>
+        <translation>Prijavi tudi dele, bližje od</translation>
     </message>
     <message>
         <source>Check</source>
@@ -524,6 +711,10 @@
         <translation>Prekliči</translation>
     </message>
     <message>
+        <source>Results</source>
+        <translation>Rezultati</translation>
+    </message>
+    <message>
         <source>Show All Parts</source>
         <translation>Pokaži vse dele</translation>
     </message>
@@ -532,28 +723,20 @@
         <translation>Zapusti pogled rezultata in znova pokaži vse dele</translation>
     </message>
     <message>
+        <source>Click Check to find parts that overlap. Click a result to see it in red.</source>
+        <translation>Kliknite Preveri, da najdete prekrivajoče se dele. Kliknite rezultat, da ga vidite v rdeči barvi.</translation>
+    </message>
+    <message>
+        <source>No results yet</source>
+        <translation>Še ni rezultatov</translation>
+    </message>
+    <message>
         <source>Export CSV…</source>
         <translation>Izvozi CSV…</translation>
     </message>
     <message>
-        <source>Part A</source>
-        <translation>Del A</translation>
-    </message>
-    <message>
-        <source>Part B</source>
-        <translation>Del B</translation>
-    </message>
-    <message>
-        <source>Type</source>
-        <translation>Vrsta</translation>
-    </message>
-    <message>
-        <source>Overlap volume (%1³)</source>
-        <translation>Prostornina prekrivanja (%1³)</translation>
-    </message>
-    <message>
-        <source>Min. distance (%1)</source>
-        <translation>Najm. razdalja (%1)</translation>
+        <source>%1 overlap(s), %2 other result(s). Click a result to see it.</source>
+        <translation>Prekrivanj: %1, drugih rezultatov: %2. Kliknite rezultat za prikaz.</translation>
     </message>
     <message>
         <source>The model has fewer than two parts: there is nothing to check.</source>
@@ -568,16 +751,24 @@
         <translation>Prekrivanj ni.</translation>
     </message>
     <message>
-        <source>%1 overlap(s), %2 other result(s). Click a row to see it.</source>
-        <translation>Prekrivanj: %1, drugih rezultatov: %2. Kliknite vrstico za prikaz.</translation>
-    </message>
-    <message>
         <source>The check failed: %1</source>
         <translation>Preverjanje ni uspelo: %1</translation>
     </message>
     <message>
         <source>Check cancelled.</source>
         <translation>Preverjanje preklicano.</translation>
+    </message>
+    <message>
+        <source>No interference found</source>
+        <translation>Ni najdenih kolizij</translation>
+    </message>
+    <message>
+        <source>No parts overlap.</source>
+        <translation>Noben del se ne prekriva.</translation>
+    </message>
+    <message>
+        <source>Click Check to find parts that overlap. Click a result to see the overlap in red.</source>
+        <translation>Kliknite Preveri, da najdete prekrivajoče se dele. Kliknite rezultat, da vidite prekrivanje v rdeči barvi.</translation>
     </message>
     <message>
         <source>Export Interference Results</source>
@@ -670,16 +861,20 @@
         <translation>Pretvori vse datoteke modelov v mapi v drugo obliko</translation>
     </message>
     <message>
-        <source>&amp;Bill of Materials…</source>
-        <translation>&amp;Kosovnica…</translation>
-    </message>
-    <message>
         <source>List of all parts with quantity, material and weight</source>
         <translation>Seznam vseh delov s količino, materialom in maso</translation>
     </message>
     <message>
         <source>E&amp;xit</source>
         <translation>Iz&amp;hod</translation>
+    </message>
+    <message>
+        <source>Full &amp;BOM Table…</source>
+        <translation>Celotna &amp;kosovnica…</translation>
+    </message>
+    <message>
+        <source>The bill of materials as a large table with all columns</source>
+        <translation>Kosovnica kot velika tabela z vsemi stolpci</translation>
     </message>
     <message>
         <source>Quit</source>
@@ -850,6 +1045,22 @@
         <translation>Povečaj na izbrane dele</translation>
     </message>
     <message>
+        <source>&amp;Full Screen</source>
+        <translation>&amp;Celozaslonski način</translation>
+    </message>
+    <message>
+        <source>Hide the panels and use the whole screen for the model</source>
+        <translation>Skrij plošče in uporabi cel zaslon za model</translation>
+    </message>
+    <message>
+        <source>Command &amp;Palette…</source>
+        <translation>&amp;Paleta ukazov…</translation>
+    </message>
+    <message>
+        <source>Find any command, panel, setting or recent file</source>
+        <translation>Poišči katerikoli ukaz, ploščo, nastavitev ali nedavno datoteko</translation>
+    </message>
+    <message>
         <source>Clear &amp;Selection</source>
         <translation>Počisti i&amp;zbor</translation>
     </message>
@@ -890,12 +1101,40 @@
         <translation>Različica in podatki o licencah</translation>
     </message>
     <message>
-        <source>&amp;Navigate</source>
-        <translation>&amp;Navigacija</translation>
+        <source>Display mode</source>
+        <translation>Način prikaza</translation>
     </message>
     <message>
-        <source>Rotate, pan and select parts (stops measuring)</source>
-        <translation>Vrtenje, premikanje in izbira delov (konča merjenje)</translation>
+        <source>Standard views and projection</source>
+        <translation>Standardni pogledi in projekcija</translation>
+    </message>
+    <message>
+        <source>Copied “%1”</source>
+        <translation>Kopirano »%1«</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>Model</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation>Merjenje</translation>
+    </message>
+    <message>
+        <source>Section</source>
+        <translation>Prerez</translation>
+    </message>
+    <message>
+        <source>Explode</source>
+        <translation>Razstavi</translation>
+    </message>
+    <message>
+        <source>Annotate</source>
+        <translation>Oznake</translation>
+    </message>
+    <message>
+        <source>&amp;Bill of Materials</source>
+        <translation>&amp;Kosovnica</translation>
     </message>
     <message>
         <source>&amp;Distance</source>
@@ -998,10 +1237,6 @@
         <translation>Standardni &amp;pogledi</translation>
     </message>
     <message>
-        <source>&amp;Panels</source>
-        <translation>P&amp;lošče</translation>
-    </message>
-    <message>
         <source>&amp;Measure</source>
         <translation>&amp;Merjenje</translation>
     </message>
@@ -1014,44 +1249,24 @@
         <translation>&amp;Orodja</translation>
     </message>
     <message>
+        <source>&amp;Select</source>
+        <translation>&amp;Izbira</translation>
+    </message>
+    <message>
+        <source>Rotate, pan and select parts (stops measuring; also Esc)</source>
+        <translation>Vrtenje, premikanje in izbira delov (ustavi merjenje; tudi Esc)</translation>
+    </message>
+    <message>
         <source>&amp;Help</source>
         <translation>Po&amp;moč</translation>
-    </message>
-    <message>
-        <source>Main toolbar</source>
-        <translation>Glavna orodna vrstica</translation>
-    </message>
-    <message>
-        <source>Model Tree</source>
-        <translation>Drevo modela</translation>
-    </message>
-    <message>
-        <source>Properties</source>
-        <translation>Lastnosti</translation>
-    </message>
-    <message>
-        <source>Measurements</source>
-        <translation>Meritve</translation>
-    </message>
-    <message>
-        <source>Section View</source>
-        <translation>Prerez</translation>
     </message>
     <message>
         <source>&amp;Section View</source>
         <translation>&amp;Prerez</translation>
     </message>
     <message>
-        <source>Show the section planes panel (S)</source>
-        <translation>Prikaži ploščo s presečnimi ravninami (S)</translation>
-    </message>
-    <message>
         <source>Cut the model with up to three planes</source>
         <translation>Prereži model z do tremi ravninami</translation>
-    </message>
-    <message>
-        <source>Exploded View</source>
-        <translation>Razstavljeni pogled</translation>
     </message>
     <message>
         <source>E&amp;xploded View</source>
@@ -1062,20 +1277,32 @@
         <translation>Razmakni dele sklopa</translation>
     </message>
     <message>
-        <source>Annotations</source>
-        <translation>Oznake</translation>
-    </message>
-    <message>
-        <source>Annotations &amp;Panel</source>
-        <translation>Plošča &amp;oznak</translation>
-    </message>
-    <message>
-        <source>List of notes, arrows and markings</source>
-        <translation>Seznam opomb, puščic in oznak</translation>
-    </message>
-    <message>
         <source>Saved Views</source>
         <translation>Shranjeni pogledi</translation>
+    </message>
+    <message>
+        <source>Bill of Materials</source>
+        <translation>Kosovnica</translation>
+    </message>
+    <message>
+        <source>Interference</source>
+        <translation>Kolizije</translation>
+    </message>
+    <message>
+        <source>&amp;Model Tree</source>
+        <translation>&amp;Drevo modela</translation>
+    </message>
+    <message>
+        <source>Assembly structure, search, show and hide</source>
+        <translation>Zgradba sestava, iskanje, prikaz in skrivanje</translation>
+    </message>
+    <message>
+        <source>Measure distances, angles, radii and areas</source>
+        <translation>Merjenje razdalj, kotov, polmerov in ploščin</translation>
+    </message>
+    <message>
+        <source>Notes, arrows and markings</source>
+        <translation>Opombe, puščice in oznake</translation>
     </message>
     <message>
         <source>Saved &amp;Views</source>
@@ -1086,10 +1313,6 @@
         <translation>Shrani in obnovi kamero, vidnost, barve, prereze in razstavljenost</translation>
     </message>
     <message>
-        <source>Interference Check</source>
-        <translation>Preverjanje prekrivanja</translation>
-    </message>
-    <message>
         <source>&amp;Interference Check</source>
         <translation>Preverjanje &amp;prekrivanja</translation>
     </message>
@@ -1098,16 +1321,28 @@
         <translation>Poišči dele, ki se prekrivajo, dotikajo ali so preblizu</translation>
     </message>
     <message>
+        <source>Display unit, parts and selection</source>
+        <translation>Enota prikaza, deli in izbira</translation>
+    </message>
+    <message>
         <source>Navigate</source>
         <translation>Navigacija</translation>
     </message>
     <message>
-        <source>Active tool</source>
-        <translation>Aktivno orodje</translation>
-    </message>
-    <message>
         <source>Model coordinates under the cursor</source>
         <translation>Koordinate modela pod kazalcem</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Izbira</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n part(s)</source>
+        <translation><numerusform>%n del</numerusform><numerusform>%n dela</numerusform><numerusform>%n deli</numerusform><numerusform>%n delov</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n selected</source>
+        <translation><numerusform>%n izbran</numerusform><numerusform>%n izbrana</numerusform><numerusform>%n izbrani</numerusform><numerusform>%n izbranih</numerusform></translation>
     </message>
     <message>
         <source> · Double-click: set rotation centre</source>
@@ -1174,10 +1409,6 @@ Podprti formati:
     <message>
         <source>Loading of %1 cancelled</source>
         <translation>Nalaganje %1 preklicano</translation>
-    </message>
-    <message>
-        <source>Selected: %1</source>
-        <translation>Izbrano: %1</translation>
     </message>
     <message>
         <source>Part Colour</source>
@@ -1295,10 +1526,6 @@ Podprti formati:
 <context>
     <name>MeasurementsPanel</name>
     <message>
-        <source>Minimum distance between:</source>
-        <translation>Najmanjša razdalja med:</translation>
-    </message>
-    <message>
         <source>Parts</source>
         <translation>Deli</translation>
     </message>
@@ -1309,18 +1536,6 @@ Podprti formati:
     <message>
         <source>Edges</source>
         <translation>Robovi</translation>
-    </message>
-    <message>
-        <source>Unit:</source>
-        <translation>Enota:</translation>
-    </message>
-    <message>
-        <source>Unit for all lengths, areas and volumes</source>
-        <translation>Enota za vse dolžine, ploščine in prostornine</translation>
-    </message>
-    <message>
-        <source>Decimals: </source>
-        <translation>Decimalke: </translation>
     </message>
     <message>
         <source>Name</source>
@@ -1339,20 +1554,12 @@ Podprti formati:
         <translation>Izbriši</translation>
     </message>
     <message>
-        <source>Delete the selected measurements (Del)</source>
-        <translation>Izbriši izbrane meritve (Del)</translation>
-    </message>
-    <message>
         <source>Delete All</source>
         <translation>Izbriši vse</translation>
     </message>
     <message>
         <source>Export CSV…</source>
         <translation>Izvozi CSV…</translation>
-    </message>
-    <message>
-        <source>Save the list as a CSV file for Excel or LibreOffice</source>
-        <translation>Shrani seznam kot datoteko CSV za Excel ali LibreOffice</translation>
     </message>
     <message>
         <source>Distance</source>
@@ -1393,6 +1600,58 @@ Podprti formati:
     <message>
         <source>Rename</source>
         <translation>Preimenuj</translation>
+    </message>
+    <message>
+        <source>Between</source>
+        <translation>Med</translation>
+    </message>
+    <message>
+        <source>Results</source>
+        <translation>Rezultati</translation>
+    </message>
+    <message>
+        <source>No measurements yet</source>
+        <translation>Še ni meritev</translation>
+    </message>
+    <message>
+        <source>Pick a tool above, then click the model. Results appear here.</source>
+        <translation>Zgoraj izberite orodje, nato kliknite model. Rezultati se prikažejo tukaj.</translation>
+    </message>
+    <message>
+        <source>Show All Labels</source>
+        <translation>Prikaži vse oznake</translation>
+    </message>
+    <message>
+        <source>Hide All Labels</source>
+        <translation>Skrij vse oznake</translation>
+    </message>
+    <message>
+        <source>Delete All…</source>
+        <translation>Izbriši vse…</translation>
+    </message>
+    <message>
+        <source>Click two points. Snaps to corners, edge midpoints and circle centres.</source>
+        <translation>Kliknite dve točki. Pripne se na oglišča, središča robov in središča krogov.</translation>
+    </message>
+    <message>
+        <source>Click an edge for length or radius, or a face for area or diameter.</source>
+        <translation>Kliknite rob za dolžino ali polmer ali ploskev za ploščino ali premer.</translation>
+    </message>
+    <message>
+        <source>Click two straight edges or two flat faces.</source>
+        <translation>Kliknite dva ravna robova ali dve ravni ploskvi.</translation>
+    </message>
+    <message>
+        <source>Click two items to find the shortest distance between them.</source>
+        <translation>Kliknite dva elementa, da najdete najkrajšo razdaljo med njima.</translation>
+    </message>
+    <message>
+        <source>Click a part for its volume, surface area and centre of mass.</source>
+        <translation>Kliknite del za prostornino, površino in težišče.</translation>
+    </message>
+    <message>
+        <source>Choose a measuring tool.</source>
+        <translation>Izberite merilno orodje.</translation>
     </message>
     <message>
         <source>Show</source>
@@ -1441,6 +1700,10 @@ Podprti formati:
         <source>No model open</source>
         <translation>Noben model ni odprt</translation>
     </message>
+    <message>
+        <source>Open a file or drop it on the window to see its parts.</source>
+        <translation>Odprite datoteko ali jo spustite v okno, da vidite njene dele.</translation>
+    </message>
     <message numerus="yes">
         <source>%n match(es)</source>
         <translation><numerusform>%n zadetek</numerusform><numerusform>%n zadetka</numerusform><numerusform>%n zadetki</numerusform><numerusform>%n zadetkov</numerusform></translation>
@@ -1455,6 +1718,10 @@ Podprti formati:
     <message>
         <source>(unnamed)</source>
         <translation>(brez imena)</translation>
+    </message>
+    <message>
+        <source>Show or hide  (H / Shift+H)</source>
+        <translation>Prikaži ali skrij  (H / Shift+H)</translation>
     </message>
 </context>
 <context>
@@ -1493,6 +1760,17 @@ Podprti formati:
     </message>
 </context>
 <context>
+    <name>PanelHost</name>
+    <message>
+        <source>More</source>
+        <translation>Več</translation>
+    </message>
+    <message>
+        <source>Collapse panel</source>
+        <translation>Strni ploščo</translation>
+    </message>
+</context>
+<context>
     <name>PropertiesPanel</name>
     <message>
         <source>millimetres (mm)</source>
@@ -1512,40 +1790,8 @@ Podprti formati:
         <translation>palci (in)</translation>
     </message>
     <message>
-        <source>File units:</source>
-        <translation>Enota datoteke:</translation>
-    </message>
-    <message>
         <source>Mesh files do not store units. Millimetres are assumed; choose the unit the file was actually made in to get correct sizes.</source>
         <translation>Datoteke mrež ne hranijo enot. Privzeti so milimetri; izberite enoto, v kateri je bila datoteka narejena, da dobite pravilne mere.</translation>
-    </message>
-    <message>
-        <source>Property</source>
-        <translation>Lastnost</translation>
-    </message>
-    <message>
-        <source>Value</source>
-        <translation>Vrednost</translation>
-    </message>
-    <message>
-        <source>Calculate volume, area and centre of mass</source>
-        <translation>Izračunaj prostornino, površino in težišče</translation>
-    </message>
-    <message>
-        <source>&lt;i&gt;No model open&lt;/i&gt;</source>
-        <translation>&lt;i&gt;Noben model ni odprt&lt;/i&gt;</translation>
-    </message>
-    <message>
-        <source>Name</source>
-        <translation>Ime</translation>
-    </message>
-    <message>
-        <source>Type</source>
-        <translation>Vrsta</translation>
-    </message>
-    <message numerus="yes">
-        <source>&lt;b&gt;%n items selected&lt;/b&gt;</source>
-        <translation><numerusform>&lt;b&gt;%n izbran element&lt;/b&gt;</numerusform><numerusform>&lt;b&gt;%n izbrana elementa&lt;/b&gt;</numerusform><numerusform>&lt;b&gt;%n izbrani elementi&lt;/b&gt;</numerusform><numerusform>&lt;b&gt;%n izbranih elementov&lt;/b&gt;</numerusform></translation>
     </message>
     <message>
         <source>Source file</source>
@@ -1563,10 +1809,6 @@ Podprti formati:
         <source>Parts</source>
         <translation>Deli</translation>
     </message>
-    <message numerus="yes">
-        <source>Calculate properties of %n parts</source>
-        <translation><numerusform>Izračunaj lastnosti %n dela</numerusform><numerusform>Izračunaj lastnosti %n delov</numerusform><numerusform>Izračunaj lastnosti %n delov</numerusform><numerusform>Izračunaj lastnosti %n delov</numerusform></translation>
-    </message>
     <message>
         <source>mm (assumed – mesh files have no units)</source>
         <translation>mm (privzeto – datoteke mrež nimajo enot)</translation>
@@ -1578,18 +1820,6 @@ Podprti formati:
     <message>
         <source>not stated (mm assumed)</source>
         <translation>ni navedeno (privzeto mm)</translation>
-    </message>
-    <message>
-        <source>Size (X × Y × Z)</source>
-        <translation>Velikost (X × Y × Z)</translation>
-    </message>
-    <message>
-        <source>Bounding box min</source>
-        <translation>Očrtani kvader min</translation>
-    </message>
-    <message>
-        <source>Bounding box max</source>
-        <translation>Očrtani kvader maks</translation>
     </message>
     <message>
         <source>Volume</source>
@@ -1614,6 +1844,54 @@ Podprti formati:
     <message>
         <source>Bodies (solids)</source>
         <translation>Telesa (polna telesa)</translation>
+    </message>
+    <message>
+        <source>More actions</source>
+        <translation>Več dejanj</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>Splošno</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Velikost</translation>
+    </message>
+    <message>
+        <source>Mass properties</source>
+        <translation>Masne lastnosti</translation>
+    </message>
+    <message>
+        <source>Topology</source>
+        <translation>Topologija</translation>
+    </message>
+    <message>
+        <source>Nothing selected</source>
+        <translation>Nič ni izbrano</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n items selected</source>
+        <translation><numerusform>%n izbran element</numerusform><numerusform>%n izbrana elementa</numerusform><numerusform>%n izbrani elementi</numerusform><numerusform>%n izbranih elementov</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>Calculate for %n parts</source>
+        <translation><numerusform>Izračunaj za %n del</numerusform><numerusform>Izračunaj za %n dela</numerusform><numerusform>Izračunaj za %n dele</numerusform><numerusform>Izračunaj za %n delov</numerusform></translation>
+    </message>
+    <message>
+        <source>Volume, surface area, centre of mass and size</source>
+        <translation>Prostornina, površina, težišče in velikost</translation>
+    </message>
+    <message>
+        <source>Not calculated yet</source>
+        <translation>Še ni izračunano</translation>
+    </message>
+    <message>
+        <source>Min</source>
+        <translation>Min</translation>
+    </message>
+    <message>
+        <source>Max</source>
+        <translation>Maks</translation>
     </message>
     <message>
         <source>Faces</source>
@@ -1658,20 +1936,36 @@ Podprti formati:
         <translation>Shrani kamero, vidne dele, barve, prerezne ravnine in razstavljenost</translation>
     </message>
     <message>
-        <source>Click a view to restore it. Double-click to rename.</source>
-        <translation>Kliknite pogled, da ga obnovite. Dvoklik za preimenovanje.</translation>
+        <source>Views</source>
+        <translation>Pogledi</translation>
     </message>
     <message>
-        <source>Update</source>
-        <translation>Posodobi</translation>
+        <source>No saved views</source>
+        <translation>Ni shranjenih pogledov</translation>
     </message>
     <message>
-        <source>Replace the selected view with the current view</source>
-        <translation>Zamenjaj izbrani pogled s trenutnim</translation>
+        <source>Set up the camera, hidden parts, sections or explosion, then save it as a view.</source>
+        <translation>Nastavite kamero, skrite dele, prereze ali razstavitev, nato to shranite kot pogled.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n hidden</source>
+        <translation><numerusform>%n skrit</numerusform><numerusform>%n skrita</numerusform><numerusform>%n skriti</numerusform><numerusform>%n skritih</numerusform></translation>
     </message>
     <message>
-        <source>Delete</source>
-        <translation>Izbriši</translation>
+        <source>section</source>
+        <translation>prerez</translation>
+    </message>
+    <message>
+        <source>exploded</source>
+        <translation>razstavljeno</translation>
+    </message>
+    <message>
+        <source>colours</source>
+        <translation>barve</translation>
+    </message>
+    <message>
+        <source>Camera only</source>
+        <translation>Samo kamera</translation>
     </message>
     <message>
         <source>Save View</source>
@@ -1701,9 +1995,45 @@ Podprti formati:
         <source>Delete the view “%1”?</source>
         <translation>Izbrišem pogled »%1«?</translation>
     </message>
+    <message>
+        <source>Restore</source>
+        <translation>Obnovi</translation>
+    </message>
+    <message>
+        <source>Update with Current View</source>
+        <translation>Posodobi s trenutnim pogledom</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Preimenuj</translation>
+    </message>
+    <message>
+        <source>Delete…</source>
+        <translation>Izbriši…</translation>
+    </message>
 </context>
 <context>
     <name>SectionPanel</name>
+    <message>
+        <source>Add a section plane perpendicular to the %1 axis</source>
+        <translation>Dodaj presečno ravnino, pravokotno na os %1</translation>
+    </message>
+    <message>
+        <source>Click a flat face in the 3D view to place a plane on it</source>
+        <translation>Kliknite ravninsko ploskev v 3D-pogledu, da nanjo postavite ravnino</translation>
+    </message>
+    <message>
+        <source>Switch off if moving the view is slow with very large assemblies</source>
+        <translation>Izklopite, če se pogled pri zelo velikih sklopih premika počasi</translation>
+    </message>
+    <message>
+        <source>Remove All Planes</source>
+        <translation>Odstrani vse ravnine</translation>
+    </message>
+    <message>
+        <source>Face</source>
+        <translation>Ploskev</translation>
+    </message>
     <message>
         <source>Switch this plane on or off</source>
         <extracomment>Colour of the cut surfaces when they are not shown in the part colours. Grab a plane's frame within this distance (screen pixels).</extracomment>
@@ -1726,60 +2056,44 @@ Podprti formati:
         <translation>Položaj ravnine</translation>
     </message>
     <message>
-        <source>+ %1 plane</source>
-        <translation>+ ravnina %1</translation>
+        <source>Add a plane</source>
+        <translation>Dodaj ravnino</translation>
     </message>
     <message>
-        <source>Add a section plane perpendicular to the %1 axis</source>
-        <translation>Dodaj presečno ravnino, pravokotno na os %1</translation>
+        <source>Three planes is the maximum. Remove one to add another.</source>
+        <translation>Največ tri ravnine. Odstranite eno, da dodate novo.</translation>
     </message>
     <message>
-        <source>+ From face</source>
-        <translation>+ Iz ploskve</translation>
+        <source>No section planes</source>
+        <translation>Ni ravnin prereza</translation>
     </message>
     <message>
-        <source>Click a flat face in the 3D view to place a plane on it</source>
-        <translation>Kliknite ravninsko ploskev v 3D-pogledu, da nanjo postavite ravnino</translation>
+        <source>Add up to three planes to look inside the model. Drag a plane's frame to move it.</source>
+        <translation>Dodajte do tri ravnine, da pogledate v model. Ravnino premaknete z vlečenjem njenega okvirja.</translation>
     </message>
     <message>
-        <source>No section planes. Add up to three planes to look inside the model.</source>
-        <translation>Ni presečnih ravnin. Dodajte do tri ravnine za pogled v notranjost modela.</translation>
-    </message>
-    <message>
-        <source>Show plane frames</source>
+        <source>Show Plane Frames</source>
         <translation>Prikaži okvirje ravnin</translation>
     </message>
     <message>
-        <source>Fill cut surfaces</source>
+        <source>Fill Cut Surfaces</source>
         <translation>Zapolni prerezne ploskve</translation>
     </message>
     <message>
-        <source>Switch off if moving the view is slow with very large assemblies</source>
-        <translation>Izklopite, če se pogled pri zelo velikih sklopih premika počasi</translation>
-    </message>
-    <message>
-        <source>Cut surfaces in part colours</source>
+        <source>Cut Surfaces in Part Colours</source>
         <translation>Prerezne ploskve v barvah delov</translation>
     </message>
     <message>
-        <source>Off: all cut surfaces are red, so they stand out</source>
-        <translation>Izklopljeno: vse prerezne ploskve so rdeče, da izstopajo</translation>
-    </message>
-    <message>
-        <source>Hatch cut surfaces</source>
+        <source>Hatch Cut Surfaces</source>
         <translation>Šrafiraj prerezne ploskve</translation>
     </message>
     <message>
-        <source>Remove All Planes</source>
-        <translation>Odstrani vse ravnine</translation>
+        <source>Plane from face</source>
+        <translation>Ravnina iz ploskve</translation>
     </message>
     <message>
-        <source>%1: Plane from face</source>
-        <translation>%1: ravnina iz ploskve</translation>
-    </message>
-    <message>
-        <source>%1: %2 plane</source>
-        <translation>%1: ravnina %2</translation>
+        <source>%1 plane</source>
+        <translation>Ravnina %1</translation>
     </message>
     <message>
         <source>Click a flat face to place a section plane on it (Esc cancels)</source>
@@ -1953,6 +2267,43 @@ Podprti formati:
     </message>
 </context>
 <context>
+    <name>TopBar</name>
+    <message>
+        <source>Menu</source>
+        <translation>Meni</translation>
+    </message>
+    <message>
+        <source>Search commands…</source>
+        <translation>Iskanje ukazov…</translation>
+    </message>
+    <message>
+        <source>Find any command, panel, setting or recent file (%1)</source>
+        <translation>Poišči katerikoli ukaz, ploščo, nastavitev ali nedavno datoteko (%1)</translation>
+    </message>
+    <message>
+        <source>Settings (%1)</source>
+        <translation>Nastavitve (%1)</translation>
+    </message>
+</context>
+<context>
+    <name>UnitChip</name>
+    <message>
+        <source>Unit and decimal places for this tab's results</source>
+        <translation>Enota in decimalna mesta za rezultate tega zavihka</translation>
+    </message>
+    <message>
+        <source>Decimal places</source>
+        <translation>Decimalna mesta</translation>
+    </message>
+</context>
+<context>
+    <name>ValueLabel</name>
+    <message>
+        <source>Click to copy</source>
+        <translation>Kliknite za kopiranje</translation>
+    </message>
+</context>
+<context>
     <name>ViewCube</name>
     <message>
         <source>FRONT</source>
@@ -1982,12 +2333,28 @@ Podprti formati:
 <context>
     <name>WelcomePage</name>
     <message>
-        <source>Drag and drop CAD files here, or use &lt;b&gt;File &amp;gt; Open&lt;/b&gt; (Ctrl+O).&lt;br&gt;Hold &lt;b&gt;Ctrl&lt;/b&gt; while dropping to add the files to the current tab.</source>
-        <translation>Povlecite datoteke CAD sem ali uporabite &lt;b&gt;Datoteka &amp;gt; Odpri&lt;/b&gt; (Ctrl+O).&lt;br&gt;Med spuščanjem držite &lt;b&gt;Ctrl&lt;/b&gt;, da datoteke dodate v trenutni zavihek.</translation>
+        <source>Open</source>
+        <translation>Odpri</translation>
     </message>
     <message>
-        <source>Supported: STEP, IGES, BREP, STL, OBJ, PLY, 3MF, glTF/GLB, OFF, DXF</source>
-        <translation>Podprto: STEP, IGES, BREP, STL, OBJ, PLY, 3MF, glTF/GLB, OFF, DXF</translation>
+        <source>Remove from List</source>
+        <translation>Odstrani s seznama</translation>
+    </message>
+    <message>
+        <source>Open, inspect, measure and compare 3D CAD models.</source>
+        <translation>Odpiranje, pregledovanje, merjenje in primerjava 3D-modelov CAD.</translation>
+    </message>
+    <message>
+        <source>STEP · IGES · BREP · STL · OBJ · PLY · 3MF · glTF/GLB · OFF · DXF</source>
+        <translation>STEP · IGES · BREP · STL · OBJ · PLY · 3MF · glTF/GLB · OFF · DXF</translation>
+    </message>
+    <message>
+        <source>Recent files</source>
+        <translation>Nedavne datoteke</translation>
+    </message>
+    <message>
+        <source>Clear List</source>
+        <translation>Počisti seznam</translation>
     </message>
 </context>
 <context>

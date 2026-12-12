@@ -19,27 +19,13 @@ from OCC.Core.BRepPrimAPI import BRepPrimAPI_MakeCone
 from OCC.Core.gp import gp_Ax2, gp_Circ, gp_Dir, gp_Pnt
 from OCC.Core.Graphic3d import Graphic3d_HTA_LEFT, Graphic3d_TOSM_UNLIT, Graphic3d_VTA_BOTTOM
 from PySide6.QtCore import QObject, QPoint, Qt, Signal
-from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
-    QAbstractItemView,
-    QColorDialog,
-    QGridLayout,
-    QHBoxLayout,
-    QHeaderView,
     QInputDialog,
-    QMessageBox,
-    QPushButton,
-    QSizePolicy,
-    QToolButton,
-    QTreeWidget,
-    QTreeWidgetItem,
-    QVBoxLayout,
-    QWidget,
 )
 
 from cadviewer.core import measure as M
 from cadviewer.core.sidecar import Annotation
-from cadviewer.ui.measure.presentation import make_line, make_marker
+from cadviewer.ui.measure.presentation import label_font, label_height, make_line, make_marker
 from cadviewer.ui.viewer import ViewerTool, ViewerWidget, qcolor_to_occ
 
 log = logging.getLogger(__name__)
@@ -141,8 +127,8 @@ def _text_label(text: str, at: Sequence[float], color) -> AIS_TextLabel:
     label.SetText(text)
     label.SetPosition(_p(at))
     label.SetColor(qcolor_to_occ(LABEL_TEXT_COLOR))
-    label.SetHeight(15)
-    label.SetFont("sans-serif")
+    label.SetHeight(label_height())
+    label.SetFont(label_font())
     label.SetHJustification(Graphic3d_HTA_LEFT)
     label.SetVJustification(Graphic3d_VTA_BOTTOM)
     label.SetDisplayType(Aspect_TODT_SUBTITLE)
@@ -508,167 +494,3 @@ class AnnotationTool(QObject, ViewerTool):
         )
         self.annotations.add(a)
         self.hint.emit(self.tr("Note added. Drag its text to move it. %1").replace("%1", self.step_hint()))
-
-
-class AnnotationsPanel(QWidget):
-    """Dock contents: annotation tools and the list of annotations."""
-
-    def __init__(self, tool_actions: list, parent: Optional[QWidget] = None) -> None:
-        super().__init__(parent)
-        self.aset: Optional[AnnotationSet] = None
-        self._updating = False
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(4, 4, 4, 4)
-        tools = QGridLayout()
-        for i, action in enumerate(tool_actions):
-            button = QToolButton()
-            button.setDefaultAction(action)
-            button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-            button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
-            tools.addWidget(button, i // 2, i % 2)
-        layout.addLayout(tools)
-        self.table = QTreeWidget()
-        self.table.setColumnCount(2)
-        self.table.setHeaderLabels([self.tr("Text"), self.tr("Type")])
-        self.table.setRootIsDecorated(False)
-        self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
-        self.table.setEditTriggers(
-            QAbstractItemView.EditTrigger.DoubleClicked | QAbstractItemView.EditTrigger.EditKeyPressed
-        )
-        self.table.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        self.table.itemChanged.connect(self._on_item_changed)
-        layout.addWidget(self.table, 1)
-        buttons = QHBoxLayout()
-        self.edit_button = QPushButton(self.tr("Edit Text…"))
-        self.edit_button.clicked.connect(self.edit_text)
-        self.color_button = QPushButton(self.tr("Colour…"))
-        self.color_button.clicked.connect(self.change_color)
-        self.delete_button = QPushButton(self.tr("Delete"))
-        self.delete_button.clicked.connect(self.delete_selected)
-        self.clear_button = QPushButton(self.tr("Delete All"))
-        self.clear_button.clicked.connect(self.clear_all)
-        for b in (self.edit_button, self.color_button, self.delete_button, self.clear_button):
-            buttons.addWidget(b)
-        layout.addLayout(buttons)
-        self.table.itemSelectionChanged.connect(self._update_buttons)
-        self.set_annotations(None)
-
-    def kind_names(self) -> dict[str, str]:
-        """Translated names of the annotation kinds."""
-        return {
-            "note": self.tr("Note"),
-            "arrow": self.tr("Arrow"),
-            "circle": self.tr("Circle"),
-            "highlight": self.tr("Highlight"),
-        }
-
-    def set_annotations(self, aset: Optional[AnnotationSet]) -> None:
-        """Show the annotations of the current tab."""
-        if self.aset is not None:
-            try:
-                self.aset.changed.disconnect(self.refresh)
-            except (RuntimeError, TypeError):
-                pass
-        self.aset = aset
-        if aset is not None:
-            aset.changed.connect(self.refresh)
-        self.refresh()
-
-    def refresh(self) -> None:
-        """Show the current list (rows are updated in place when possible)."""
-        self._updating = True
-        try:
-            items = self.aset.items if self.aset is not None else []
-            rows = [self.table.topLevelItem(i) for i in range(self.table.topLevelItemCount())]
-            if [r.data(0, UID_ROLE) for r in rows] != [a.uid for a in items]:
-                self.table.clear()
-                rows = []
-                for a in items:
-                    item = QTreeWidgetItem()
-                    item.setData(0, UID_ROLE, a.uid)
-                    item.setFlags(
-                        Qt.ItemFlag.ItemIsEnabled
-                        | Qt.ItemFlag.ItemIsSelectable
-                        | Qt.ItemFlag.ItemIsEditable
-                        | Qt.ItemFlag.ItemIsUserCheckable
-                    )
-                    self.table.addTopLevelItem(item)
-                    rows.append(item)
-            names = self.kind_names()
-            for item, a in zip(rows, items):
-                text = a.text.replace("\n", " ")
-                if item.text(0) != text:
-                    item.setText(0, text)
-                if item.text(1) != names[a.kind]:
-                    item.setText(1, names[a.kind])
-                state = Qt.CheckState.Checked if a.visible else Qt.CheckState.Unchecked
-                if item.checkState(0) != state:
-                    item.setCheckState(0, state)
-                item.setToolTip(0, a.text)
-        finally:
-            self._updating = False
-        self._update_buttons()
-
-    def _update_buttons(self) -> None:
-        has = bool(self.aset and self.aset.items)
-        selected = bool(self.table.selectedItems())
-        self.edit_button.setEnabled(len(self.table.selectedItems()) == 1)
-        self.color_button.setEnabled(selected)
-        self.delete_button.setEnabled(selected)
-        self.clear_button.setEnabled(has)
-
-    def _selected(self) -> list[Annotation]:
-        if self.aset is None:
-            return []
-        return [a for a in (self.aset.get(i.data(0, UID_ROLE)) for i in self.table.selectedItems()) if a]
-
-    def _on_item_changed(self, item: QTreeWidgetItem, column: int) -> None:
-        if self._updating or self.aset is None or column != 0:
-            return
-        uid = item.data(0, UID_ROLE)
-        text = item.text(0)
-        visible = item.checkState(0) == Qt.CheckState.Checked
-        a = self.aset.get(uid)
-        if a is None:
-            return
-        if text != a.text.replace("\n", " "):
-            a.text = text
-            self.aset.update(a)
-        self.aset.set_visible(uid, visible)
-
-    def edit_text(self) -> None:
-        """Edit the text of the selected annotation (several lines possible)."""
-        sel = self._selected()
-        if len(sel) != 1:
-            return
-        a = sel[0]
-        value, ok = QInputDialog.getMultiLineText(self, self.tr("Edit Text"), self.tr("Text:"), a.text)
-        if ok:
-            a.text = value.strip()
-            self.aset.update(a)
-
-    def change_color(self) -> None:
-        """Choose a colour for the selected annotations."""
-        sel = self._selected()
-        if not sel:
-            return
-        color = QColorDialog.getColor(QColor.fromRgbF(*sel[0].color), self, self.tr("Annotation Colour"))
-        if color.isValid():
-            for a in sel:
-                a.color = (color.redF(), color.greenF(), color.blueF())
-                self.aset.update(a)
-
-    def delete_selected(self) -> None:
-        """Delete the selected annotations."""
-        for a in self._selected():
-            self.aset.remove(a.uid)
-
-    def clear_all(self) -> None:
-        """Delete all annotations of the tab (asks first)."""
-        if self.aset is None or not self.aset.items:
-            return
-        answer = QMessageBox.question(
-            self, self.tr("Delete All"), self.tr("Delete all annotations of this tab?")
-        )
-        if answer == QMessageBox.StandardButton.Yes:
-            self.aset.clear()

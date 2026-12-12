@@ -1,25 +1,32 @@
-"""The main window: menus, toolbar, document tabs, status bar and file opening."""
+"""The main window: top bar with tabs, tool rail and panels, 3D view, inspector, status line."""
 
 from __future__ import annotations
 
 import logging
+import sys
 from pathlib import Path
 from typing import Optional
 
+import shiboken6
 from PySide6.QtCore import QByteArray, Qt, QTimer, QUrl, Slot
-from PySide6.QtGui import QAction, QActionGroup, QColor, QDesktopServices, QGuiApplication, QKeySequence
+from PySide6.QtGui import (
+    QAction,
+    QActionGroup,
+    QColor,
+    QDesktopServices,
+    QGuiApplication,
+    QImage,
+    QKeySequence,
+)
 from PySide6.QtWidgets import (
     QApplication,
     QColorDialog,
-    QDockWidget,
     QFileDialog,
     QLabel,
     QMainWindow,
     QMenu,
     QMessageBox,
     QStackedWidget,
-    QTabWidget,
-    QToolBar,
     QVBoxLayout,
     QWidget,
 )
@@ -32,13 +39,13 @@ from cadviewer.core.io.base import (
 )
 from cadviewer.core.model import ModelDocument
 from cadviewer.core.units import format_number, to_unit
+from cadviewer.ui.annotation_panel import AnnotationsPanel
 from cadviewer.ui.annotations import MODES as ANNOTATION_MODES
-from cadviewer.ui.annotations import AnnotationsPanel
-from cadviewer.ui.bom import BomDialog
+from cadviewer.ui.bom import BomDialog, BomPanel
 from cadviewer.ui.document_tab import DocumentTab
 from cadviewer.ui.explode import ExplodePanel
 from cadviewer.ui.i18n import tr_core, translate
-from cadviewer.ui.icons import app_icon, app_pixmap, tool_icon
+from cadviewer.ui.icons import app_icon, tool_icon
 from cadviewer.ui.interference import InterferencePanel
 from cadviewer.ui.jobs import JobProgressWidget, JobRunner
 from cadviewer.ui.loading import LoadController, LoadProgressWidget, LoadRequest
@@ -49,44 +56,20 @@ from cadviewer.ui.properties_panel import PropertiesPanel
 from cadviewer.ui.saved_views import SavedViewsPanel
 from cadviewer.ui.scene import NodeRef
 from cadviewer.ui.section import SectionPanel
-from cadviewer.ui.theme import apply_theme, resolve_dark
+from cadviewer.ui.shell.panels import PanelHost
+from cadviewer.ui.shell.rail import ToolRail
+from cadviewer.ui.shell.tabs import DocumentTabs
+from cadviewer.ui.shell.toast import Toast
+from cadviewer.ui.shell.top_bar import TopBar
+from cadviewer.ui.shell.viewport_toolbar import ViewportArea
+from cadviewer.ui.shell.welcome import WelcomePage, thumbnail_path
+from cadviewer.ui.shell.workspace import Workspace
+from cadviewer.ui.theme import apply_theme, resolve_dark, set_native_title_bar
 from cadviewer.ui.viewer import DISPLAY_MODES, STANDARD_VIEWS
 from cadviewer.utils.paths import app_data_dir, log_dir
 from cadviewer.utils.settings import Settings
 
 log = logging.getLogger(__name__)
-
-
-class WelcomePage(QWidget):
-    """Shown when no file is open."""
-
-    def __init__(self, parent: Optional[QWidget] = None) -> None:
-        super().__init__(parent)
-        layout = QVBoxLayout(self)
-        layout.addStretch(2)
-        icon = QLabel()
-        pix = app_pixmap(128)
-        if not pix.isNull():
-            icon.setPixmap(pix)
-        icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(icon)
-        title = QLabel(f"<h2>{APP_NAME}</h2>")
-        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(title)
-        hint = QLabel(
-            self.tr(
-                "Drag and drop CAD files here, or use <b>File &gt; Open</b> (Ctrl+O).<br>"
-                "Hold <b>Ctrl</b> while dropping to add the files to the current tab."
-            )
-        )
-        hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        hint.setWordWrap(True)
-        layout.addWidget(hint)
-        formats = QLabel(self.tr("Supported: STEP, IGES, BREP, STL, OBJ, PLY, 3MF, glTF/GLB, OFF, DXF"))
-        formats.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        formats.setEnabled(False)
-        layout.addWidget(formats)
-        layout.addStretch(3)
 
 
 class MainWindow(QMainWindow):
@@ -107,23 +90,25 @@ class MainWindow(QMainWindow):
         self.loader.cancelled.connect(self._on_load_cancelled)
         self._progress_widgets: dict[int, LoadProgressWidget] = {}
 
-        self.tabs = QTabWidget()
-        self.tabs.setDocumentMode(True)
-        self.tabs.setTabsClosable(True)
-        self.tabs.setMovable(True)
+        self.tabs = DocumentTabs(self)
         self.tabs.tabCloseRequested.connect(self.close_tab)
         self.tabs.currentChanged.connect(self._on_tab_changed)
         self.welcome = WelcomePage()
+        self.welcome.openDialogRequested.connect(lambda: self.open_dialog())
+        self.welcome.openRequested.connect(lambda path: self.open_files([path]))
+        self.welcome.removeRequested.connect(self._remove_recent)
+        self.welcome.clearRequested.connect(self._clear_recent)
+        self.welcome.set_recent(self.settings.recent_files())
         self.stack = QStackedWidget()
+        self.stack.setObjectName("AppBackground")
         self.stack.addWidget(self.welcome)
-        self.stack.addWidget(self.tabs)
-        self.setCentralWidget(self.stack)
+        self.stack.addWidget(self.tabs.stack)
         self.dark = resolve_dark(self.settings.get("ui/theme"))
 
         self._create_actions()
-        self._create_docks()
+        self._create_panels()
         self._create_menus()
-        self._create_toolbar()
+        self._create_shell()
         self._create_statusbar()
         self._update_actions()
         self._restore_window_state()
@@ -195,19 +180,19 @@ class MainWindow(QMainWindow):
             "files",
             self.tr("Convert all model files in a folder to another format"),
         )
-        self.act_bom = self._action(
-            self.tr("&Bill of Materials…"),
+        self.act_bom_table = self._action(
+            self.tr("Full &BOM Table…"),
             self.show_bom,
-            "Ctrl+B",
-            "list-numbers",
-            self.tr("List of all parts with quantity, material and weight"),
+            None,
+            "table",
+            self.tr("The bill of materials as a large table with all columns"),
         )
         self.act_exit = self._action(
             self.tr("E&xit"), self.close, QKeySequence.StandardKey.Quit, "", self.tr("Quit")
         )
 
         self.act_fit = self._action(
-            self.tr("&Fit All"), self.fit_all, "F", "maximize", self.tr("Zoom to show the whole model")
+            self.tr("&Fit All"), self.fit_all, "F", "fit", self.tr("Zoom to show the whole model")
         )
         self.view_actions: dict[str, QAction] = {}
         view_names = {
@@ -313,6 +298,21 @@ class MainWindow(QMainWindow):
             "zoom-in-area",
             self.tr("Zoom to the selected parts"),
         )
+        self.act_fullscreen = self._action(
+            self.tr("&Full Screen"),
+            self.toggle_fullscreen,
+            "F11",
+            "fullscreen",
+            self.tr("Hide the panels and use the whole screen for the model"),
+            checkable=True,
+        )
+        self.act_palette = self._action(
+            self.tr("Command &Palette…"),
+            self.show_command_palette,
+            "Ctrl+K",
+            "search",
+            self.tr("Find any command, panel, setting or recent file"),
+        )
         self.act_clear_selection = self._action(
             self.tr("Clear &Selection"),
             self.escape,
@@ -354,11 +354,11 @@ class MainWindow(QMainWindow):
     def _create_measure_actions(self) -> None:
         self.tool_group = QActionGroup(self)
         self.act_navigate = self._action(
-            self.tr("&Navigate"),
+            self.tr("&Select"),
             lambda: self.set_measure_mode(None),
             "N",
-            "focus-2",
-            self.tr("Rotate, pan and select parts (stops measuring)"),
+            "select",
+            self.tr("Rotate, pan and select parts (stops measuring; also Esc)"),
             checkable=True,
         )
         self.act_navigate.setChecked(True)
@@ -446,7 +446,12 @@ class MainWindow(QMainWindow):
             self.annotation_actions[mode] = act
 
     def _create_menus(self) -> None:
-        bar = self.menuBar()
+        """The ☰ menu (on macOS the system menu bar)."""
+        native = sys.platform == "darwin"
+        self.app_menu: Optional[QMenu] = None if native else QMenu(self)
+        bar = self.menuBar() if native else self.app_menu
+        if not native:
+            self.menuBar().hide()
         file_menu = bar.addMenu(self.tr("&File"))
         file_menu.addAction(self.act_open)
         file_menu.addAction(self.act_add)
@@ -478,82 +483,203 @@ class MainWindow(QMainWindow):
             view_menu.addAction(act)
         view_menu.addSeparator()
         view_menu.addAction(self.act_zoom_selected)
-        panels = view_menu.addMenu(self.tr("&Panels"))
-        panels.addAction(self.tree_dock.toggleViewAction())
-        panels.addAction(self.props_dock.toggleViewAction())
-        panels.addAction(self.measure_dock.toggleViewAction())
-        panels.addAction(self.section_dock.toggleViewAction())
-        panels.addAction(self.explode_dock.toggleViewAction())
-        panels.addAction(self.annotations_dock.toggleViewAction())
-        panels.addAction(self.views_dock.toggleViewAction())
-        panels.addAction(self.interference_dock.toggleViewAction())
+        view_menu.addAction(self.act_fullscreen)
         view_menu.addSeparator()
-        view_menu.addAction(self.act_explode)
-        view_menu.addAction(self.act_views)
-
-        measure_menu = bar.addMenu(self.tr("&Measure"))
-        measure_menu.addAction(self.act_navigate)
-        measure_menu.addSeparator()
-        for act in self.measure_actions.values():
-            measure_menu.addAction(act)
-        measure_menu.addSeparator()
-        measure_menu.addAction(self.act_export_measurements)
-        measure_menu.addSeparator()
-        measure_menu.addAction(self.act_section)
-
-        annotate_menu = bar.addMenu(self.tr("&Annotate"))
-        annotate_menu.addAction(self.act_navigate)
-        annotate_menu.addSeparator()
-        for act in self.annotation_actions.values():
-            annotate_menu.addAction(act)
-        annotate_menu.addSeparator()
-        annotate_menu.addAction(self.act_annotations)
+        for act in self.panel_actions.values():
+            view_menu.addAction(act)
 
         tools_menu = bar.addMenu(self.tr("&Tools"))
-        tools_menu.addAction(self.act_bom)
-        tools_menu.addAction(self.act_interference)
+        for act in self.measure_actions.values():
+            tools_menu.addAction(act)
+        tools_menu.addAction(self.act_export_measurements)
         tools_menu.addSeparator()
-        tools_menu.addAction(self.act_export)
-        tools_menu.addAction(self.act_batch)
+        for act in self.annotation_actions.values():
+            tools_menu.addAction(act)
+        tools_menu.addSeparator()
+        tools_menu.addAction(self.act_bom)
+        tools_menu.addAction(self.act_bom_table)
+        tools_menu.addAction(self.act_interference)
 
         help_menu = bar.addMenu(self.tr("&Help"))
         help_menu.addAction(self.act_shortcuts)
         help_menu.addAction(self.act_log)
         help_menu.addSeparator()
         help_menu.addAction(self.act_about)
+        self.menus = [file_menu, edit_menu, view_menu, tools_menu, help_menu]
 
-    def _create_toolbar(self) -> None:
-        tb = QToolBar(self.tr("Main toolbar"))
-        tb.setObjectName("main_toolbar")
-        tb.setMovable(False)
-        self.addToolBar(tb)
-        tb.addAction(self.act_open)
-        tb.addAction(self.act_add)
-        tb.addSeparator()
-        tb.addAction(self.act_fit)
-        tb.addAction(self.view_actions["isometric"])
-        tb.addAction(self.act_perspective)
-        tb.addSeparator()
+    def _create_shell(self) -> None:
+        """Top bar, tool rail, panel host, 3D view and inspector."""
+        self.top_bar = TopBar(self.tabs.bar, self.app_menu)
+        self.top_bar.set_new_tab_tooltip(self.act_open.toolTip())
+        self.top_bar.newTabRequested.connect(self.open_dialog)
+        self.top_bar.settingsRequested.connect(self.show_settings)
+        self.top_bar.paletteRequested.connect(self.show_command_palette)
+
+        self.rail = ToolRail()
+        rail_items = [
+            ("model", "model", self.act_model_panel),
+            ("measure", "measure", self.act_measure_panel),
+            ("section", "section", self.act_section),
+            ("explode", "explode", self.act_explode),
+            ("annotate", "annotate", self.act_annotations),
+            ("views", "views", self.act_views),
+            ("bom", "bom", self.act_bom),
+            ("interference", "interference", self.act_interference),
+        ]
+        for key, role, act in rail_items:
+            self.rail.add(key, role, act.toolTip())
+        self.rail.add("help", "keyboard", self.act_shortcuts.text().replace("&", ""), bottom=True)
+        self.rail.activated.connect(self._on_rail)
+
+        self.viewport_area = ViewportArea(self.stack)
+        self.toast = Toast(self.viewport_area)
+        tb = self.viewport_area.toolbar
+        tb.add_action(self.act_navigate)
+        tb.add_action(self.act_fit)
+        tb.add_separator()
+        tb.add_action(self.act_measure_panel)
+        tb.add_action(self.act_section)
+        tb.add_separator()
+        display_menu = QMenu(self)
         for act in self.display_actions.values():
-            tb.addAction(act)
-        tb.addSeparator()
-        for act in (self.act_hide, self.act_isolate, self.act_show_all, self.act_transparent, self.act_color):
-            tb.addAction(act)
-        tb.addSeparator()
-        tb.addAction(self.act_navigate)
-        for act in self.measure_actions.values():
-            tb.addAction(act)
-        tb.addAction(self.act_section)
-        tb.addAction(self.act_explode)
-        tb.addSeparator()
-        for act in self.annotation_actions.values():
-            tb.addAction(act)
-        tb.addAction(self.act_views)
-        tb.addSeparator()
-        tb.addAction(self.act_bom)
-        tb.addAction(self.act_interference)
-        tb.addAction(self.act_export)
-        self.toolbar = tb
+            display_menu.addAction(act)
+        self.display_button = tb.add_menu_button(
+            "display-shaded_edges", self.tr("Display mode"), display_menu
+        )
+        views_menu = QMenu(self)
+        for act in self.view_actions.values():
+            views_menu.addAction(act)
+        views_menu.addSeparator()
+        views_menu.addAction(self.act_perspective)
+        tb.add_menu_button("standard-views", self.tr("Standard views and projection"), views_menu)
+        tb.add_separator()
+        tb.add_action(self.act_fullscreen)
+        self.workspace = Workspace(self.rail, self.panel_host, self.viewport_area, self.properties)
+        self.workspace.widthsChanged.connect(self._save_layout)
+        central = QWidget()
+        central.setObjectName("AppBackground")
+        layout = QVBoxLayout(central)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        layout.addWidget(self.top_bar)
+        layout.addWidget(self.workspace, 1)
+        self.setCentralWidget(central)
+
+    # ------------------------------------------------------------------ panels
+    def _on_rail(self, key: str) -> None:
+        if key == "help":
+            self.show_shortcuts()
+            self.rail.buttons["help"].setChecked(False)
+        else:
+            self.toggle_panel(key)
+
+    def current_panel(self) -> Optional[str]:
+        """Key of the open tool panel (None if the panel is collapsed)."""
+        return self.panel_host.current if self.workspace.panel_open() else None
+
+    def toggle_panel(self, key: str) -> None:
+        """Open the panel ``key``, or close it if it is the open one."""
+        if self.current_panel() == key:
+            self.close_panel()
+        else:
+            self.open_panel(key)
+
+    def open_panel(self, key: str, start_tool: bool = True) -> None:
+        """Show the tool panel ``key`` (only one panel is open at a time)."""
+        previous = self.current_panel()
+        if previous and previous != key:
+            self._leave_panel(previous)
+        self.panel_host.show_page(key)
+        self.workspace.set_panel_visible(True)
+        self._sync_panel_state()
+        self.settings.set("layout/panel", key)
+        if key == "measure" and start_tool and self._measure_mode is None:
+            self.set_measure_mode(self._last_measure_mode or MODES[0])
+
+    def close_panel(self) -> None:
+        """Collapse the tool panel."""
+        previous = self.current_panel()
+        if previous:
+            self._leave_panel(previous)
+        self.workspace.set_panel_visible(False)
+        self._sync_panel_state()
+        self.settings.set("layout/panel", "")
+
+    def _leave_panel(self, key: str) -> None:
+        """Stop the tool of a panel that is being closed or replaced."""
+        tab = self.current_tab()
+        if key == "measure" and self._measure_mode is not None:
+            self.set_measure_mode(None)
+        elif key == "annotate" and self._annotation_mode is not None:
+            self.set_measure_mode(None)
+        elif key == "section" and tab is not None and tab.face_tool in tab.viewer.tools:
+            tab.face_tool.stop()
+            self.section_panel.face_button.setChecked(False)
+
+    def _sync_panel_state(self) -> None:
+        current = self.current_panel()
+        self.rail.set_active(current)
+        for key, act in self.panel_actions.items():
+            act.setChecked(key == current)
+
+    def _update_badges(self) -> None:
+        """Dots on rail icons of tools that are still in effect (sections, explode)."""
+        tab = self.current_tab()
+        self.rail.set_badge("section", bool(tab and any(p.enabled for p in tab.section.planes)))
+        self.rail.set_badge("explode", bool(tab and tab.explode.state.is_exploded))
+        self.rail.set_badge("interference", bool(tab and tab.interference_overlay))
+
+    def _update_inspector(self) -> None:
+        tab = self.current_tab()
+        self.workspace.set_inspector_visible(bool(tab and tab.scene.selected) and not self._fullscreen)
+
+    def _save_layout(self) -> None:
+        self.settings.set("layout/panel_width", self.workspace.panel_width)
+        self.settings.set("layout/inspector_width", self.workspace.inspector_width)
+
+    def notify(self, text: str, kind: str = "info") -> None:
+        """Short feedback for a completed action, shown as a toast over the 3D view.
+
+        ``kind`` is "info", "success", "warning" or "error".
+        """
+        self.last_message = text
+        if hasattr(self, "toast"):
+            self.toast.show_message(text, kind)
+        log.info("%s", text)
+
+    def _remove_recent(self, path: str) -> None:
+        self.settings.q.setValue("recent_files", [f for f in self.settings.recent_files() if f != path])
+        self.welcome.set_recent(self.settings.recent_files())
+
+    def _clear_recent(self) -> None:
+        self.settings.clear_recent_files()
+        self.welcome.set_recent([])
+
+    def _save_thumbnail(self, tab: "DocumentTab", path: Path) -> None:
+        """Store a small picture of a freshly opened model for the welcome screen."""
+        if not shiboken6.isValid(tab) or not tab.documents or not tab.viewer.isVisible():
+            return
+        try:
+            target = thumbnail_path(path)
+            tmp = target.with_suffix(".tmp.png")
+            tab.viewer.screenshot(str(tmp))
+            image = QImage(str(tmp))
+            tmp.unlink(missing_ok=True)
+            if image.isNull():
+                return
+            # the model fills the middle after "fit all"; leave out the view cube in the corner
+            w, h = image.width(), image.height()
+            image = image.copy(int(w * 0.15), int(h * 0.12), int(w * 0.7), int(h * 0.76))
+            image = image.scaled(
+                480,
+                290,
+                Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+                Qt.TransformationMode.SmoothTransformation,
+            )
+            x, y = (image.width() - 480) // 2, (image.height() - 290) // 2
+            image.copy(x, y, 480, 290).save(str(target))
+        except Exception:  # a thumbnail is a nicety: never disturb the user
+            log.debug("thumbnail failed for %s", path, exc_info=True)
 
     def _add_selection_actions(self, menu: QMenu) -> None:
         for act in (self.act_hide, self.act_show, self.act_isolate, self.act_show_all, self.act_invert):
@@ -562,143 +688,174 @@ class MainWindow(QMainWindow):
         for act in (self.act_transparent, self.act_color, self.act_reset_color):
             menu.addAction(act)
 
-    def _create_docks(self) -> None:
+    def _create_panels(self) -> None:
+        """Create the tool panels and the inspector."""
+        unit, decimals = self.settings.get("units/length"), int(self.settings.get("units/decimals"))
+        self.panel_actions: dict[str, QAction] = {}
         self.tree_panel = ModelTreePanel()
         self.tree_panel.nodesSelected.connect(self._on_tree_selection)
         self.tree_panel.contextMenuRequested.connect(self._show_context_menu)
         self.tree_panel.zoomRequested.connect(self.zoom_to_selection)
-        self.tree_dock = QDockWidget(self.tr("Model Tree"), self)
-        self.tree_dock.setObjectName("model_tree_dock")
-        self.tree_dock.setWidget(self.tree_panel)
-        self.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, self.tree_dock)
 
         self.properties = PropertiesPanel()
-        self.properties.set_units(self.settings.get("units/length"), int(self.settings.get("units/decimals")))
+        self.properties.setObjectName("Inspector")
+        self.properties.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        self.properties.set_units(unit, decimals)
         self.properties.meshUnitsChanged.connect(self._on_mesh_units_changed)
-        self.props_dock = QDockWidget(self.tr("Properties"), self)
-        self.props_dock.setObjectName("properties_dock")
-        self.props_dock.setWidget(self.properties)
-        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.props_dock)
+        self.properties.valueCopied.connect(
+            lambda text: self.notify(self.tr("Copied “%1”").replace("%1", text))
+        )
+        self.properties.setMinimumWidth(220)
+        self.properties.setMaximumWidth(520)
 
-        unit, decimals = self.settings.get("units/length"), int(self.settings.get("units/decimals"))
-        self.measure_panel = MeasurementsPanel([self.act_navigate, *self.measure_actions.values()])
+        self.measure_panel = MeasurementsPanel(self.measure_actions)
         self.measure_panel.set_units(unit, decimals)
         self.measure_panel.unitsChanged.connect(self.set_units)
         self.measure_panel.minDistanceTargetChanged.connect(self._on_min_distance_target)
-        self.measure_dock = QDockWidget(self.tr("Measurements"), self)
-        self.measure_dock.setObjectName("measurements_dock")
-        self.measure_dock.setWidget(self.measure_panel)
-        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.measure_dock)
 
         self.section_panel = SectionPanel()
         self.section_panel.set_units(unit, decimals)
-        self.section_panel.statusMessage.connect(lambda text: self.statusBar().showMessage(text, 8000))
-        self.section_dock = QDockWidget(self.tr("Section View"), self)
-        self.section_dock.setObjectName("section_dock")
-        self.section_dock.setWidget(self.section_panel)
-        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.section_dock)
-        self.tabifyDockWidget(self.measure_dock, self.section_dock)
-        self.measure_dock.raise_()
-        self.act_section = self.section_dock.toggleViewAction()
-        self.act_section.setText(self.tr("&Section View"))
-        self.act_section.setIcon(tool_icon("scissors"))
-        self.act_section.setProperty("icon_name", "scissors")
-        self.act_section.setShortcut(QKeySequence("S"))
-        self.act_section.setToolTip(self.tr("Show the section planes panel (S)"))
-        self.act_section.setStatusTip(self.tr("Cut the model with up to three planes"))
-        self.addAction(self.act_section)
+        self.section_panel.statusMessage.connect(self.notify)
 
         self.explode_panel = ExplodePanel()
-        self.explode_panel.statusMessage.connect(lambda text: self.statusBar().showMessage(text, 8000))
-        self.explode_dock = self._add_tool_dock(self.explode_panel, self.tr("Exploded View"), "explode_dock")
-        self.act_explode = self._dock_action(
-            self.explode_dock,
+        self.explode_panel.statusMessage.connect(self.notify)
+        self.annotations_panel = AnnotationsPanel(self.annotation_actions)
+        self.views_panel = SavedViewsPanel()
+        self.views_panel.statusMessage.connect(self.notify)
+
+        self.interference_panel = InterferencePanel()
+        self.interference_panel.set_units(unit, decimals)
+        self.interference_panel.statusMessage.connect(self.notify)
+        self.interference_panel.resultShown.connect(self._on_interference_shown)
+        self.bom_dialog: Optional[BomDialog] = None
+        self.bom_panel = BomPanel()
+        self.bom_panel.set_units(unit, decimals)
+        self.bom_panel.selectRefs.connect(self._select_from_bom)
+        self.bom_panel.openTableRequested.connect(self.show_bom)
+
+        self.panel_host = PanelHost()
+        self.panel_host.closeRequested.connect(self.close_panel)
+        host = self.panel_host
+        host.add_page("model", self.tr("Model"), self.tree_panel)
+        host.add_page(
+            "measure",
+            self.tr("Measure"),
+            self.measure_panel,
+            self.measure_panel.menu,
+            self.measure_panel.header_widgets(),
+        )
+        self.measure_panel.menuAvailable.connect(lambda ok: host.set_menu_available("measure", ok))
+        host.add_page("section", self.tr("Section"), self.section_panel, self.section_panel.menu)
+        host.add_page("explode", self.tr("Explode"), self.explode_panel)
+        host.add_page("annotate", self.tr("Annotate"), self.annotations_panel, self.annotations_panel.menu)
+        self.annotations_panel.menuAvailable.connect(lambda ok: host.set_menu_available("annotate", ok))
+        host.add_page("views", self.tr("Saved Views"), self.views_panel)
+        host.add_page("bom", self.tr("Bill of Materials"), self.bom_panel, self.bom_panel.menu)
+        self.bom_panel.menuAvailable.connect(lambda ok: host.set_menu_available("bom", ok))
+        host.add_page(
+            "interference", self.tr("Interference"), self.interference_panel, self.interference_panel.menu
+        )
+        self.interference_panel.menuAvailable.connect(lambda ok: host.set_menu_available("interference", ok))
+
+        self.act_model_panel = self._panel_action(
+            "model",
+            self.tr("&Model Tree"),
+            "model",
+            "Ctrl+Shift+M",
+            self.tr("Assembly structure, search, show and hide"),
+        )
+        self.act_measure_panel = self._panel_action(
+            "measure",
+            self.tr("&Measure"),
+            "measure",
+            "",
+            self.tr("Measure distances, angles, radii and areas"),
+        )
+        self.act_section = self._panel_action(
+            "section",
+            self.tr("&Section View"),
+            "section",
+            "S",
+            self.tr("Cut the model with up to three planes"),
+        )
+        self.act_explode = self._panel_action(
+            "explode",
             self.tr("E&xploded View"),
-            "arrows-maximize",
+            "explode",
             "X",
             self.tr("Move the parts of an assembly apart"),
         )
-        self.annotations_panel = AnnotationsPanel([self.act_navigate, *self.annotation_actions.values()])
-        self.annotations_dock = self._add_tool_dock(
-            self.annotations_panel, self.tr("Annotations"), "annotations_dock"
+        self.act_annotations = self._panel_action(
+            "annotate", self.tr("&Annotate"), "annotate", "Shift+P", self.tr("Notes, arrows and markings")
         )
-        self.act_annotations = self._dock_action(
-            self.annotations_dock,
-            self.tr("Annotations &Panel"),
-            "list-details",
-            "Shift+P",
-            self.tr("List of notes, arrows and markings"),
-        )
-        self.views_panel = SavedViewsPanel()
-        self.views_panel.statusMessage.connect(lambda text: self.statusBar().showMessage(text, 8000))
-        self.views_dock = self._add_tool_dock(self.views_panel, self.tr("Saved Views"), "views_dock")
-        self.act_views = self._dock_action(
-            self.views_dock,
+        self.act_views = self._panel_action(
+            "views",
             self.tr("Saved &Views"),
-            "bookmark",
+            "views",
             "W",
             self.tr("Store and restore camera, visibility, colours, sections and explode state"),
         )
-        self.interference_panel = InterferencePanel()
-        self.interference_panel.set_units(unit, decimals)
-        self.interference_panel.statusMessage.connect(lambda text: self.statusBar().showMessage(text, 8000))
-        self.interference_panel.resultShown.connect(self._on_interference_shown)
-        self.interference_dock = self._add_tool_dock(
-            self.interference_panel, self.tr("Interference Check"), "interference_dock"
+        self.act_bom = self._panel_action(
+            "bom",
+            self.tr("&Bill of Materials"),
+            "bom",
+            "Ctrl+B",
+            self.tr("List of all parts with quantity, material and weight"),
         )
-        self.act_interference = self._dock_action(
-            self.interference_dock,
+        self.act_interference = self._panel_action(
+            "interference",
             self.tr("&Interference Check"),
-            "layers-subtract",
+            "interference",
             "Ctrl+I",
             self.tr("Find parts that overlap, touch or are too close"),
         )
-        self.bom_dialog: Optional[BomDialog] = None
-        self.measure_dock.raise_()
 
-    def _add_tool_dock(self, widget: QWidget, title: str, name: str) -> QDockWidget:
-        dock = QDockWidget(title, self)
-        dock.setObjectName(name)
-        dock.setWidget(widget)
-        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
-        self.tabifyDockWidget(self.measure_dock, dock)
-        return dock
-
-    def _dock_action(self, dock: QDockWidget, text: str, icon: str, shortcut: str, tip: str) -> QAction:
-        """Action for a tool panel: opens it (or brings its tab to the front), or closes it when in front."""
+    def _panel_action(self, key: str, text: str, role: str, shortcut: str, tip: str) -> QAction:
+        """Checkable action that opens (or closes) the tool panel ``key``."""
         act = QAction(text, self)
         act.setCheckable(True)
-        act.setIcon(tool_icon(icon))
-        act.setProperty("icon_name", icon)
-        act.setShortcut(QKeySequence(shortcut))
-        act.setToolTip(f"{text.replace('&', '')} ({shortcut})")
+        act.setIcon(tool_icon(role))
+        act.setProperty("icon_name", role)
+        if shortcut:
+            act.setShortcut(QKeySequence(shortcut))
+            native = act.shortcut().toString(QKeySequence.SequenceFormat.NativeText)
+            act.setToolTip(f"{text.replace('&', '')}  {native}")
+        else:
+            act.setToolTip(text.replace("&", ""))
         act.setStatusTip(tip)
-
-        def triggered() -> None:
-            in_front = dock.isVisible() and not dock.visibleRegion().isEmpty()
-            if in_front:
-                dock.close()
-            else:
-                dock.show()
-                dock.raise_()
-            act.setChecked(dock.isVisible())
-
-        act.triggered.connect(triggered)
-        dock.visibilityChanged.connect(lambda *_: act.setChecked(dock.isVisible()))
-        act.setChecked(dock.isVisible())
+        act.triggered.connect(lambda checked=False, k=key: self.toggle_panel(k))
         self.addAction(act)
+        self.panel_actions[key] = act
         return act
 
     def _create_statusbar(self) -> None:
         sb = self.statusBar()
-        self.tool_label = QLabel(self.tr("Navigate"))
-        self.tool_label.setToolTip(self.tr("Active tool"))
+        sb.setSizeGripEnabled(False)
+        self.summary_label = QLabel("")
+        self.summary_label.setToolTip(self.tr("Display unit, parts and selection"))
+        self.last_message = ""
         self.coord_label = QLabel("")
-        self.coord_label.setMinimumWidth(260)
+        self.coord_label.setMinimumWidth(220)
         self.coord_label.setToolTip(self.tr("Model coordinates under the cursor"))
+        self.hint_label = QLabel("")
+        self.tool_label = QLabel(self.tr("Select"))
+        self.tool_label.hide()  # kept for tests and the window title; the hint says it all
+        sb.addWidget(self.summary_label, 1)
         sb.addPermanentWidget(self.coord_label)
-        sb.addPermanentWidget(self.tool_label)
+        sb.addPermanentWidget(self.hint_label)
         self.show_hint()
+        self._update_summary()
+
+    def _update_summary(self) -> None:
+        tab = self.current_tab()
+        unit = self.settings.get("units/length")
+        parts = [unit]
+        if tab is not None and tab.documents:
+            count = len(tab.scene.leaves(tab.scene.root_refs()))
+            parts.append(self.tr("%n part(s)", "", count))
+            if tab.scene.selected:
+                parts.append(self.tr("%n selected", "", len(tab.scene.selected)))
+        self.summary_label.setText("  ·  ".join(parts))
 
     def show_hint(self) -> None:
         """Show the navigation hint for the current mouse preset."""
@@ -706,34 +863,36 @@ class MainWindow(QMainWindow):
 
         preset = self.settings.get("view/mouse_preset")
         text = translate("MousePresets", MOUSE_PRESETS.get(preset, MOUSE_PRESETS["left_rotate"])[0])
-        self.statusBar().showMessage(text + self.tr(" · Double-click: set rotation centre"))
+        self.hint_label.setText(text + self.tr(" · Double-click: set rotation centre"))
 
     # ------------------------------------------------------------------ window state
     def _restore_window_state(self) -> None:
         geometry = self.settings.get("window/geometry")
         if isinstance(geometry, (QByteArray, bytes)) and geometry:
             self.restoreGeometry(geometry)
-        state = self.settings.get("window/state")
-        if isinstance(state, (QByteArray, bytes)) and state:
-            self.restoreState(state)
-        else:  # first start: sensible panel widths once the window has its size
-            QTimer.singleShot(
-                0,
-                lambda: self.resizeDocks(
-                    [self.tree_dock, self.props_dock], [260, 380], Qt.Orientation.Horizontal
-                ),
-            )
-            QTimer.singleShot(
-                0,
-                lambda: self.resizeDocks(
-                    [self.props_dock, self.measure_dock], [380, 320], Qt.Orientation.Vertical
-                ),
-            )
+        for name, attr in (
+            ("layout/panel_width", "panel_width"),
+            ("layout/inspector_width", "inspector_width"),
+        ):
+            try:
+                value = int(self.settings.get(name) or 0)
+            except (TypeError, ValueError):
+                value = 0
+            if value > 0:
+                setattr(self.workspace, attr, value)
+        last = self.settings.get("layout/panel")
+        if last is None:
+            last = "model"  # first start: show the model tree
+        if last in self.panel_host.pages:
+            self.workspace.animate = False
+            self.open_panel(last, start_tool=False)
+            self.workspace.animate = True
 
     def closeEvent(self, event) -> None:
         self.loader.cancel_all()
         self.settings.set("window/geometry", self.saveGeometry())
-        self.settings.set("window/state", self.saveState())
+        self.workspace.finish_animations()
+        self._save_layout()
         self.settings.sync()
         for i in range(self.tabs.count()):
             tab = self.tabs.widget(i)
@@ -773,7 +932,7 @@ class MainWindow(QMainWindow):
         )
         index = self.tabs.addTab(tab, tab.title())
         self.tabs.setCurrentIndex(index)
-        self.stack.setCurrentWidget(self.tabs)
+        self.stack.setCurrentWidget(self.tabs.stack)
         self._update_actions()
         return tab
 
@@ -796,6 +955,8 @@ class MainWindow(QMainWindow):
                 self.loader.cancel(request)
         if isinstance(widget, DocumentTab):
             self.interference_panel.tab_closing(widget)
+            if self.bom_panel.tab is widget:
+                self.bom_panel.set_tab(None)
             if self.bom_dialog is not None and self.bom_dialog.tab is widget:
                 self.bom_dialog.set_tab(None)
             widget.shutdown()
@@ -803,6 +964,7 @@ class MainWindow(QMainWindow):
         self.tabs.removeTab(index)
         widget.deleteLater()
         if self.tabs.count() == 0:
+            self.welcome.set_recent(self.settings.recent_files())
             self.stack.setCurrentWidget(self.welcome)
         self._update_actions()
 
@@ -818,6 +980,7 @@ class MainWindow(QMainWindow):
         self.annotations_panel.set_annotations(tab.annotations if tab else None)
         self.views_panel.set_views(tab.views if tab else None)
         self.interference_panel.set_tab(tab)
+        self.bom_panel.set_tab(tab)
         if self.bom_dialog is not None:
             self.bom_dialog.set_tab(tab)
         if tab is not None:
@@ -877,6 +1040,15 @@ class MainWindow(QMainWindow):
         else:
             self.act_transparent.setText(self.tr("Make &Transparent"))
         self.act_zoom_selected.setEnabled(has_tab)
+        if hasattr(self, "viewport_area"):
+            self.viewport_area.set_toolbar_visible(self.tabs.count() > 0)
+            mode = next((m for m, a in self.display_actions.items() if a.isChecked()), "shaded_edges")
+            self.display_button.setProperty("icon_name", f"display-{mode}")
+            self.display_button.setIcon(tool_icon(f"display-{mode}"))
+        if hasattr(self, "summary_label"):
+            self._update_summary()
+            self._update_badges()
+            self._update_inspector()
 
     # ------------------------------------------------------------------ opening files
     def open_dialog(self) -> None:
@@ -973,10 +1145,12 @@ class MainWindow(QMainWindow):
             self.tree_panel.set_scene(tab.scene)
             self.properties.show_refs(tab.scene, tab.scene.selected)
         self.settings.add_recent_file(request.path)
+        if len(tab.documents) == 1:
+            QTimer.singleShot(800, lambda t=tab, p=request.path: self._save_thumbnail(t, p))
         if document.warnings:
-            self.statusBar().showMessage(" ".join(tr_core(w) for w in document.warnings), 10000)
+            self.notify(" ".join(tr_core(w) for w in document.warnings), "warning")
         else:
-            self.statusBar().showMessage(self.tr("Opened %1").replace("%1", request.path.name), 5000)
+            self.notify(self.tr("Opened %1").replace("%1", request.path.name), "success")
 
     def _close_empty_target(self, request: LoadRequest) -> None:
         tab = self._target_tab(request)
@@ -998,20 +1172,23 @@ class MainWindow(QMainWindow):
     def _on_load_cancelled(self, request: LoadRequest) -> None:
         self._remove_progress(request)
         self._close_empty_target(request)
-        self.statusBar().showMessage(
-            self.tr("Loading of %1 cancelled").replace("%1", request.path.name), 5000
-        )
+        self.notify(self.tr("Loading of %1 cancelled").replace("%1", request.path.name))
 
     # ------------------------------------------------------------------ drag and drop
     def dragEnterEvent(self, event) -> None:
         if event.mimeData().hasUrls():
             event.acceptProposedAction()
+            self.welcome.drop.set_active(True)
+
+    def dragLeaveEvent(self, event) -> None:
+        self.welcome.drop.set_active(False)
 
     def dragMoveEvent(self, event) -> None:
         if event.mimeData().hasUrls():
             event.acceptProposedAction()
 
     def dropEvent(self, event) -> None:
+        self.welcome.drop.set_active(False)
         paths = [u.toLocalFile() for u in event.mimeData().urls() if u.isLocalFile()]
         if paths:
             add = bool(event.modifiers() & Qt.KeyboardModifier.ControlModifier)
@@ -1042,6 +1219,7 @@ class MainWindow(QMainWindow):
         self.settings.set("view/display_mode", mode)
         if tab := self.current_tab():
             tab.viewer.set_display_mode(mode)
+        self._update_actions()
 
     def _on_cursor_position(self, pos) -> None:
         if pos is None:
@@ -1068,14 +1246,13 @@ class MainWindow(QMainWindow):
         if tab is self.current_tab():
             self.properties.show_refs(tab.scene, refs)
             self._update_actions()
-            if len(refs) == 1:
-                node = tab.scene.node(refs[0])
-                self.statusBar().showMessage(self.tr("Selected: %1").replace("%1", node.name), 4000)
 
     def _on_scene_changed(self, tab: DocumentTab) -> None:
         if tab is self.current_tab():
             self.properties.refresh()
+            self._update_actions()
             self.interference_panel.set_tab(tab)
+            self.bom_panel.set_tab(tab)
             if self.bom_dialog is not None and self.bom_dialog.isVisible():
                 self.bom_dialog.set_tab(tab)
 
@@ -1187,12 +1364,14 @@ class MainWindow(QMainWindow):
         tab.set_mesh_units(doc_index, unit)
         self.properties.refresh()
         self.interference_panel.set_tab(tab)
+        self.bom_panel.set_tab(tab)
         if self.bom_dialog is not None and self.bom_dialog.tab is tab:
             self.bom_dialog.set_tab(tab)
-        self.statusBar().showMessage(self.tr("File units set to %1").replace("%1", unit), 5000)
+        self.notify(self.tr("File units set to %1").replace("%1", unit))
 
     # ------------------------------------------------------------------ measuring
     _measure_mode: Optional[str] = None
+    _last_measure_mode: Optional[str] = None
 
     def set_measure_mode(self, mode: Optional[str]) -> None:
         """Start a measuring tool (one of :data:`MODES`), or go back to navigating (None)."""
@@ -1211,11 +1390,11 @@ class MainWindow(QMainWindow):
         self.tool_label.setText(self.measure_actions[mode].text().replace("&", ""))
         if tab is None:
             return
+        self._last_measure_mode = mode
         tab.scene.select([])
         tab.measure_tool.activate(mode)
-        if self.measure_dock.isHidden():
-            self.measure_dock.show()
-        self.measure_dock.raise_()
+        if self.current_panel() != "measure":
+            self.open_panel("measure", start_tool=False)
 
     # ------------------------------------------------------------------ annotations and views
     _annotation_mode: Optional[str] = None
@@ -1232,13 +1411,12 @@ class MainWindow(QMainWindow):
         tab.measure_tool.deactivate()
         tab.scene.select([])
         tab.annotation_tool.activate(mode)
-        if self.annotations_dock.isHidden():
-            self.annotations_dock.show()
-        self.annotations_dock.raise_()
+        if self.current_panel() != "annotate":
+            self.open_panel("annotate")
 
     def _on_tab_message(self, tab: DocumentTab, text: str) -> None:
         if tab is self.current_tab():
-            self.statusBar().showMessage(text, 10000)
+            self.notify(text)
 
     def _on_view_restored(self, tab: DocumentTab, view) -> None:
         if tab is not self.current_tab():
@@ -1253,7 +1431,7 @@ class MainWindow(QMainWindow):
 
     def _on_tool_hint(self, tab: DocumentTab, text: str) -> None:
         if tab is self.current_tab():
-            self.statusBar().showMessage(text)
+            self.hint_label.setText(text)
             self._update_actions()
 
     def _on_min_distance_target(self, target: str) -> None:
@@ -1276,6 +1454,7 @@ class MainWindow(QMainWindow):
         self.measure_panel.set_units(unit, decimals)
         self.section_panel.set_units(unit, decimals)
         self.interference_panel.set_units(unit, decimals)
+        self.bom_panel.set_units(unit, decimals)
         if self.bom_dialog is not None:
             self.bom_dialog.set_units(unit, decimals)
         for tab in self._all_tabs():
@@ -1285,13 +1464,14 @@ class MainWindow(QMainWindow):
     _export_job: Optional[JobRunner] = None
 
     def show_bom(self) -> None:
-        """Tools > Bill of Materials (a window that follows the current tab)."""
+        """The full bill of materials table (a window that follows the current tab)."""
         if self.bom_dialog is None:
             self.bom_dialog = BomDialog(self)
             self.bom_dialog.set_units(
                 self.settings.get("units/length"), int(self.settings.get("units/decimals"))
             )
             self.bom_dialog.selectRefs.connect(self._select_from_bom)
+            self.bom_dialog.finished.connect(lambda *_: self.bom_panel.invalidate())
         self.bom_dialog.set_tab(self.current_tab())
         self.bom_dialog.show()
         self.bom_dialog.raise_()
@@ -1375,12 +1555,10 @@ class MainWindow(QMainWindow):
             self._update_actions()
 
         runner.finished.connect(
-            lambda _r: self.statusBar().showMessage(
-                self.tr("Exported to %1").replace("%1", str(target)), 10000
-            )
+            lambda _r: self.notify(self.tr("Exported to %1").replace("%1", target.name), "success")
         )
         runner.failed.connect(lambda message, details: self._export_failed(target, message, details))
-        runner.cancelled.connect(lambda: self.statusBar().showMessage(self.tr("Export cancelled."), 5000))
+        runner.cancelled.connect(lambda: self.notify(self.tr("Export cancelled.")))
         runner.ended.connect(done)
         runner.start(export_job, source, str(target), options, name="export")
         self._update_actions()
@@ -1399,6 +1577,39 @@ class MainWindow(QMainWindow):
         dialog = BatchDialog(self.settings, self.settings.import_options(), self)
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.show()
+
+    # ------------------------------------------------------------------ full screen and palette
+    def toggle_fullscreen(self) -> None:
+        """F11: hide top bar, rail, panels and inspector, and fill the screen with the model."""
+        full = not self._fullscreen
+        self._fullscreen = full
+        self.act_fullscreen.setChecked(full)
+        for widget in (self.top_bar, self.rail, self.statusBar()):
+            widget.setVisible(not full)
+        if full:
+            self._was_maximized = self.isMaximized()
+            self._panel_before_fullscreen = self.current_panel()
+            self.workspace.animate = False
+            self.close_panel()
+            self.workspace.set_inspector_visible(False)
+            self.workspace.animate = True
+            self.showFullScreen()
+        else:
+            self.showNormal() if not self._was_maximized else self.showMaximized()
+            if self._panel_before_fullscreen:
+                self.open_panel(self._panel_before_fullscreen, start_tool=False)
+            self._update_inspector()
+
+    _fullscreen = False
+    _panel_before_fullscreen: Optional[str] = None
+    _was_maximized = False
+
+    def show_command_palette(self) -> None:
+        """Ctrl+K: search all commands, panels, settings and recent files."""
+        from cadviewer.ui.shell.palette import CommandPalette
+
+        palette = CommandPalette(self)
+        palette.open_at(self)
 
     # ------------------------------------------------------------------ settings and theme
     def show_settings(self) -> None:
@@ -1439,8 +1650,25 @@ class MainWindow(QMainWindow):
             if name:
                 act.setIcon(tool_icon(name))
         self.tree_panel.refresh_icons()
+        if hasattr(self, "rail"):
+            self.rail.refresh_icons()
+            self.top_bar.refresh_icons()
+            self.panel_host.refresh_icons()
+            self.viewport_area.toolbar.refresh_icons()
+            self.properties.refresh()
+            self.welcome.refresh_icons()
+            for page in self.panel_host.pages.values():
+                refresh = getattr(page.widget, "refresh_icons", None)
+                if refresh is not None and page.widget is not self.tree_panel:
+                    refresh()
+        set_native_title_bar(self, self.dark)
         for tab in self._all_tabs():
             tab.viewer.set_dark_background(self.dark)
+
+    def set_theme(self, theme: str) -> None:
+        """Switch to "dark", "light" or "system" (saved in the settings)."""
+        self.settings.set("ui/theme", theme)
+        self.apply_theme()
 
     def _on_system_scheme_changed(self, *args) -> None:
         if self.settings.get("ui/theme") == "system":

@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QInputDialog,
     QLabel,
+    QMenu,
     QMessageBox,
     QPushButton,
     QRadioButton,
@@ -42,6 +43,7 @@ from cadviewer.core.bom import (
 from cadviewer.core.units import format_number, to_unit
 from cadviewer.ui.i18n import current_language, translate
 from cadviewer.ui.scene import NodeRef
+from cadviewer.ui.shell.widgets import CardData, CardList, EmptyState, panel_layout
 
 log = logging.getLogger(__name__)
 
@@ -55,7 +57,101 @@ def material_display_name(material: Material) -> str:
     return translate("core", material.name) if material.name else ""
 
 
-class BomDialog(QDialog):
+class BomExportMixin:
+    """Export and material helpers shared by the BOM panel and the full BOM table.
+
+    The class using it provides ``rows``, ``tab``, ``unit``, ``decimals`` and ``tr``.
+    """
+
+    def bom_title(self) -> str:
+        """Title for messages."""
+        return self.tr("Bill of Materials")
+
+    def headers(self) -> list[str]:
+        """Translated column titles in the current unit."""
+        return [translate("core", h).format(unit=self.unit) for h in BOM_COLUMNS]
+
+    def _ask_density(self, start: float) -> Optional[float]:
+        value, ok = QInputDialog.getDouble(
+            self,
+            self.tr("User-defined Material"),
+            self.tr("Density in g/cm³:"),
+            start if start > 0 else 1.0,
+            0.001,
+            100.0,
+            3,
+        )
+        return value if ok else None
+
+    # ------------------------------------------------------------------ export
+    def _default_name(self, ext: str) -> str:
+        name = Path(self.tab.documents[0].path).stem if self.tab and self.tab.documents else "model"
+        return f"{name}_BOM{ext}"
+
+    def _material_names(self) -> dict[str, str]:
+        names = {name: translate("core", name) for name, _ in MATERIALS.values()}
+        names[CUSTOM_NAME] = translate("core", CUSTOM_NAME)
+        return names
+
+    def export_csv(self, path: Optional[str] = None) -> Optional[Path]:
+        """Save the table as CSV (asks for the file name unless ``path`` is given)."""
+        if not self.rows:
+            return None
+        if not path:
+            path, _ = QFileDialog.getSaveFileName(
+                self,
+                self.tr("Export Bill of Materials"),
+                self._default_name(".csv"),
+                self.tr("CSV files (*.csv)"),
+            )
+            if not path:
+                return None
+        european = current_language() in ("de", "sl")
+        table = bom_table(self.rows, self.unit, self.decimals, self._material_names())
+        try:
+            write_bom_csv(Path(path), self.headers(), table, ";" if european else ",", european)
+        except OSError as exc:
+            QMessageBox.warning(
+                self, self.bom_title(), self.tr("Could not save the file:\n%1").replace("%1", str(exc))
+            )
+            return None
+        return Path(path)
+
+    def export_xlsx(self, path: Optional[str] = None) -> Optional[Path]:
+        """Save the table as an Excel workbook (asks for the file name unless given)."""
+        if not self.rows:
+            return None
+        if not path:
+            path, _ = QFileDialog.getSaveFileName(
+                self,
+                self.tr("Export Bill of Materials"),
+                self._default_name(".xlsx"),
+                self.tr("Excel files (*.xlsx)"),
+            )
+            if not path:
+                return None
+        t = totals(self.rows)
+        table = bom_table(self.rows, self.unit, self.decimals, self._material_names())
+        title = ", ".join(d.path.name for d in self.tab.documents)
+        try:
+            write_bom_xlsx(
+                Path(path),
+                self.headers(),
+                table,
+                title=f"{self.tr('Bill of Materials')}: {title}",
+                total_label=self.tr("Total"),
+                total_weight_kg=None if t.weight is None else t.weight / 1000.0,
+                sheet_name=self.tr("BOM"),
+            )
+        except OSError as exc:
+            QMessageBox.warning(
+                self, self.bom_title(), self.tr("Could not save the file:\n%1").replace("%1", str(exc))
+            )
+            return None
+        return Path(path)
+
+
+class BomDialog(BomExportMixin, QDialog):
     """Non-modal window showing the bill of materials of the current tab.
 
     Signals:
@@ -127,10 +223,6 @@ class BomDialog(QDialog):
             combo.setCurrentIndex(max(index, 0))
             if current.key == CUSTOM:
                 combo.setItemText(index, material_display_name(current))
-
-    def headers(self) -> list[str]:
-        """Translated column titles in the current unit."""
-        return [translate("core", h).format(unit=self.unit) for h in BOM_COLUMNS]
 
     def set_units(self, unit: str, decimals: int) -> None:
         """Display unit and decimals."""
@@ -212,18 +304,6 @@ class BomDialog(QDialog):
             text += " · " + self.tr("choose a material for every part to get the total weight")
         self.summary.setText(text)
 
-    def _ask_density(self, start: float) -> Optional[float]:
-        value, ok = QInputDialog.getDouble(
-            self,
-            self.tr("User-defined Material"),
-            self.tr("Density in g/cm³:"),
-            start if start > 0 else 1.0,
-            0.001,
-            100.0,
-            3,
-        )
-        return value if ok else None
-
     def _material_chosen(self, row: BomRow, combo: QComboBox) -> None:
         key = combo.currentData()
         material = Material(key)
@@ -263,69 +343,156 @@ class BomDialog(QDialog):
         if refs:
             self.selectRefs.emit(refs)
 
-    # ------------------------------------------------------------------ export
-    def _default_name(self, ext: str) -> str:
-        name = Path(self.tab.documents[0].path).stem if self.tab and self.tab.documents else "model"
-        return f"{name}_BOM{ext}"
 
-    def _material_names(self) -> dict[str, str]:
-        names = {name: translate("core", name) for name, _ in MATERIALS.values()}
-        names[CUSTOM_NAME] = translate("core", CUSTOM_NAME)
-        return names
+class BomPanel(BomExportMixin, QWidget):
+    """Compact bill of materials in the tool panel; the full table opens from its "…" menu.
 
-    def export_csv(self, path: Optional[str] = None) -> Optional[Path]:
-        """Save the table as CSV (asks for the file name unless ``path`` is given)."""
-        if not self.rows:
-            return None
-        if not path:
-            path, _ = QFileDialog.getSaveFileName(
-                self,
-                self.tr("Export Bill of Materials"),
-                self._default_name(".csv"),
-                self.tr("CSV files (*.csv)"),
-            )
-            if not path:
-                return None
-        european = current_language() in ("de", "sl")
-        table = bom_table(self.rows, self.unit, self.decimals, self._material_names())
+    Signals:
+        selectRefs(list): parts clicked in the list, to be selected in the view.
+        openTableRequested(): the user wants the full table.
+        menuAvailable(bool): whether the "…" menu has anything to offer.
+    """
+
+    selectRefs = Signal(list)
+    openTableRequested = Signal()
+    menuAvailable = Signal(bool)
+
+    def __init__(self, parent: Optional[QWidget] = None) -> None:
+        super().__init__(parent)
+        self.tab = None
+        self.rows: list[BomRow] = []
+        self.unit, self.decimals = "mm", 3
+        self._dirty = True
+        layout = panel_layout(self)
+        self.total = QLabel()
+        self.total.setProperty("role", "value")
+        layout.addWidget(self.total)
+        self.summary = QLabel()
+        self.summary.setProperty("role", "secondary")
+        self.summary.setWordWrap(True)
+        layout.addWidget(self.summary)
+        hint = QLabel(self.tr("Right-click a part to choose its material."))
+        hint.setProperty("role", "caption")
+        hint.setWordWrap(True)
+        self.hint = hint
+        layout.addWidget(hint)
+        empty = EmptyState("bom", self.tr("No model open"), self.tr("Open a model to list its parts."))
+        self.cards = CardList(empty, editable=False, has_visibility=False, deletable=False)
+        self.cards.clicked.connect(self._clicked)
+        self.cards.contextMenuRequested.connect(self._context_menu)
+        layout.addWidget(self.cards, 1)
+        self.menu = QMenu(self)
+        self.menu.addAction(self.tr("Open Full Table…"), self.openTableRequested.emit)
+        self.material_menu = self.menu.addMenu(self.tr("Material for All Parts"))
+        self._fill_material_menu(self.material_menu, lambda m: self._apply(self._part_ids(), m))
+        self.menu.addSeparator()
+        self.menu.addAction(self.tr("Export CSV…"), lambda: self.export_csv())
+        self.menu.addAction(self.tr("Export Excel…"), lambda: self.export_xlsx())
+
+    def _fill_material_menu(self, menu: QMenu, apply) -> None:
+        menu.addAction(self.tr("(none)"), lambda: apply(Material(NONE)))
+        for key, (name, density) in MATERIALS.items():
+            text = f"{translate('core', name)}  ({format_number(density, 2)} g/cm³)"
+            menu.addAction(text, lambda k=key: apply(Material(k)))
+        menu.addAction(translate("core", CUSTOM_NAME) + "…", lambda: self._apply_custom(apply))
+
+    def _apply_custom(self, apply) -> None:
+        density = self._ask_density(1.0)
+        if density is not None:
+            material = Material(CUSTOM)
+            material.density = density
+            apply(material)
+
+    def _part_ids(self, indices: Optional[list[int]] = None) -> list[str]:
+        rows = self.rows if indices is None else [self.rows[i] for i in indices]
+        return [r.part for r in rows if not r.is_assembly]
+
+    def _apply(self, part_ids: list[str], material: Material) -> None:
+        if self.tab is None or not part_ids:
+            return
+        self.tab.set_materials(part_ids, material)
+        # rebuild later: a menu or card may still be handling the click
+        QTimer.singleShot(0, self.refresh)
+
+    def set_units(self, unit: str, decimals: int) -> None:
+        """Display unit and decimals."""
+        self.unit, self.decimals = unit, decimals
+        self.invalidate()
+
+    def set_tab(self, tab) -> None:
+        """Show the parts of a document tab (None: empty)."""
+        self.tab = tab
+        self.invalidate()
+
+    def invalidate(self) -> None:
+        """The list is out of date: rebuild now if visible, else when shown."""
+        self._dirty = True
+        if self.isVisible():
+            self.refresh()
+
+    def showEvent(self, event) -> None:  # noqa: N802 - Qt name
+        super().showEvent(event)
+        if self._dirty:
+            self.refresh()
+
+    def refresh(self) -> None:
+        """Rebuild the list from the tab's models and materials."""
+        self._dirty = False
+        tab = self.tab
+        if tab is None or not tab.documents:
+            self.rows = []
+            self.cards.set_items([])
+            for w in (self.total, self.summary, self.hint):
+                w.setVisible(False)
+            self.menuAvailable.emit(False)
+            return
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
-            write_bom_csv(Path(path), self.headers(), table, ";" if european else ",", european)
-        except OSError as exc:
-            QMessageBox.warning(
-                self, self.windowTitle(), self.tr("Could not save the file:\n%1").replace("%1", str(exc))
-            )
-            return None
-        return Path(path)
-
-    def export_xlsx(self, path: Optional[str] = None) -> Optional[Path]:
-        """Save the table as an Excel workbook (asks for the file name unless given)."""
-        if not self.rows:
-            return None
-        if not path:
-            path, _ = QFileDialog.getSaveFileName(
-                self,
-                self.tr("Export Bill of Materials"),
-                self._default_name(".xlsx"),
-                self.tr("Excel files (*.xlsx)"),
-            )
-            if not path:
-                return None
+            self.rows = build_bom(tab.documents, tab.materials, False, tab.bom_cache)
+        finally:
+            QApplication.restoreOverrideCursor()
+        k = to_unit(1.0, self.unit)
+        cards = []
+        for index, row in enumerate(self.rows):
+            weight = "" if row.total_weight is None else f"{format_number(row.total_weight / 1000.0, 4)} kg"
+            details = [f"× {row.quantity}"]
+            name = material_display_name(row.material)
+            details.append(name or self.tr("no material"))
+            if row.volume is not None:
+                details.append(f"{format_number(row.volume * k**3, self.decimals)} {self.unit}³")
+            title = f"{row.position}   {row.name}"
+            cards.append(CardData(str(index), title, weight, " · ".join(details), True, tooltip=row.name))
+        self.cards.set_items(cards)
         t = totals(self.rows)
-        table = bom_table(self.rows, self.unit, self.decimals, self._material_names())
-        title = ", ".join(d.path.name for d in self.tab.documents)
-        try:
-            write_bom_xlsx(
-                Path(path),
-                self.headers(),
-                table,
-                title=f"{self.tr('Bill of Materials')}: {title}",
-                total_label=self.tr("Total"),
-                total_weight_kg=None if t.weight is None else t.weight / 1000.0,
-                sheet_name=self.tr("BOM"),
+        self.summary.setText(
+            self.tr("%1 parts (%2 different)").replace("%1", str(t.parts)).replace("%2", str(t.unique))
+        )
+        if t.weight is not None:
+            self.total.setText(f"{format_number(t.weight / 1000.0, 4)} kg")
+        else:
+            self.total.setText(self.tr("Weight unknown"))
+            self.summary.setText(
+                self.summary.text()
+                + " · "
+                + self.tr("choose a material for every part to get the total weight")
             )
-        except OSError as exc:
-            QMessageBox.warning(
-                self, self.windowTitle(), self.tr("Could not save the file:\n%1").replace("%1", str(exc))
-            )
-            return None
-        return Path(path)
+        for w in (self.total, self.summary, self.hint):
+            w.setVisible(True)
+        self.menuAvailable.emit(True)
+
+    def refresh_icons(self) -> None:
+        """Re-create icons (after a theme change)."""
+        self.cards.refresh_icons()
+
+    def _clicked(self, uid: str) -> None:
+        row = self.rows[int(uid)]
+        refs = [NodeRef(doc, u) for doc, u in row.refs]
+        if refs:
+            self.selectRefs.emit(refs)
+
+    def _context_menu(self, uids: list, pos) -> None:
+        indices = [int(u) for u in uids]
+        menu = QMenu(self)
+        sub = menu.addMenu(self.tr("Material"))
+        self._fill_material_menu(sub, lambda m: self._apply(self._part_ids(indices), m))
+        menu.exec(pos)

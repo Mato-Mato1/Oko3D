@@ -19,7 +19,8 @@ complete list of packages in the build environment is in `PACKAGES.txt`.
 | ezdxf | DXF drawings | MIT | https://github.com/mozman/ezdxf |
 | openpyxl | Excel export | MIT | https://foss.heptapod.net/openpyxl/openpyxl |
 | networkx, rtree, lxml | helpers of trimesh | BSD / MIT / BSD | see `PACKAGES.txt` |
-| Tabler Icons | toolbar icons | MIT, © Paweł Kuna | https://github.com/tabler/tabler-icons |
+| Lucide | interface icons (`assets/ui-icons`) | ISC, © Lucide Icons and Contributors | https://lucide.dev |
+| Inter | interface font (`assets/fonts`) | SIL Open Font License 1.1, © The Inter Project Authors | https://github.com/rsms/inter |
 
 Portions of this software are copyright © The FreeType Project (www.freetype.org).
 All rights reserved.

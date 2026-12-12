@@ -7,19 +7,22 @@ from typing import Optional
 import numpy as np
 from PySide6.QtCore import QObject, QPoint, Qt, Signal
 from PySide6.QtWidgets import (
-    QCheckBox,
-    QComboBox,
-    QGridLayout,
+    QButtonGroup,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QPushButton,
+    QSizePolicy,
     QSlider,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
 
 from cadviewer.core.explode import ExplodePlan, ExplodeState, PartKey
 from cadviewer.ui.scene import NodeRef, Scene
+from cadviewer.ui.shell.widgets import panel_layout, section_label
+from cadviewer.ui.theme import icon
 from cadviewer.ui.viewer import SceneObject, ViewerTool, ViewerWidget
 
 #: Axes for dragging parts by hand.
@@ -174,7 +177,7 @@ class ExplodeDragTool(ViewerTool):
 
 
 class ExplodePanel(QWidget):
-    """Dock contents for the exploded view of the current tab."""
+    """Panel contents for the exploded view of the current tab."""
 
     statusMessage = Signal(str)
 
@@ -182,52 +185,98 @@ class ExplodePanel(QWidget):
         super().__init__(parent)
         self.manager: Optional[ExplodeManager] = None
         self._updating = False
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(4, 4, 4, 4)
-        row = QHBoxLayout()
+        layout = panel_layout(self)
+        top = QHBoxLayout()
+        self.percent = QLabel("0 %")
+        self.percent.setProperty("role", "value")
+        top.addWidget(self.percent, 1)
+        self.reset_button = QPushButton(self.tr("Reset"))
+        self.reset_button.setProperty("flat", "true")
+        self.reset_button.setToolTip(self.tr("Put all parts back together"))
+        self.reset_button.clicked.connect(lambda: self.manager and self.manager.reset())
+        top.addWidget(self.reset_button)
+        layout.addLayout(top)
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.slider.setRange(0, 100)
         self.slider.setToolTip(self.tr("0 % = assembled, 100 % = fully exploded"))
         self.slider.valueChanged.connect(self._slider_changed)
-        self.percent = QLabel("0 %")
-        self.percent.setMinimumWidth(40)
-        row.addWidget(QLabel(self.tr("Explode:")))
-        row.addWidget(self.slider, 1)
-        row.addWidget(self.percent)
-        layout.addLayout(row)
+        layout.addWidget(self.slider)
         info = QLabel(
             self.tr(
                 "Parts move away from the centre of their assembly, sub-assemblies "
                 "from the centre of the whole model."
             )
         )
+        info.setProperty("role", "secondary")
         info.setWordWrap(True)
         layout.addWidget(info)
 
-        grid = QGridLayout()
-        self.drag = QCheckBox(self.tr("Move parts by dragging"))
+        layout.addSpacing(8)
+        layout.addWidget(section_label(self.tr("Move parts by hand")))
+        self.drag = QToolButton()
+        self.drag.setText(self.tr("Drag Parts"))
+        self.drag.setIcon(icon("drag"))
+        self.drag.setProperty("icon_role", "drag")
+        self.drag.setProperty("kind", "text")
+        self.drag.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.drag.setCheckable(True)
         self.drag.setToolTip(self.tr("Drag a part in the 3D view to move it along the chosen direction"))
         self.drag.toggled.connect(self._drag_toggled)
-        self.axis = QComboBox()
-        names = {
-            "auto": self.tr("Explode direction"),
-            "x": self.tr("X axis"),
-            "y": self.tr("Y axis"),
-            "z": self.tr("Z axis"),
+        layout.addWidget(self.drag)
+        self.axis_box = QWidget()
+        box = QVBoxLayout(self.axis_box)
+        box.setContentsMargins(0, 0, 0, 0)
+        box.setSpacing(4)
+        caption = QLabel(self.tr("Direction"))
+        caption.setProperty("role", "secondary")
+        box.addWidget(caption)
+        bar = QFrame()
+        bar.setObjectName("SegmentBar")
+        row = QHBoxLayout(bar)
+        row.setContentsMargins(2, 2, 2, 2)
+        row.setSpacing(2)
+        names = {"auto": self.tr("Auto"), "x": "X", "y": "Y", "z": "Z"}
+        tips = {
+            "auto": self.tr("Along the explode direction of the part"),
+            "x": self.tr("Along the X axis"),
+            "y": self.tr("Along the Y axis"),
+            "z": self.tr("Along the Z axis"),
         }
+        self._axis = "auto"
+        self.axis_buttons: dict[str, QToolButton] = {}
+        group = QButtonGroup(self)
         for key in DRAG_AXES:
-            self.axis.addItem(names[key], key)
-        self.axis.currentIndexChanged.connect(self._axis_changed)
-        grid.addWidget(self.drag, 0, 0, 1, 2)
-        grid.addWidget(QLabel(self.tr("Direction:")), 1, 0)
-        grid.addWidget(self.axis, 1, 1)
-        layout.addLayout(grid)
-        self.reset_button = QPushButton(self.tr("Reset"))
-        self.reset_button.setToolTip(self.tr("Put all parts back together"))
-        self.reset_button.clicked.connect(lambda: self.manager and self.manager.reset())
-        layout.addWidget(self.reset_button)
+            btn = QToolButton()
+            btn.setText(names[key])
+            btn.setToolTip(tips[key])
+            btn.setCheckable(True)
+            btn.setProperty("kind", "segment")
+            btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+            btn.clicked.connect(lambda _=False, k=key: self.set_axis(k))
+            group.addButton(btn)
+            row.addWidget(btn)
+            self.axis_buttons[key] = btn
+        self.axis_buttons["auto"].setChecked(True)
+        box.addWidget(bar)
+        hint = QLabel(self.tr("Drag a part to move it. Drag empty space to rotate the view."))
+        hint.setProperty("role", "secondary")
+        hint.setWordWrap(True)
+        box.addWidget(hint)
+        layout.addWidget(self.axis_box)
+        self.axis_box.setVisible(False)
         layout.addStretch(1)
         self.set_manager(None)
+
+    def set_axis(self, key: str) -> None:
+        """Direction for dragging parts: "auto", "x", "y" or "z"."""
+        self._axis = key
+        self.axis_buttons[key].setChecked(True)
+        if self.manager is not None:
+            self.manager.drag_tool.axis = key
+
+    def refresh_icons(self) -> None:
+        """Re-create icons (after a theme change)."""
+        self.drag.setIcon(icon("drag"))
 
     def set_manager(self, manager: Optional[ExplodeManager]) -> None:
         """Show the exploded state of the current tab."""
@@ -242,6 +291,7 @@ class ExplodePanel(QWidget):
             manager.changed.connect(self.refresh)
         self._updating = True
         self.drag.setChecked(False)
+        self.axis_box.setVisible(False)
         self._updating = False
         self.refresh()
 
@@ -252,8 +302,9 @@ class ExplodePanel(QWidget):
         value = round(manager.state.factor * 100) if manager else 0
         self.slider.setValue(value)
         self.percent.setText(f"{value} %")
-        for w in (self.slider, self.drag, self.axis, self.reset_button):
+        for w in (self.slider, self.drag):
             w.setEnabled(manager is not None)
+        self.reset_button.setVisible(bool(manager and manager.state.is_exploded))
         self._updating = False
 
     def _slider_changed(self, value: int) -> None:
@@ -261,16 +312,13 @@ class ExplodePanel(QWidget):
         if not self._updating and self.manager is not None:
             self.manager.set_factor(value / 100.0)
 
-    def _axis_changed(self, index: int) -> None:
-        if self.manager is not None:
-            self.manager.drag_tool.axis = self.axis.itemData(index)
-
     def _drag_toggled(self, on: bool) -> None:
         if self._updating or self.manager is None:
             return
         viewer = self.manager.viewer
+        self.axis_box.setVisible(on)
         if on:
-            self.manager.drag_tool.axis = self.axis.currentData()
+            self.manager.drag_tool.axis = self._axis
             viewer.add_tool(self.manager.drag_tool)
             self.statusMessage.emit(self.tr("Drag a part to move it. Drag empty space to rotate the view."))
         else:

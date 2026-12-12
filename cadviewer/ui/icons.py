@@ -8,7 +8,7 @@ from functools import lru_cache
 from PySide6.QtCore import QSize
 from PySide6.QtGui import QIcon, QPixmap
 
-from cadviewer.utils.paths import icon_file, package_resources
+from cadviewer.utils.paths import icon_file
 
 
 @lru_cache(maxsize=1)
@@ -42,38 +42,58 @@ def app_pixmap(size: int) -> QPixmap:
     return icon.pixmap(size, size) if not icon.isNull() else QPixmap()
 
 
-_icon_color = "#303438"
+#: Icon names used by older code → roles of the new icon set (cadviewer.ui.theme.icons).
+LEGACY_NAMES = {
+    "search": "search",
+    "x": "close",
+    "scissors": "section",
+    "arrows-exchange": "flip",
+    "zoom-in-area": "zoom-selection",
+    "table-export": "export",
+    "square-x": "close",
+    "perspective": "perspective",
+    "palette-off": "reset",
+    "palette": "color",
+    "note": "annotate-note",
+    "message-plus": "annotate-note",
+    "list-numbers": "bom",
+    "list-details": "annotate",
+    "layers-subtract": "interference",
+    "keyboard": "keyboard",
+    "info-circle": "info",
+    "folder-open": "open",
+    "focus-2": "isolate",
+    "files": "batch",
+    "file-plus": "add-file",
+    "file-export": "export",
+    "box-model-2": "measure-part",
+    "bookmark": "views",
+    "arrows-maximize": "explode",
+    "adjustments-horizontal": "settings",
+    "vector": "measure-min_distance",
+    "ruler-measure": "measure-distance",
+    "ruler-2": "measure",
+    "highlight": "annotate-highlight",
+    "circle-dot": "measure-edge",
+    "angle": "measure-angle",
+    "maximize": "fit",
+    "cube": "body",
+    "box": "part",
+    "cube-3d-sphere": "display-shaded_edges",
+    "border-outer": "display-wireframe",
+    "eye": "show",
+    "eye-closed": "hide",
+    "eye-off": "hide",
+    "stack-2": "assembly",
+    "arrow-up-right": "annotate-arrow",
+    "circle": "annotate-circle",
+    "help": "help",
+    "settings": "settings",
+}
 
 
-def set_icon_color(color: str) -> None:
-    """Colour used for toolbar icons (set by the theme). Clears the icon cache."""
-    global _icon_color
-    _icon_color = color
-    tool_icon.cache_clear()
-
-
-@lru_cache(maxsize=256)
 def tool_icon(name: str) -> QIcon:
-    """Toolbar icon ``resources/icons/<name>.svg`` drawn in the theme's icon colour.
+    """Theme-coloured icon by its old name or a role of :mod:`cadviewer.ui.theme.icons`."""
+    from cadviewer.ui.theme.icons import icon
 
-    The icons are from Tabler Icons (MIT licence) and use ``currentColor`` strokes,
-    which are replaced by the current icon colour.
-    """
-    from PySide6.QtCore import QByteArray, Qt
-    from PySide6.QtGui import QPainter
-    from PySide6.QtSvg import QSvgRenderer
-
-    path = package_resources() / "icons" / f"{name}.svg"
-    if not path.exists():
-        return QIcon()
-    svg = path.read_text(encoding="utf-8").replace("currentColor", _icon_color)
-    renderer = QSvgRenderer(QByteArray(svg.encode("utf-8")))
-    icon = QIcon()
-    for size in (16, 20, 24, 32, 48):
-        pix = QPixmap(size, size)
-        pix.fill(Qt.GlobalColor.transparent)
-        painter = QPainter(pix)
-        renderer.render(painter)
-        painter.end()
-        icon.addPixmap(pix)
-    return icon
+    return icon(LEGACY_NAMES.get(name, name))

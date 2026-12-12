@@ -11,7 +11,7 @@ files you open.
 | 2D drawing | DXF | yes | no |
 
 Built only with free, open-source software: Python, Qt (PySide6), OpenCASCADE
-(pythonocc-core), trimesh, numpy, scipy, ezdxf, manifold3d and openpyxl. Toolbar icons: Tabler Icons (MIT).
+(pythonocc-core), trimesh, numpy, scipy, ezdxf, manifold3d and openpyxl. Interface icons: Lucide (ISC); interface font: Inter (SIL OFL 1.1).
 
 > **Status:** milestones 1 to 5 of 7 are finished (main window, 3D view, opening
 > files, model tree, show/hide, properties, themes, measuring, section view, exploded
@@ -63,12 +63,46 @@ python -m cadviewer tests\data\assembly.step tests\data\cube.stl
 
 ## 4. Using CAD Viewer
 
+### The window at a glance
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ ☰  │ assembly.step × │ part.stl × │ +        [Search commands  Ctrl+K] ⚙ │
+├──┬─────────────┬───────────────────────────────────────┬─────────────┤
+│▣ │ PANEL       │                               [cube]  │ INSPECTOR   │
+│📏│ (one tool   │            3D VIEW                    │ (only while │
+│✂ │  at a time) │                                       │  something  │
+│💥│             │     ┌───────────────────────────┐     │  is         │
+│💬│             │     │ floating toolbar          │     │  selected)  │
+├──┴─────────────┴─────┴───────────────────────────┴─────┴─────────────┤
+│ mm · 4 parts · 1 selected                          hint for the tool  │
+└──────────────────────────────────────────────────────────────────────┘
+```
+* **Top bar:** the **☰** menu (File, Edit, View, Tools, Help; on macOS the normal menu
+  bar), one tab per file, **+** to open another file, **Search commands** (Ctrl+K) and
+  **⚙** Settings.
+* **Tool rail (left):** Model tree, Measure, Section, Explode, Annotate, Saved views,
+  Bill of materials and Interference. Click an icon to open its panel, click it again to
+  collapse it. Only one panel is open at a time; a small orange dot on an icon means
+  that tool is still in effect (for example a section plane is on).
+* Every panel has the same layout: title, a **…** menu with less common commands, the
+  tool buttons, the options of the active tool, then the results as cards. Hover a card
+  to see its eye, edit and delete buttons; right-click it for more.
+* **Inspector (right):** appears when you select something and slides away when the
+  selection is cleared. Click a value to copy it.
+* **Floating toolbar (bottom of the 3D view):** select, fit all, measure, section,
+  display mode, standard views and projection, full screen (F11).
+* **Command palette (Ctrl+K):** type a few letters of any command, panel, setting
+  (theme, units) or recent file and press Enter.
+* Short messages such as "Opened assembly.step" appear briefly at the top of the 3D view.
+
 ### Opening files
+* With no file open you see the **welcome screen**: click the large area to open a file,
+  or click one of the **recent files** (with a small picture of the model).
 * **Drag and drop** one or more files onto the window. Each file opens in its own tab.
 * Hold **Ctrl** while dropping to add the files to the **current tab** instead (used later
   for comparing models and checking interference).
 * **File > Open** (Ctrl+O), **File > Add to Current Tab** (Ctrl+Shift+O),
-  **File > Recent Files** (the last 10 files).
+  **File > Recent Files** (the last 10 files), all in the ☰ menu.
 * Large files load in the background with a progress bar and a **Cancel** button in the
   status bar. You can keep working in other tabs meanwhile.
 * Unsupported or damaged files show a clear message; the program keeps running and the
@@ -88,11 +122,12 @@ isometric, **P** perspective on/off, **Alt+1…4** display modes (shaded, shaded
 edges, wireframe, transparent). **Help > Keyboard Shortcuts** lists all shortcuts.
 
 The status bar shows the model coordinates under the cursor, in the unit chosen in
-**Edit > Settings**.
+**Settings**.
 
 ### Model tree and selecting parts
-* The **Model Tree** panel (left) shows the assembly structure: assembly > sub-assembly >
-  part > body. Click a part to select it; it is highlighted in orange in the 3D view.
+* The **Model** panel (first rail icon) shows the assembly structure: assembly >
+  sub-assembly > part > body, with a dot in each part's colour. Click a part to select
+  it; it is highlighted in the accent colour (cyan) in the 3D view.
   Ctrl+click or Shift+click selects several parts.
 * Clicking a part in the 3D view selects it in the tree as well. Ctrl+click adds to the
   selection. **Esc** clears the selection.
@@ -102,81 +137,83 @@ The status bar shows the model coordinates under the cursor, in the unit chosen 
 * Double-click a tree entry, or press **Z**, to zoom to the selected parts.
 
 ### Show, hide and colours
-* The **checkbox** in front of each tree entry shows or hides it. Hiding an assembly hides
+* Hover a tree entry and click the **eye** on the right to hide it; hidden entries are
+  greyed out and keep a crossed-out eye to show them again. Hiding an assembly hides
   everything in it.
 * Right-click a part (in the tree or in the 3D view) for: **Hide**, **Show**, **Isolate**
   (show only the selection), **Show All**, **Invert Visibility**, **Make Transparent**,
   **Change Colour**, **Reset Colour** and **Zoom to Selection**. The same commands are in
-  the **Edit** menu and the toolbar.
+  the **Edit** menu (☰).
 * Keyboard: **H** hide selected, **Shift+H** show all, **I** isolate, **T** transparent on/off.
 
 ### Properties
-The **Properties** panel (right) shows the selected item, or the whole model when
-nothing is selected: name, source file, file units, size and bounding box, volume,
+The **inspector** (right) appears when something is selected and shows: name, source file, file units, size and bounding box, volume,
 surface area, centre of mass and the number of bodies, faces and edges (or triangles for
 mesh files). For several selected parts the values are added up.
 
 Mesh files (STL, OBJ, …) do not store units; millimetres are assumed. If a mesh was made
-in another unit, choose it under **File units** in the Properties panel: the model is
+in another unit, click the unit chip next to **File units** in the inspector: the model is
 rescaled at once (the file itself is not changed).
 
 For very large assemblies (more than 150 parts) volume and area are calculated when
-you click **Calculate volume, area and centre of mass**, so selecting stays fast.
+you click **Calculate for … parts**, so selecting stays fast.
 
 ### Measuring
-Choose a tool in the **Measure** menu, on the toolbar or in the **Measurements** panel.
-Then click in the 3D view. The status bar always says what to click next; **Esc**
-cancels the current measurement, a second **Esc** (or **N**) goes back to navigating.
+Open the **Measure** panel (ruler icon on the rail or the floating toolbar, or press
+one of the tool keys below). Pick a tool in the row of icons at the top; the panel and
+the status bar say what to click next. **Esc** cancels the current measurement, a
+second **Esc** (or **N**) goes back to selecting.
 
 | Tool | Key | Click | Result |
 |---|---|---|---|
 | Distance | D | two points | distance and dX, dY, dZ. Points snap to corners, edge midpoints and circle centres (orange marker) |
 | Edge / Diameter / Area | E | an edge or a face | length of a straight edge; diameter and radius of a circle edge or cylinder; area of a flat face |
 | Angle | A | two straight edges or flat faces | angle in degrees |
-| Minimum distance | M | two parts, faces or edges (choose in the panel) | shortest distance, shown as a line |
+| Minimum distance | M | two parts, faces or edges (choose **Between** in the panel) | shortest distance, shown as a line |
 | Part properties | V | a part | volume, surface area, centre of mass, bounding box size |
 
-* Results appear as blue labels in the 3D view and in the **Measurements** list. Double-click
-  a name to rename it, untick it to hide it, and use **Delete**, **Delete All** or the
-  right-click menu.
-* **Unit** (mm, cm, m, inch) and **Decimals** in the panel change all values at once and
-  are the same as in Edit > Settings.
-* **Export CSV…** saves the list for Excel or LibreOffice (with `;` and decimal comma
+* Results appear as orange labels in the 3D view and as cards in the panel. Double-click
+  a card's name to rename it; hover a card for the eye (hide/show), edit and delete
+  buttons; **Del** deletes the selected card.
+* The **unit chip** (for example **mm ▾**) in the panel header sets the unit (mm, cm, m,
+  inch) and decimal places for all values; it is the same setting as in Settings.
+* **… > Export CSV…** saves the list for Excel or LibreOffice (with `;` and decimal comma
   when the program runs in German or Slovenian).
 * **Mesh files** (STL, OBJ, …) have no exact circles: diameters are fitted to the
   triangles and marked with **≈** (approximate). Flat faces are found by the angle
   between neighbouring triangles.
 
 ### Section view
-Open the **Section View** panel (**S** or the scissors button).
+Open the **Section** panel (**S** or the scissors icon).
 
-* **+ X plane / + Y plane / + Z plane** adds a plane through the middle of the model
-  (up to three planes). **+ From face** places a plane on a flat face you click.
+* **X / Y / Z** under **Add a plane** adds a plane through the middle of the model (up to
+  three planes). **Face** places a plane on a flat face you click.
 * Move a plane with its **slider**, by typing the position, or by **dragging its orange
   frame** in the 3D view (the cursor changes to a cross over the frame).
-* **Flip** (⇄) shows the other side, the tick box switches a plane off, **×** removes it.
+* Each plane is a card: the **eye** switches it off, **flip** shows the other side, the
+  bin removes it.
 * Cut surfaces are filled in red (or in the part colours, optionally hatched), and the
-  cut outlines are drawn in black. With very large assemblies the outlines appear a
-  moment after the plane stops; if turning the view becomes slow, switch off
-  **Fill cut surfaces**.
+  cut outlines are drawn in black (choose in the **…** menu). With very large assemblies
+  the outlines appear a moment after the plane stops; if turning the view becomes slow,
+  switch off **… > Fill Cut Surfaces**.
 * All measuring tools work on the cut: click the outline circles for diameters, or
   points on the red surface for distances.
 
 ### Exploded view
-Open the **Exploded View** panel (**X**).
+Open the **Explode** panel (**X**).
 
 * Move the **slider** from 0 % (assembled) to 100 % (fully exploded). Parts move away
   from the centre of their own assembly, sub-assemblies from the centre of the whole
   model; the bodies of one part stay together.
-* **Move parts by dragging:** tick it, choose a **Direction** (the part's explode
-  direction or the X, Y or Z axis) and drag a part in the 3D view. Dragging empty space
+* **Drag Parts:** switch it on, choose a **Direction** (**Auto** = the part's explode
+  direction, or the X, Y or Z axis) and drag a part in the 3D view. Dragging empty space
   still rotates the view.
-* **Reset** puts everything back together.
+* **Reset** (shown while something is moved) puts everything back together.
 * Measuring and section planes work on the parts where they are shown. Measurements
   made in the exploded state stay where they were made.
 
 ### Annotations
-Use the **Annotate** menu or the toolbar buttons:
+Open the **Annotate** panel and pick a tool in the row of icons:
 
 | Tool | Key | How |
 |---|---|---|
@@ -188,8 +225,9 @@ Use the **Annotate** menu or the toolbar buttons:
 * Annotations stick to the part they were placed on: they stay in place when you turn
   the view and move with the part in the exploded view.
 * **Drag** a note's text, an arrow's ends or a circle's centre to move them.
-* The **Annotations** panel lists them: untick to hide, double-click or **Edit Text…**
-  to change the text, **Colour…**, **Delete**, **Delete All**.
+* The panel lists them as cards with a dot in their colour: hover for the eye, edit
+  and delete buttons; double-click to change the text; right-click for **Colour…**.
+  **… > Delete All…** removes all of them.
 * **Esc** cancels a half-drawn arrow or circle, a second **Esc** goes back to navigating.
 
 ### Saved views
@@ -197,12 +235,15 @@ Open the **Saved Views** panel (**W**).
 
 * **Save Current View…** stores the camera, which parts are hidden, colours and
   transparency, the display mode, the section planes and the exploded state.
-* **One click** on a view restores it. Double-click renames it, **Update** replaces it
-  with the current view, **Delete** removes it.
+* **One click** on a view card restores it. Double-click renames it; right-click for
+  **Update with Current View** and **Delete…**.
 
 ### Bill of materials (BOM)
-**Tools > Bill of Materials** (Ctrl+B) opens a window with all parts: position number,
-name, quantity, volume, size, material, density and weight.
+The **Bill of Materials** panel (Ctrl+B) lists every different part with its quantity,
+material, volume and weight, and shows the total weight at the top. Right-click a part
+to choose its material, or use **… > Material for All Parts**. **… > Open Full Table…**
+opens the complete table with position number, name, quantity, volume, size, material,
+density and weight:
 
 * **Flat list** gives one row per different part with the total quantity (the two
   `Pin` instances of the test assembly are one row with quantity 2). **Structured by
@@ -216,15 +257,16 @@ name, quantity, volume, size, material, density and weight.
 * The chosen materials are saved with the model (see *Saved with the model*).
 
 ### Interference check
-**Tools > Interference Check** (Ctrl+I) opens a panel on the right.
+**Interference** on the rail (Ctrl+I) opens the interference panel.
 
 * **Check** finds all pairs of parts that **overlap**. Optionally it also reports parts
   that **touch** and parts **closer than** a distance you choose (clearance).
-* The table lists part A, part B, the type, the overlap volume or the minimum distance.
-* **Clicking a row** shows only these two parts, transparent, with the overlapping
+* Each result is a card: part A ↔ part B, the overlap volume or the minimum distance and
+  the type (overlaps have a red dot).
+* **Clicking a result** shows only these two parts, transparent, with the overlapping
   material in **red** (for touching or close parts, orange markers show the closest
   points). **Show All Parts** goes back to the normal view.
-* **Export CSV…** saves the table. The check runs in the background and can be cancelled.
+* **… > Export CSV…** saves the results. The check runs in the background and can be cancelled.
 * Pairs are first filtered by their bounding boxes, so only parts that are near each
   other are checked exactly. Mesh models are checked with triangle meshes (they must be
   closed for an overlap volume).
@@ -266,15 +308,16 @@ again, everything is back. **The model file itself is never changed.**
 ### Language
 CAD Viewer is available in **English, German (Deutsch) and Slovenian (Slovenščina)**.
 By default it follows the language of the operating system (English if that language
-is not available). Choose another one in **Edit > Settings > Language** and restart
+is not available). Choose another one in **Settings > General > Language** and restart
 the program.
 
 ### Settings and themes
-**Edit > Settings** (Ctrl+,): theme (follow the system, light or dark), mouse buttons,
-projection and display mode for new tabs, length unit (mm, cm, m, inch) and decimal
-places, and tessellation quality (how finely curved surfaces are drawn; applies to files
-opened afterwards). Window size and panel layout are remembered; panels can be moved,
-closed and brought back with **View > Panels**.
+**⚙ Settings** (Ctrl+,) has four pages: **General** (theme: follow the system, light or
+dark; language), **3D view** (mouse buttons, projection and display mode for new tabs),
+**Units** (length unit and decimal places) and **Import** (how finely curved surfaces
+are drawn; applies to files opened afterwards). The theme can also be switched from the
+command palette (Ctrl+K, type "theme"). Window size, panel widths, the open panel and
+the last measuring tool are remembered.
 
 ## 5. Updating the translations
 
@@ -357,28 +400,34 @@ cadviewer/            the program (Python package)
       worker.py       imports run in a separate process (cancel, crash-safe)
       export.py       exporters (STEP, IGES, BREP, mesh formats) and batch conversion
   ui/                 windows and widgets, no geometry algorithms
-    main_window.py    menus, toolbar, tabs, status bar, opening files
+    main_window.py    actions, menus, panels, tabs, status bar, opening files
+    shell/            window frame: top bar, tool rail, panel host, inspector area,
+                      floating toolbar, welcome screen, command palette, toasts,
+                      shared panel widgets (tool row, cards, empty states)
+    theme/            design tokens, Qt stylesheet, fonts and icons (light and dark)
     viewer.py         the 3D view (OpenCASCADE in a Qt widget)
     loading.py        background loading with progress and cancel
     scene.py          visibility, selection and colours of the parts in a tab
     model_tree.py     model tree panel with search
-    properties_panel.py  properties of the selection
-    measure/          measuring tool, labels in the 3D view, Measurements panel
+    properties_panel.py  the inspector: properties of the selection
+    measure/          measuring tool, labels in the 3D view, Measure panel
     section.py        section planes: clipping with caps, dragging, panel
     explode.py        exploded view: moving parts, dragging, panel
-    annotations.py    notes, arrows, circles, highlights and their panel
+    annotations.py    notes, arrows, circles and highlights in the 3D view
+    annotation_panel.py  the Annotate panel
     saved_views.py    saved views panel
-    bom.py            bill of materials window
+    bom.py            bill of materials panel and full table
     interference.py   interference check panel and red overlap display
     jobs.py           runs background jobs and shows their progress
-    theme.py          light and dark theme
     i18n.py           languages (loads the translation files)
     dialogs/          settings, keyboard shortcuts, about, export, batch conversion
-  resources/          toolbar icons, translations (.ts/.qm), licence texts
+  resources/          translations (.ts/.qm), licence texts
   utils/              settings, folders, logging
 tests/                pytest tests and the test model generator
 tools/                translation and licence helper scripts
 assets/icon/          application icons
+assets/ui-icons/      interface icons (Lucide, ISC licence)
+assets/fonts/         Inter font (SIL Open Font License), used where the system font is missing
 ```
 
 ## 10. Technical notes

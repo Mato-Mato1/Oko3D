@@ -157,6 +157,7 @@ class ExportDialog(QDialog):
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
         )
         self.buttons.button(QDialogButtonBox.StandardButton.Ok).setText(self.tr("Export…"))
+        self.buttons.button(QDialogButtonBox.StandardButton.Ok).setProperty("primary", "true")
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         layout.addWidget(self.buttons)
@@ -267,6 +268,7 @@ class BatchDialog(QDialog):
         layout.addWidget(self.list, 1)
         buttons = QHBoxLayout()
         self.start_button = QPushButton(self.tr("Start"))
+        self.start_button.setProperty("primary", "true")
         self.start_button.clicked.connect(self.start)
         self.cancel_button = QPushButton(self.tr("Cancel"))
         self.cancel_button.clicked.connect(self.runner.cancel)

@@ -6,19 +6,16 @@ from typing import Callable, Optional
 
 from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtWidgets import (
-    QAbstractItemView,
-    QHBoxLayout,
     QInputDialog,
-    QLabel,
-    QListWidget,
-    QListWidgetItem,
+    QMenu,
     QMessageBox,
     QPushButton,
-    QVBoxLayout,
     QWidget,
 )
 
 from cadviewer.core.sidecar import SavedView
+from cadviewer.ui.shell.widgets import CardData, CardList, EmptyState, panel_layout, section_label
+from cadviewer.ui.theme import icon
 
 UID_ROLE = Qt.ItemDataRole.UserRole
 
@@ -93,44 +90,48 @@ class SavedViewList(QObject):
 
 
 class SavedViewsPanel(QWidget):
-    """Dock contents for saved views."""
+    """Panel contents for saved views: one click on a card restores the view."""
 
     statusMessage = Signal(str)
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         self.views: Optional[SavedViewList] = None
-        self._updating = False
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(4, 4, 4, 4)
-        self.save_button = QPushButton(self.tr("Save Current View…"))
+        layout = panel_layout(self)
+        self.save_button = QPushButton(icon("save-view"), self.tr("Save Current View…"))
+        self.save_button.setProperty("primary", "true")
         self.save_button.setToolTip(
             self.tr("Store camera, visible parts, colours, section planes and exploded state")
         )
         self.save_button.clicked.connect(self.save_current)
         layout.addWidget(self.save_button)
-        hint = QLabel(self.tr("Click a view to restore it. Double-click to rename."))
-        hint.setWordWrap(True)
-        layout.addWidget(hint)
-        self.list = QListWidget()
-        self.list.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
-        self.list.setEditTriggers(
-            QAbstractItemView.EditTrigger.DoubleClicked | QAbstractItemView.EditTrigger.EditKeyPressed
+        self.list_label = section_label(self.tr("Views"))
+        layout.addWidget(self.list_label)
+        empty = EmptyState(
+            "views",
+            self.tr("No saved views"),
+            self.tr("Set up the camera, hidden parts, sections or explosion, then save it as a view."),
         )
-        self.list.itemClicked.connect(self._restore_item)
-        self.list.itemChanged.connect(self._renamed)
-        layout.addWidget(self.list, 1)
-        buttons = QHBoxLayout()
-        self.update_button = QPushButton(self.tr("Update"))
-        self.update_button.setToolTip(self.tr("Replace the selected view with the current view"))
-        self.update_button.clicked.connect(self.update_selected)
-        self.delete_button = QPushButton(self.tr("Delete"))
-        self.delete_button.clicked.connect(self.delete_selected)
-        buttons.addWidget(self.update_button)
-        buttons.addWidget(self.delete_button)
-        layout.addLayout(buttons)
-        self.list.itemSelectionChanged.connect(self._update_buttons)
+        self.cards = CardList(empty, has_visibility=False)
+        self.cards.clicked.connect(self.restore)
+        self.cards.renamed.connect(lambda uid, name: self.views and self.views.rename(uid, name))
+        self.cards.deleteRequested.connect(lambda uids: uids and self.delete(uids[0]))
+        self.cards.contextMenuRequested.connect(self._context_menu)
+        layout.addWidget(self.cards, 1)
         self.set_views(None)
+
+    def describe(self, view) -> str:
+        """Short summary of what a view stores, e.g. "2 hidden · section · exploded"."""
+        parts = []
+        if view.hidden:
+            parts.append(self.tr("%n hidden", "", len(view.hidden)))
+        if view.section.get("planes"):
+            parts.append(self.tr("section"))
+        if view.explode.get("factor") or view.explode.get("manual"):
+            parts.append(self.tr("exploded"))
+        if view.colors:
+            parts.append(self.tr("colours"))
+        return " · ".join(parts) or self.tr("Camera only")
 
     def set_views(self, views: Optional[SavedViewList]) -> None:
         """Show the saved views of the current tab."""
@@ -145,36 +146,16 @@ class SavedViewsPanel(QWidget):
         self.refresh()
 
     def refresh(self) -> None:
-        """Show the current list (rows are updated in place when possible)."""
-        self._updating = True
-        try:
-            items = self.views.items if self.views is not None else []
-            rows = [self.list.item(i) for i in range(self.list.count())]
-            if [r.data(UID_ROLE) for r in rows] != [v.uid for v in items]:
-                self.list.clear()
-                rows = []
-                for v in items:
-                    item = QListWidgetItem()
-                    item.setData(UID_ROLE, v.uid)
-                    item.setFlags(item.flags() | Qt.ItemFlag.ItemIsEditable)
-                    self.list.addItem(item)
-                    rows.append(item)
-            for item, v in zip(rows, items):
-                if item.text() != v.name:
-                    item.setText(v.name)
-        finally:
-            self._updating = False
-        self.save_button.setEnabled(self.views is not None)
-        self._update_buttons()
+        """Show the current list (cards are updated in place)."""
+        items = self.views.items if self.views is not None else []
+        self.cards.set_items(CardData(v.uid, v.name, "", self.describe(v)) for v in items)
+        self.list_label.setVisible(bool(items))
+        self.save_button.setVisible(self.views is not None)
 
-    def _update_buttons(self) -> None:
-        selected = bool(self.list.selectedItems())
-        self.update_button.setEnabled(selected)
-        self.delete_button.setEnabled(selected)
-
-    def _selected_uid(self) -> Optional[str]:
-        items = self.list.selectedItems()
-        return items[0].data(UID_ROLE) if items else None
+    def refresh_icons(self) -> None:
+        """Re-create icons (after a theme change)."""
+        self.save_button.setIcon(icon("save-view"))
+        self.cards.refresh_icons()
 
     def save_current(self) -> None:
         """Ask for a name and store the current view."""
@@ -187,30 +168,24 @@ class SavedViewsPanel(QWidget):
             self.views.save_current(name.strip())
             self.statusMessage.emit(self.tr("View “%1” saved.").replace("%1", name.strip()))
 
-    def _restore_item(self, item: QListWidgetItem) -> None:
+    def restore(self, uid: str) -> None:
+        """Restore a saved view."""
         if self.views is None:
             return
-        view = self.views.get(item.data(UID_ROLE))
+        view = self.views.get(uid)
         if view is not None:
             self.views.restore(view)
             self.statusMessage.emit(self.tr("View “%1” restored.").replace("%1", view.name))
 
-    def _renamed(self, item: QListWidgetItem) -> None:
-        if not self._updating and self.views is not None:
-            uid, name = item.data(UID_ROLE), item.text().strip()
-            self.views.rename(uid, name)
-
-    def update_selected(self) -> None:
-        """Overwrite the selected view with the current view."""
-        uid = self._selected_uid()
-        if uid is not None and self.views is not None:
+    def update_view(self, uid: str) -> None:
+        """Overwrite a view with the current view."""
+        if self.views is not None:
             self.views.update(uid)
             self.statusMessage.emit(self.tr("View updated."))
 
-    def delete_selected(self) -> None:
-        """Delete the selected view (asks first)."""
-        uid = self._selected_uid()
-        if uid is None or self.views is None:
+    def delete(self, uid: str) -> None:
+        """Delete a view (asks first)."""
+        if self.views is None or self.views.get(uid) is None:
             return
         view = self.views.get(uid)
         answer = QMessageBox.question(
@@ -218,3 +193,15 @@ class SavedViewsPanel(QWidget):
         )
         if answer == QMessageBox.StandardButton.Yes:
             self.views.remove(uid)
+
+    def _context_menu(self, uids: list, pos) -> None:
+        if self.views is None or not uids:
+            return
+        uid = uids[0]
+        menu = QMenu(self)
+        menu.addAction(self.tr("Restore"), lambda: self.restore(uid))
+        menu.addAction(self.tr("Update with Current View"), lambda: self.update_view(uid))
+        menu.addAction(self.tr("Rename"), lambda: self.cards.request_edit(uid))
+        menu.addSeparator()
+        menu.addAction(self.tr("Delete…"), lambda: self.delete(uid))
+        menu.exec(pos)

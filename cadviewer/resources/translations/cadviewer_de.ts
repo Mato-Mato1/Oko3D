@@ -24,8 +24,8 @@
         <translation>Erstellt mit freier Open-Source-Software:</translation>
     </message>
     <message>
-        <source>Toolbar icons: Tabler Icons (MIT licence).</source>
-        <translation>Symbole der Werkzeugleiste: Tabler Icons (MIT-Lizenz).</translation>
+        <source>Interface icons: Lucide (ISC licence). Font: Inter (SIL Open Font License).</source>
+        <translation>Oberflächensymbole: Lucide (ISC-Lizenz). Schrift: Inter (SIL Open Font License).</translation>
     </message>
     <message>
         <source>Free software under the MIT licence: anyone may use, change and share it.</source>
@@ -95,14 +95,6 @@
 <context>
     <name>AnnotationsPanel</name>
     <message>
-        <source>Text</source>
-        <translation>Text</translation>
-    </message>
-    <message>
-        <source>Type</source>
-        <translation>Art</translation>
-    </message>
-    <message>
         <source>Edit Text…</source>
         <translation>Text bearbeiten…</translation>
     </message>
@@ -111,12 +103,48 @@
         <translation>Farbe…</translation>
     </message>
     <message>
+        <source>Show</source>
+        <translation>Anzeigen</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation>Ausblenden</translation>
+    </message>
+    <message>
         <source>Delete</source>
         <translation>Löschen</translation>
     </message>
     <message>
         <source>Delete All</source>
         <translation>Alle löschen</translation>
+    </message>
+    <message>
+        <source>Annotations</source>
+        <translation>Anmerkungen</translation>
+    </message>
+    <message>
+        <source>No annotations yet</source>
+        <translation>Noch keine Anmerkungen</translation>
+    </message>
+    <message>
+        <source>Pick Note, Arrow, Circle or Highlight above, then click the model.</source>
+        <translation>Wählen Sie oben Notiz, Pfeil, Kreis oder Markierung und klicken Sie dann auf das Modell.</translation>
+    </message>
+    <message>
+        <source>Edit text</source>
+        <translation>Text bearbeiten</translation>
+    </message>
+    <message>
+        <source>Show All</source>
+        <translation>Alle einblenden</translation>
+    </message>
+    <message>
+        <source>Hide All</source>
+        <translation>Alle ausblenden</translation>
+    </message>
+    <message>
+        <source>Delete All…</source>
+        <translation>Alle löschen…</translation>
     </message>
     <message>
         <source>Note</source>
@@ -133,6 +161,26 @@
     <message>
         <source>Highlight</source>
         <translation>Hervorhebung</translation>
+    </message>
+    <message>
+        <source>Click the point the note refers to, then type the text.</source>
+        <translation>Klicken Sie auf den Punkt, auf den sich die Notiz bezieht, und geben Sie den Text ein.</translation>
+    </message>
+    <message>
+        <source>Click where the arrow points to, then where it starts.</source>
+        <translation>Klicken Sie, wohin der Pfeil zeigt, dann auf seinen Anfang.</translation>
+    </message>
+    <message>
+        <source>Click the centre, then a point on the circle.</source>
+        <translation>Klicken Sie auf die Mitte, dann auf einen Punkt des Kreises.</translation>
+    </message>
+    <message>
+        <source>Click the centre of the area, then its edge.</source>
+        <translation>Klicken Sie auf die Mitte des Bereichs, dann auf seinen Rand.</translation>
+    </message>
+    <message>
+        <source>Choose an annotation tool.</source>
+        <translation>Wählen Sie ein Anmerkungswerkzeug.</translation>
     </message>
     <message>
         <source>Edit Text</source>
@@ -296,6 +344,13 @@
         <source>choose a material for every part to get the total weight</source>
         <translation>für das Gesamtgewicht jedem Teil ein Material zuweisen</translation>
     </message>
+</context>
+<context>
+    <name>BomExportMixin</name>
+    <message>
+        <source>Bill of Materials</source>
+        <translation>Stückliste</translation>
+    </message>
     <message>
         <source>User-defined Material</source>
         <translation>Benutzerdefiniertes Material</translation>
@@ -332,6 +387,123 @@
     </message>
 </context>
 <context>
+    <name>BomPanel</name>
+    <message>
+        <source>Right-click a part to choose its material.</source>
+        <translation>Rechtsklick auf ein Teil, um seinen Werkstoff zu wählen.</translation>
+    </message>
+    <message>
+        <source>No model open</source>
+        <translation>Kein Modell geöffnet</translation>
+    </message>
+    <message>
+        <source>Open a model to list its parts.</source>
+        <translation>Öffnen Sie ein Modell, um seine Teile aufzulisten.</translation>
+    </message>
+    <message>
+        <source>Open Full Table…</source>
+        <translation>Vollständige Tabelle öffnen…</translation>
+    </message>
+    <message>
+        <source>Material for All Parts</source>
+        <translation>Werkstoff für alle Teile</translation>
+    </message>
+    <message>
+        <source>Export CSV…</source>
+        <translation>CSV exportieren…</translation>
+    </message>
+    <message>
+        <source>Export Excel…</source>
+        <translation>Excel exportieren…</translation>
+    </message>
+    <message>
+        <source>(none)</source>
+        <translation>(keins)</translation>
+    </message>
+    <message>
+        <source>no material</source>
+        <translation>kein Werkstoff</translation>
+    </message>
+    <message>
+        <source>%1 parts (%2 different)</source>
+        <translation>%1 Teile (%2 verschiedene)</translation>
+    </message>
+    <message>
+        <source>Weight unknown</source>
+        <translation>Gewicht unbekannt</translation>
+    </message>
+    <message>
+        <source>choose a material for every part to get the total weight</source>
+        <translation>für das Gesamtgewicht jedem Teil ein Material zuweisen</translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation>Material</translation>
+    </message>
+</context>
+<context>
+    <name>CardList</name>
+    <message>
+        <source>Hide in the 3D view</source>
+        <translation>In der 3D-Ansicht ausblenden</translation>
+    </message>
+    <message>
+        <source>Delete  (Del)</source>
+        <translation>Löschen  (Entf)</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Anzeigen</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Umbenennen</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+</context>
+<context>
+    <name>CommandPalette</name>
+    <message>
+        <source>Type a command, panel, setting or file name…</source>
+        <translation>Befehl, Bereich, Einstellung oder Dateiname eingeben…</translation>
+    </message>
+    <message>
+        <source>No matching command.</source>
+        <translation>Kein passender Befehl.</translation>
+    </message>
+    <message>
+        <source>Command</source>
+        <translation>Befehl</translation>
+    </message>
+    <message>
+        <source>Setting</source>
+        <translation>Einstellung</translation>
+    </message>
+    <message>
+        <source>Theme: Dark</source>
+        <translation>Design: Dunkel</translation>
+    </message>
+    <message>
+        <source>Theme: Light</source>
+        <translation>Design: Hell</translation>
+    </message>
+    <message>
+        <source>Theme: Follow the system</source>
+        <translation>Design: Wie das System</translation>
+    </message>
+    <message>
+        <source>Units: %1</source>
+        <translation>Einheit: %1</translation>
+    </message>
+    <message>
+        <source>Recent file</source>
+        <translation>Zuletzt geöffnet</translation>
+    </message>
+</context>
+<context>
     <name>DocumentTab</name>
     <message>
         <source>Could not save annotations and views: %1</source>
@@ -364,55 +536,70 @@
     </message>
 </context>
 <context>
+    <name>DropZone</name>
+    <message>
+        <source>Drop a CAD file here or click to open</source>
+        <translation>CAD-Datei hier ablegen oder zum Öffnen klicken</translation>
+    </message>
+    <message>
+        <source>Open a file  (Ctrl+O)</source>
+        <translation>Datei öffnen  (Strg+O)</translation>
+    </message>
+</context>
+<context>
     <name>ExplodePanel</name>
     <message>
         <source>0 % = assembled, 100 % = fully exploded</source>
-        <extracomment>Axes for dragging parts by hand.</extracomment>
         <translation>0 % = zusammengebaut, 100 % = vollständig auseinandergezogen</translation>
-    </message>
-    <message>
-        <source>Explode:</source>
-        <translation>Explosion:</translation>
     </message>
     <message>
         <source>Parts move away from the centre of their assembly, sub-assemblies from the centre of the whole model.</source>
         <translation>Teile bewegen sich von der Mitte ihrer Baugruppe weg, Unterbaugruppen von der Mitte des ganzen Modells.</translation>
     </message>
     <message>
-        <source>Move parts by dragging</source>
-        <translation>Teile durch Ziehen verschieben</translation>
-    </message>
-    <message>
         <source>Drag a part in the 3D view to move it along the chosen direction</source>
         <translation>Ziehen Sie ein Teil in der 3D-Ansicht, um es in der gewählten Richtung zu verschieben</translation>
     </message>
     <message>
-        <source>Explode direction</source>
-        <translation>Explosionsrichtung</translation>
-    </message>
-    <message>
-        <source>X axis</source>
-        <translation>X-Achse</translation>
-    </message>
-    <message>
-        <source>Y axis</source>
-        <translation>Y-Achse</translation>
-    </message>
-    <message>
-        <source>Z axis</source>
-        <translation>Z-Achse</translation>
-    </message>
-    <message>
-        <source>Direction:</source>
-        <translation>Richtung:</translation>
-    </message>
-    <message>
         <source>Reset</source>
+        <extracomment>Axes for dragging parts by hand.</extracomment>
         <translation>Zurücksetzen</translation>
     </message>
     <message>
         <source>Put all parts back together</source>
         <translation>Alle Teile wieder zusammensetzen</translation>
+    </message>
+    <message>
+        <source>Move parts by hand</source>
+        <translation>Teile von Hand verschieben</translation>
+    </message>
+    <message>
+        <source>Drag Parts</source>
+        <translation>Teile ziehen</translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation>Richtung</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>Along the explode direction of the part</source>
+        <translation>In Explosionsrichtung des Teils</translation>
+    </message>
+    <message>
+        <source>Along the X axis</source>
+        <translation>Entlang der X-Achse</translation>
+    </message>
+    <message>
+        <source>Along the Y axis</source>
+        <translation>Entlang der Y-Achse</translation>
+    </message>
+    <message>
+        <source>Along the Z axis</source>
+        <translation>Entlang der Z-Achse</translation>
     </message>
     <message>
         <source>Drag a part to move it. Drag empty space to rotate the view.</source>
@@ -508,8 +695,8 @@
         <translation>Auch sich berührende Teile melden</translation>
     </message>
     <message>
-        <source>Also report parts closer than:</source>
-        <translation>Auch Teile melden, die näher sind als:</translation>
+        <source>Also report parts closer than</source>
+        <translation>Auch Teile melden, die näher sind als</translation>
     </message>
     <message>
         <source>Check</source>
@@ -524,6 +711,10 @@
         <translation>Abbrechen</translation>
     </message>
     <message>
+        <source>Results</source>
+        <translation>Ergebnisse</translation>
+    </message>
+    <message>
         <source>Show All Parts</source>
         <translation>Alle Teile zeigen</translation>
     </message>
@@ -532,28 +723,20 @@
         <translation>Ergebnisansicht verlassen und alle Teile wieder zeigen</translation>
     </message>
     <message>
+        <source>Click Check to find parts that overlap. Click a result to see it in red.</source>
+        <translation>Klicken Sie auf Prüfen, um überlappende Teile zu finden. Klicken Sie auf ein Ergebnis, um es rot zu sehen.</translation>
+    </message>
+    <message>
+        <source>No results yet</source>
+        <translation>Noch keine Ergebnisse</translation>
+    </message>
+    <message>
         <source>Export CSV…</source>
         <translation>CSV exportieren…</translation>
     </message>
     <message>
-        <source>Part A</source>
-        <translation>Teil A</translation>
-    </message>
-    <message>
-        <source>Part B</source>
-        <translation>Teil B</translation>
-    </message>
-    <message>
-        <source>Type</source>
-        <translation>Art</translation>
-    </message>
-    <message>
-        <source>Overlap volume (%1³)</source>
-        <translation>Überschneidungsvolumen (%1³)</translation>
-    </message>
-    <message>
-        <source>Min. distance (%1)</source>
-        <translation>Min. Abstand (%1)</translation>
+        <source>%1 overlap(s), %2 other result(s). Click a result to see it.</source>
+        <translation>%1 Überlappung(en), %2 weitere(s) Ergebnis(se). Klicken Sie auf ein Ergebnis, um es zu sehen.</translation>
     </message>
     <message>
         <source>The model has fewer than two parts: there is nothing to check.</source>
@@ -568,16 +751,24 @@
         <translation>Keine Kollision gefunden.</translation>
     </message>
     <message>
-        <source>%1 overlap(s), %2 other result(s). Click a row to see it.</source>
-        <translation>%1 Überschneidung(en), %2 weitere Ergebnis(se). Klicken Sie auf eine Zeile, um sie anzuzeigen.</translation>
-    </message>
-    <message>
         <source>The check failed: %1</source>
         <translation>Die Prüfung ist fehlgeschlagen: %1</translation>
     </message>
     <message>
         <source>Check cancelled.</source>
         <translation>Prüfung abgebrochen.</translation>
+    </message>
+    <message>
+        <source>No interference found</source>
+        <translation>Keine Kollision gefunden</translation>
+    </message>
+    <message>
+        <source>No parts overlap.</source>
+        <translation>Keine Teile überlappen sich.</translation>
+    </message>
+    <message>
+        <source>Click Check to find parts that overlap. Click a result to see the overlap in red.</source>
+        <translation>Klicken Sie auf Prüfen, um überlappende Teile zu finden. Klicken Sie auf ein Ergebnis, um die Überlappung rot zu sehen.</translation>
     </message>
     <message>
         <source>Export Interference Results</source>
@@ -670,16 +861,20 @@
         <translation>Alle Modelldateien eines Ordners in ein anderes Format konvertieren</translation>
     </message>
     <message>
-        <source>&amp;Bill of Materials…</source>
-        <translation>&amp;Stückliste…</translation>
-    </message>
-    <message>
         <source>List of all parts with quantity, material and weight</source>
         <translation>Liste aller Teile mit Menge, Material und Gewicht</translation>
     </message>
     <message>
         <source>E&amp;xit</source>
         <translation>&amp;Beenden</translation>
+    </message>
+    <message>
+        <source>Full &amp;BOM Table…</source>
+        <translation>Vollständige &amp;Stückliste…</translation>
+    </message>
+    <message>
+        <source>The bill of materials as a large table with all columns</source>
+        <translation>Die Stückliste als große Tabelle mit allen Spalten</translation>
     </message>
     <message>
         <source>Quit</source>
@@ -850,6 +1045,22 @@
         <translation>Auf die ausgewählten Teile zoomen</translation>
     </message>
     <message>
+        <source>&amp;Full Screen</source>
+        <translation>&amp;Vollbild</translation>
+    </message>
+    <message>
+        <source>Hide the panels and use the whole screen for the model</source>
+        <translation>Bereiche ausblenden und den ganzen Bildschirm für das Modell nutzen</translation>
+    </message>
+    <message>
+        <source>Command &amp;Palette…</source>
+        <translation>Befehls&amp;palette…</translation>
+    </message>
+    <message>
+        <source>Find any command, panel, setting or recent file</source>
+        <translation>Jeden Befehl, Bereich, jede Einstellung oder zuletzt geöffnete Datei finden</translation>
+    </message>
+    <message>
         <source>Clear &amp;Selection</source>
         <translation>Auswahl auf&amp;heben</translation>
     </message>
@@ -890,12 +1101,40 @@
         <translation>Version und Lizenzinformationen</translation>
     </message>
     <message>
-        <source>&amp;Navigate</source>
-        <translation>&amp;Navigieren</translation>
+        <source>Display mode</source>
+        <translation>Darstellung</translation>
     </message>
     <message>
-        <source>Rotate, pan and select parts (stops measuring)</source>
-        <translation>Drehen, verschieben und Teile auswählen (beendet das Messen)</translation>
+        <source>Standard views and projection</source>
+        <translation>Standardansichten und Projektion</translation>
+    </message>
+    <message>
+        <source>Copied “%1”</source>
+        <translation>„%1“ kopiert</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>Modell</translation>
+    </message>
+    <message>
+        <source>Measure</source>
+        <translation>Messen</translation>
+    </message>
+    <message>
+        <source>Section</source>
+        <translation>Schnitt</translation>
+    </message>
+    <message>
+        <source>Explode</source>
+        <translation>Explosion</translation>
+    </message>
+    <message>
+        <source>Annotate</source>
+        <translation>Anmerken</translation>
+    </message>
+    <message>
+        <source>&amp;Bill of Materials</source>
+        <translation>&amp;Stückliste</translation>
     </message>
     <message>
         <source>&amp;Distance</source>
@@ -998,10 +1237,6 @@
         <translation>Standard&amp;ansichten</translation>
     </message>
     <message>
-        <source>&amp;Panels</source>
-        <translation>&amp;Fenster</translation>
-    </message>
-    <message>
         <source>&amp;Measure</source>
         <translation>&amp;Messen</translation>
     </message>
@@ -1014,44 +1249,24 @@
         <translation>E&amp;xtras</translation>
     </message>
     <message>
+        <source>&amp;Select</source>
+        <translation>&amp;Auswählen</translation>
+    </message>
+    <message>
+        <source>Rotate, pan and select parts (stops measuring; also Esc)</source>
+        <translation>Drehen, verschieben und Teile auswählen (beendet das Messen; auch Esc)</translation>
+    </message>
+    <message>
         <source>&amp;Help</source>
         <translation>&amp;Hilfe</translation>
-    </message>
-    <message>
-        <source>Main toolbar</source>
-        <translation>Hauptwerkzeugleiste</translation>
-    </message>
-    <message>
-        <source>Model Tree</source>
-        <translation>Modellbaum</translation>
-    </message>
-    <message>
-        <source>Properties</source>
-        <translation>Eigenschaften</translation>
-    </message>
-    <message>
-        <source>Measurements</source>
-        <translation>Messungen</translation>
-    </message>
-    <message>
-        <source>Section View</source>
-        <translation>Schnittansicht</translation>
     </message>
     <message>
         <source>&amp;Section View</source>
         <translation>&amp;Schnittansicht</translation>
     </message>
     <message>
-        <source>Show the section planes panel (S)</source>
-        <translation>Bereich für Schnittebenen anzeigen (S)</translation>
-    </message>
-    <message>
         <source>Cut the model with up to three planes</source>
         <translation>Modell mit bis zu drei Ebenen schneiden</translation>
-    </message>
-    <message>
-        <source>Exploded View</source>
-        <translation>Explosionsansicht</translation>
     </message>
     <message>
         <source>E&amp;xploded View</source>
@@ -1062,20 +1277,32 @@
         <translation>Die Teile einer Baugruppe auseinanderziehen</translation>
     </message>
     <message>
-        <source>Annotations</source>
-        <translation>Anmerkungen</translation>
-    </message>
-    <message>
-        <source>Annotations &amp;Panel</source>
-        <translation>Anmerkungs&amp;bereich</translation>
-    </message>
-    <message>
-        <source>List of notes, arrows and markings</source>
-        <translation>Liste der Notizen, Pfeile und Markierungen</translation>
-    </message>
-    <message>
         <source>Saved Views</source>
         <translation>Gespeicherte Ansichten</translation>
+    </message>
+    <message>
+        <source>Bill of Materials</source>
+        <translation>Stückliste</translation>
+    </message>
+    <message>
+        <source>Interference</source>
+        <translation>Kollision</translation>
+    </message>
+    <message>
+        <source>&amp;Model Tree</source>
+        <translation>&amp;Modellbaum</translation>
+    </message>
+    <message>
+        <source>Assembly structure, search, show and hide</source>
+        <translation>Baugruppenstruktur, Suche, Ein- und Ausblenden</translation>
+    </message>
+    <message>
+        <source>Measure distances, angles, radii and areas</source>
+        <translation>Abstände, Winkel, Radien und Flächen messen</translation>
+    </message>
+    <message>
+        <source>Notes, arrows and markings</source>
+        <translation>Notizen, Pfeile und Markierungen</translation>
     </message>
     <message>
         <source>Saved &amp;Views</source>
@@ -1086,10 +1313,6 @@
         <translation>Kamera, Sichtbarkeit, Farben, Schnitte und Explosionszustand speichern und wiederherstellen</translation>
     </message>
     <message>
-        <source>Interference Check</source>
-        <translation>Kollisionsprüfung</translation>
-    </message>
-    <message>
         <source>&amp;Interference Check</source>
         <translation>&amp;Kollisionsprüfung</translation>
     </message>
@@ -1098,16 +1321,28 @@
         <translation>Teile finden, die sich überschneiden, berühren oder zu nahe sind</translation>
     </message>
     <message>
+        <source>Display unit, parts and selection</source>
+        <translation>Anzeigeeinheit, Teile und Auswahl</translation>
+    </message>
+    <message>
         <source>Navigate</source>
         <translation>Navigieren</translation>
     </message>
     <message>
-        <source>Active tool</source>
-        <translation>Aktives Werkzeug</translation>
-    </message>
-    <message>
         <source>Model coordinates under the cursor</source>
         <translation>Modellkoordinaten unter dem Mauszeiger</translation>
+    </message>
+    <message>
+        <source>Select</source>
+        <translation>Auswählen</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n part(s)</source>
+        <translation><numerusform>%n Teil</numerusform><numerusform>%n Teile</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n selected</source>
+        <translation><numerusform>%n ausgewählt</numerusform><numerusform>%n ausgewählt</numerusform></translation>
     </message>
     <message>
         <source> · Double-click: set rotation centre</source>
@@ -1174,10 +1409,6 @@ Unterstützte Formate:
     <message>
         <source>Loading of %1 cancelled</source>
         <translation>Laden von %1 abgebrochen</translation>
-    </message>
-    <message>
-        <source>Selected: %1</source>
-        <translation>Ausgewählt: %1</translation>
     </message>
     <message>
         <source>Part Colour</source>
@@ -1295,10 +1526,6 @@ Unterstützte Formate:
 <context>
     <name>MeasurementsPanel</name>
     <message>
-        <source>Minimum distance between:</source>
-        <translation>Mindestabstand zwischen:</translation>
-    </message>
-    <message>
         <source>Parts</source>
         <translation>Teile</translation>
     </message>
@@ -1309,18 +1536,6 @@ Unterstützte Formate:
     <message>
         <source>Edges</source>
         <translation>Kanten</translation>
-    </message>
-    <message>
-        <source>Unit:</source>
-        <translation>Einheit:</translation>
-    </message>
-    <message>
-        <source>Unit for all lengths, areas and volumes</source>
-        <translation>Einheit für alle Längen, Flächen und Volumen</translation>
-    </message>
-    <message>
-        <source>Decimals: </source>
-        <translation>Dezimalstellen: </translation>
     </message>
     <message>
         <source>Name</source>
@@ -1339,20 +1554,12 @@ Unterstützte Formate:
         <translation>Löschen</translation>
     </message>
     <message>
-        <source>Delete the selected measurements (Del)</source>
-        <translation>Ausgewählte Messungen löschen (Entf)</translation>
-    </message>
-    <message>
         <source>Delete All</source>
         <translation>Alle löschen</translation>
     </message>
     <message>
         <source>Export CSV…</source>
         <translation>CSV exportieren…</translation>
-    </message>
-    <message>
-        <source>Save the list as a CSV file for Excel or LibreOffice</source>
-        <translation>Liste als CSV-Datei für Excel oder LibreOffice speichern</translation>
     </message>
     <message>
         <source>Distance</source>
@@ -1393,6 +1600,58 @@ Unterstützte Formate:
     <message>
         <source>Rename</source>
         <translation>Umbenennen</translation>
+    </message>
+    <message>
+        <source>Between</source>
+        <translation>Zwischen</translation>
+    </message>
+    <message>
+        <source>Results</source>
+        <translation>Ergebnisse</translation>
+    </message>
+    <message>
+        <source>No measurements yet</source>
+        <translation>Noch keine Messungen</translation>
+    </message>
+    <message>
+        <source>Pick a tool above, then click the model. Results appear here.</source>
+        <translation>Wählen Sie oben ein Werkzeug und klicken Sie auf das Modell. Ergebnisse erscheinen hier.</translation>
+    </message>
+    <message>
+        <source>Show All Labels</source>
+        <translation>Alle Beschriftungen einblenden</translation>
+    </message>
+    <message>
+        <source>Hide All Labels</source>
+        <translation>Alle Beschriftungen ausblenden</translation>
+    </message>
+    <message>
+        <source>Delete All…</source>
+        <translation>Alle löschen…</translation>
+    </message>
+    <message>
+        <source>Click two points. Snaps to corners, edge midpoints and circle centres.</source>
+        <translation>Klicken Sie auf zwei Punkte. Rastet an Ecken, Kantenmitten und Kreismittelpunkten ein.</translation>
+    </message>
+    <message>
+        <source>Click an edge for length or radius, or a face for area or diameter.</source>
+        <translation>Kante anklicken für Länge oder Radius, Fläche für Flächeninhalt oder Durchmesser.</translation>
+    </message>
+    <message>
+        <source>Click two straight edges or two flat faces.</source>
+        <translation>Klicken Sie auf zwei gerade Kanten oder zwei ebene Flächen.</translation>
+    </message>
+    <message>
+        <source>Click two items to find the shortest distance between them.</source>
+        <translation>Klicken Sie auf zwei Elemente, um den kürzesten Abstand zu finden.</translation>
+    </message>
+    <message>
+        <source>Click a part for its volume, surface area and centre of mass.</source>
+        <translation>Klicken Sie auf ein Teil für Volumen, Oberfläche und Schwerpunkt.</translation>
+    </message>
+    <message>
+        <source>Choose a measuring tool.</source>
+        <translation>Wählen Sie ein Messwerkzeug.</translation>
     </message>
     <message>
         <source>Show</source>
@@ -1441,6 +1700,10 @@ Unterstützte Formate:
         <source>No model open</source>
         <translation>Kein Modell geöffnet</translation>
     </message>
+    <message>
+        <source>Open a file or drop it on the window to see its parts.</source>
+        <translation>Öffnen Sie eine Datei oder ziehen Sie sie ins Fenster, um ihre Teile zu sehen.</translation>
+    </message>
     <message numerus="yes">
         <source>%n match(es)</source>
         <translation><numerusform>%n Treffer</numerusform><numerusform>%n Treffer</numerusform></translation>
@@ -1455,6 +1718,10 @@ Unterstützte Formate:
     <message>
         <source>(unnamed)</source>
         <translation>(ohne Namen)</translation>
+    </message>
+    <message>
+        <source>Show or hide  (H / Shift+H)</source>
+        <translation>Ein- oder ausblenden  (H / Umschalt+H)</translation>
     </message>
 </context>
 <context>
@@ -1493,6 +1760,17 @@ Unterstützte Formate:
     </message>
 </context>
 <context>
+    <name>PanelHost</name>
+    <message>
+        <source>More</source>
+        <translation>Mehr</translation>
+    </message>
+    <message>
+        <source>Collapse panel</source>
+        <translation>Bereich einklappen</translation>
+    </message>
+</context>
+<context>
     <name>PropertiesPanel</name>
     <message>
         <source>millimetres (mm)</source>
@@ -1512,40 +1790,8 @@ Unterstützte Formate:
         <translation>Zoll (in)</translation>
     </message>
     <message>
-        <source>File units:</source>
-        <translation>Dateieinheit:</translation>
-    </message>
-    <message>
         <source>Mesh files do not store units. Millimetres are assumed; choose the unit the file was actually made in to get correct sizes.</source>
         <translation>Netzdateien speichern keine Einheiten. Es werden Millimeter angenommen; wählen Sie die Einheit, in der die Datei erstellt wurde, um korrekte Maße zu erhalten.</translation>
-    </message>
-    <message>
-        <source>Property</source>
-        <translation>Eigenschaft</translation>
-    </message>
-    <message>
-        <source>Value</source>
-        <translation>Wert</translation>
-    </message>
-    <message>
-        <source>Calculate volume, area and centre of mass</source>
-        <translation>Volumen, Fläche und Schwerpunkt berechnen</translation>
-    </message>
-    <message>
-        <source>&lt;i&gt;No model open&lt;/i&gt;</source>
-        <translation>&lt;i&gt;Kein Modell geöffnet&lt;/i&gt;</translation>
-    </message>
-    <message>
-        <source>Name</source>
-        <translation>Name</translation>
-    </message>
-    <message>
-        <source>Type</source>
-        <translation>Art</translation>
-    </message>
-    <message numerus="yes">
-        <source>&lt;b&gt;%n items selected&lt;/b&gt;</source>
-        <translation><numerusform>&lt;b&gt;%n Element ausgewählt&lt;/b&gt;</numerusform><numerusform>&lt;b&gt;%n Elemente ausgewählt&lt;/b&gt;</numerusform></translation>
     </message>
     <message>
         <source>Source file</source>
@@ -1563,10 +1809,6 @@ Unterstützte Formate:
         <source>Parts</source>
         <translation>Teile</translation>
     </message>
-    <message numerus="yes">
-        <source>Calculate properties of %n parts</source>
-        <translation><numerusform>Eigenschaften von %n Teil berechnen</numerusform><numerusform>Eigenschaften von %n Teilen berechnen</numerusform></translation>
-    </message>
     <message>
         <source>mm (assumed – mesh files have no units)</source>
         <translation>mm (angenommen – Netzdateien haben keine Einheiten)</translation>
@@ -1578,18 +1820,6 @@ Unterstützte Formate:
     <message>
         <source>not stated (mm assumed)</source>
         <translation>nicht angegeben (mm angenommen)</translation>
-    </message>
-    <message>
-        <source>Size (X × Y × Z)</source>
-        <translation>Größe (X × Y × Z)</translation>
-    </message>
-    <message>
-        <source>Bounding box min</source>
-        <translation>Begrenzungsrahmen min</translation>
-    </message>
-    <message>
-        <source>Bounding box max</source>
-        <translation>Begrenzungsrahmen max</translation>
     </message>
     <message>
         <source>Volume</source>
@@ -1614,6 +1844,54 @@ Unterstützte Formate:
     <message>
         <source>Bodies (solids)</source>
         <translation>Körper (Volumenkörper)</translation>
+    </message>
+    <message>
+        <source>More actions</source>
+        <translation>Weitere Aktionen</translation>
+    </message>
+    <message>
+        <source>General</source>
+        <translation>Allgemein</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Größe</translation>
+    </message>
+    <message>
+        <source>Mass properties</source>
+        <translation>Masseeigenschaften</translation>
+    </message>
+    <message>
+        <source>Topology</source>
+        <translation>Topologie</translation>
+    </message>
+    <message>
+        <source>Nothing selected</source>
+        <translation>Nichts ausgewählt</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n items selected</source>
+        <translation><numerusform>%n Element ausgewählt</numerusform><numerusform>%n Elemente ausgewählt</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>Calculate for %n parts</source>
+        <translation><numerusform>Für %n Teil berechnen</numerusform><numerusform>Für %n Teile berechnen</numerusform></translation>
+    </message>
+    <message>
+        <source>Volume, surface area, centre of mass and size</source>
+        <translation>Volumen, Oberfläche, Schwerpunkt und Größe</translation>
+    </message>
+    <message>
+        <source>Not calculated yet</source>
+        <translation>Noch nicht berechnet</translation>
+    </message>
+    <message>
+        <source>Min</source>
+        <translation>Min</translation>
+    </message>
+    <message>
+        <source>Max</source>
+        <translation>Max</translation>
     </message>
     <message>
         <source>Faces</source>
@@ -1658,20 +1936,36 @@ Unterstützte Formate:
         <translation>Kamera, sichtbare Teile, Farben, Schnittebenen und Explosionszustand speichern</translation>
     </message>
     <message>
-        <source>Click a view to restore it. Double-click to rename.</source>
-        <translation>Klicken Sie auf eine Ansicht, um sie wiederherzustellen. Doppelklick zum Umbenennen.</translation>
+        <source>Views</source>
+        <translation>Ansichten</translation>
     </message>
     <message>
-        <source>Update</source>
-        <translation>Aktualisieren</translation>
+        <source>No saved views</source>
+        <translation>Keine gespeicherten Ansichten</translation>
     </message>
     <message>
-        <source>Replace the selected view with the current view</source>
-        <translation>Die gewählte Ansicht durch die aktuelle ersetzen</translation>
+        <source>Set up the camera, hidden parts, sections or explosion, then save it as a view.</source>
+        <translation>Richten Sie Kamera, ausgeblendete Teile, Schnitte oder Explosion ein und speichern Sie das als Ansicht.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n hidden</source>
+        <translation><numerusform>%n ausgeblendet</numerusform><numerusform>%n ausgeblendet</numerusform></translation>
     </message>
     <message>
-        <source>Delete</source>
-        <translation>Löschen</translation>
+        <source>section</source>
+        <translation>Schnitt</translation>
+    </message>
+    <message>
+        <source>exploded</source>
+        <translation>explodiert</translation>
+    </message>
+    <message>
+        <source>colours</source>
+        <translation>Farben</translation>
+    </message>
+    <message>
+        <source>Camera only</source>
+        <translation>Nur Kamera</translation>
     </message>
     <message>
         <source>Save View</source>
@@ -1701,9 +1995,45 @@ Unterstützte Formate:
         <source>Delete the view “%1”?</source>
         <translation>Die Ansicht „%1“ löschen?</translation>
     </message>
+    <message>
+        <source>Restore</source>
+        <translation>Wiederherstellen</translation>
+    </message>
+    <message>
+        <source>Update with Current View</source>
+        <translation>Mit aktueller Ansicht aktualisieren</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Umbenennen</translation>
+    </message>
+    <message>
+        <source>Delete…</source>
+        <translation>Löschen…</translation>
+    </message>
 </context>
 <context>
     <name>SectionPanel</name>
+    <message>
+        <source>Add a section plane perpendicular to the %1 axis</source>
+        <translation>Schnittebene senkrecht zur %1-Achse hinzufügen</translation>
+    </message>
+    <message>
+        <source>Click a flat face in the 3D view to place a plane on it</source>
+        <translation>Ebene Fläche in der 3D-Ansicht anklicken, um dort eine Ebene zu setzen</translation>
+    </message>
+    <message>
+        <source>Switch off if moving the view is slow with very large assemblies</source>
+        <translation>Ausschalten, wenn die Ansicht bei sehr großen Baugruppen langsam reagiert</translation>
+    </message>
+    <message>
+        <source>Remove All Planes</source>
+        <translation>Alle Ebenen entfernen</translation>
+    </message>
+    <message>
+        <source>Face</source>
+        <translation>Fläche</translation>
+    </message>
     <message>
         <source>Switch this plane on or off</source>
         <extracomment>Colour of the cut surfaces when they are not shown in the part colours. Grab a plane's frame within this distance (screen pixels).</extracomment>
@@ -1726,60 +2056,44 @@ Unterstützte Formate:
         <translation>Lage der Ebene</translation>
     </message>
     <message>
-        <source>+ %1 plane</source>
-        <translation>+ %1-Ebene</translation>
+        <source>Add a plane</source>
+        <translation>Ebene hinzufügen</translation>
     </message>
     <message>
-        <source>Add a section plane perpendicular to the %1 axis</source>
-        <translation>Schnittebene senkrecht zur %1-Achse hinzufügen</translation>
+        <source>Three planes is the maximum. Remove one to add another.</source>
+        <translation>Höchstens drei Ebenen. Entfernen Sie eine, um eine neue hinzuzufügen.</translation>
     </message>
     <message>
-        <source>+ From face</source>
-        <translation>+ Aus Fläche</translation>
+        <source>No section planes</source>
+        <translation>Keine Schnittebenen</translation>
     </message>
     <message>
-        <source>Click a flat face in the 3D view to place a plane on it</source>
-        <translation>Ebene Fläche in der 3D-Ansicht anklicken, um dort eine Ebene zu setzen</translation>
+        <source>Add up to three planes to look inside the model. Drag a plane's frame to move it.</source>
+        <translation>Fügen Sie bis zu drei Ebenen hinzu, um ins Modell zu sehen. Ziehen Sie den Rahmen einer Ebene, um sie zu verschieben.</translation>
     </message>
     <message>
-        <source>No section planes. Add up to three planes to look inside the model.</source>
-        <translation>Keine Schnittebenen. Bis zu drei Ebenen hinzufügen, um in das Modell zu sehen.</translation>
-    </message>
-    <message>
-        <source>Show plane frames</source>
+        <source>Show Plane Frames</source>
         <translation>Ebenenrahmen anzeigen</translation>
     </message>
     <message>
-        <source>Fill cut surfaces</source>
+        <source>Fill Cut Surfaces</source>
         <translation>Schnittflächen füllen</translation>
     </message>
     <message>
-        <source>Switch off if moving the view is slow with very large assemblies</source>
-        <translation>Ausschalten, wenn die Ansicht bei sehr großen Baugruppen langsam reagiert</translation>
-    </message>
-    <message>
-        <source>Cut surfaces in part colours</source>
+        <source>Cut Surfaces in Part Colours</source>
         <translation>Schnittflächen in Teilefarben</translation>
     </message>
     <message>
-        <source>Off: all cut surfaces are red, so they stand out</source>
-        <translation>Aus: alle Schnittflächen sind rot und fallen auf</translation>
-    </message>
-    <message>
-        <source>Hatch cut surfaces</source>
+        <source>Hatch Cut Surfaces</source>
         <translation>Schnittflächen schraffieren</translation>
     </message>
     <message>
-        <source>Remove All Planes</source>
-        <translation>Alle Ebenen entfernen</translation>
+        <source>Plane from face</source>
+        <translation>Ebene aus Fläche</translation>
     </message>
     <message>
-        <source>%1: Plane from face</source>
-        <translation>%1: Ebene aus Fläche</translation>
-    </message>
-    <message>
-        <source>%1: %2 plane</source>
-        <translation>%1: %2-Ebene</translation>
+        <source>%1 plane</source>
+        <translation>%1-Ebene</translation>
     </message>
     <message>
         <source>Click a flat face to place a section plane on it (Esc cancels)</source>
@@ -1953,6 +2267,43 @@ Unterstützte Formate:
     </message>
 </context>
 <context>
+    <name>TopBar</name>
+    <message>
+        <source>Menu</source>
+        <translation>Menü</translation>
+    </message>
+    <message>
+        <source>Search commands…</source>
+        <translation>Befehle suchen…</translation>
+    </message>
+    <message>
+        <source>Find any command, panel, setting or recent file (%1)</source>
+        <translation>Jeden Befehl, Bereich, jede Einstellung oder zuletzt geöffnete Datei finden (%1)</translation>
+    </message>
+    <message>
+        <source>Settings (%1)</source>
+        <translation>Einstellungen (%1)</translation>
+    </message>
+</context>
+<context>
+    <name>UnitChip</name>
+    <message>
+        <source>Unit and decimal places for this tab's results</source>
+        <translation>Einheit und Nachkommastellen für die Ergebnisse dieses Tabs</translation>
+    </message>
+    <message>
+        <source>Decimal places</source>
+        <translation>Nachkommastellen</translation>
+    </message>
+</context>
+<context>
+    <name>ValueLabel</name>
+    <message>
+        <source>Click to copy</source>
+        <translation>Zum Kopieren klicken</translation>
+    </message>
+</context>
+<context>
     <name>ViewCube</name>
     <message>
         <source>FRONT</source>
@@ -1982,12 +2333,28 @@ Unterstützte Formate:
 <context>
     <name>WelcomePage</name>
     <message>
-        <source>Drag and drop CAD files here, or use &lt;b&gt;File &amp;gt; Open&lt;/b&gt; (Ctrl+O).&lt;br&gt;Hold &lt;b&gt;Ctrl&lt;/b&gt; while dropping to add the files to the current tab.</source>
-        <translation>CAD-Dateien hierher ziehen oder &lt;b&gt;Datei &amp;gt; Öffnen&lt;/b&gt; (Strg+O) verwenden.&lt;br&gt;Beim Ablegen &lt;b&gt;Strg&lt;/b&gt; gedrückt halten, um die Dateien zum aktuellen Tab hinzuzufügen.</translation>
+        <source>Open</source>
+        <translation>Öffnen</translation>
     </message>
     <message>
-        <source>Supported: STEP, IGES, BREP, STL, OBJ, PLY, 3MF, glTF/GLB, OFF, DXF</source>
-        <translation>Unterstützt: STEP, IGES, BREP, STL, OBJ, PLY, 3MF, glTF/GLB, OFF, DXF</translation>
+        <source>Remove from List</source>
+        <translation>Aus der Liste entfernen</translation>
+    </message>
+    <message>
+        <source>Open, inspect, measure and compare 3D CAD models.</source>
+        <translation>3D-CAD-Modelle öffnen, prüfen, messen und vergleichen.</translation>
+    </message>
+    <message>
+        <source>STEP · IGES · BREP · STL · OBJ · PLY · 3MF · glTF/GLB · OFF · DXF</source>
+        <translation>STEP · IGES · BREP · STL · OBJ · PLY · 3MF · glTF/GLB · OFF · DXF</translation>
+    </message>
+    <message>
+        <source>Recent files</source>
+        <translation>Zuletzt geöffnet</translation>
+    </message>
+    <message>
+        <source>Clear List</source>
+        <translation>Liste leeren</translation>
     </message>
 </context>
 <context>

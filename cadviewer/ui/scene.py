@@ -42,6 +42,7 @@ class Scene(QObject):
     visibilityChanged = Signal()
     selectionChanged = Signal(list)
     documentsChanged = Signal()
+    appearanceChanged = Signal()
 
     def __init__(self, viewer: ViewerWidget, parent: Optional[QObject] = None) -> None:
         super().__init__(parent)
@@ -234,6 +235,7 @@ class Scene(QObject):
     def set_color(self, refs: Iterable[NodeRef], rgb: Optional[RGB]) -> None:
         """Recolour nodes (None = colour from the file)."""
         self.viewer.set_color(self.objects(refs), rgb)
+        self.appearanceChanged.emit()
 
     def set_transparent(self, refs: Iterable[NodeRef], transparent: bool) -> None:
         """Make nodes transparent or opaque."""

@@ -118,7 +118,7 @@ def test_note_follows_exploded_part(window, qtbot, data_dir):
     a = tab.scene.object_for_ref(_ref(tab, "Block_A"))
     after = np.asarray(tab.annotations.anchor(note))
     assert after == pytest.approx(before + np.asarray(a.offset))
-    assert window.annotations_panel.table.topLevelItemCount() == 1
+    assert window.annotations_panel.cards.card_count() == 1
 
 
 def test_annotations_and_views_survive_reopening(window, qtbot, data_dir):
@@ -156,12 +156,12 @@ def test_annotations_and_views_survive_reopening(window, qtbot, data_dir):
     tab = _open(window, qtbot, path, 4)
     assert [a.kind for a in tab.annotations.items] == ["note", "circle"]
     assert tab.annotations.items[0].text == "Inspect this edge"
-    assert window.annotations_panel.table.topLevelItemCount() == 2
+    assert window.annotations_panel.cards.card_count() == 2
     assert tab.measurements.items[0].values["length"] == pytest.approx(40, abs=1e-6)
-    assert window.views_panel.list.count() == 1
+    assert window.views_panel.cards.card_count() == 1
     # reopening starts assembled with everything visible; the saved view brings the state back
     assert tab.explode.state.factor == 0 and not tab.section.planes
-    window.views_panel.list.itemClicked.emit(window.views_panel.list.item(0))  # one click restores
+    window.views_panel.cards.click_card(window.views_panel.cards.cards[0].uid, False)  # one click restores
     assert not tab.scene.is_visible(_ref(tab, "Block_B"))
     assert tab.scene.object_for_ref(_ref(tab, "Pin")).color_override == pytest.approx((1.0, 0.0, 0.0))
     assert len(tab.section.planes) == 1 and tab.section.planes[0].offset == pytest.approx(15.0)
@@ -233,7 +233,7 @@ def test_drag_note_text(window, qtbot, data_dir):
 def test_drag_part_along_x(window, qtbot, data_dir):
     tab = _open(window, qtbot, data_dir / "assembly.step", 4)
     panel = window.explode_panel
-    panel.axis.setCurrentIndex(panel.axis.findData("x"))
+    panel.set_axis("x")
     panel.drag.setChecked(True)
     b = tab.scene.object_for_ref(_ref(tab, "Block_B"))
     grab = _screen(tab, (60, 0, 10))  # front face of Block_B

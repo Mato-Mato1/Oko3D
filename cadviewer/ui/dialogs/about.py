@@ -61,7 +61,7 @@ class AboutDialog(QDialog):
         ideas = self.tr("Ideas by %1").replace("%1", AUTHOR)
         purpose = self.tr("A viewer for open 3D CAD formats. Opened files are never modified.")
         built = self.tr("Built with free, open-source software:")
-        icons = self.tr("Toolbar icons: Tabler Icons (MIT licence).")
+        icons = self.tr("Interface icons: Lucide (ISC licence). Font: Inter (SIL Open Font License).")
         own = self.tr("Free software under the MIT licence: anyone may use, change and share it.")
         text = QLabel(
             f"<h2>{APP_NAME}</h2><p>{version}</p><p><b>{ideas}</b></p><p>{purpose}</p>"

@@ -63,7 +63,7 @@ def test_interference_finds_overlap_and_isolates(window, qtbot, data_dir):
     tab = _open(window, qtbot, data_dir / "assembly.step", 4)
     window.act_interference.trigger()
     panel = window.interference_panel
-    assert window.interference_dock.isVisible()
+    assert window.current_panel() == "interference"
     panel.run_button.click()
     qtbot.waitUntil(
         lambda: tab.interference_results is not None and not panel.runner.running, timeout=120_000
@@ -72,10 +72,10 @@ def test_interference_finds_overlap_and_isolates(window, qtbot, data_dir):
     assert len(overlaps) == 1
     assert {overlaps[0].name_a, overlaps[0].name_b} == {"Block_A", "Block_B"}
     assert overlaps[0].volume == pytest.approx(4000.0, rel=1e-3)
-    assert panel.table.topLevelItemCount() == len(tab.interference_results)
+    assert panel.cards.card_count() == len(tab.interference_results)
 
     row = next(i for i, r in enumerate(tab.interference_results) if r.kind == OVERLAP)
-    panel.table.setCurrentItem(panel.table.topLevelItem(row))
+    panel.cards.click_card(str(row), False)
     qtbot.wait(100)
     visible = {tab.scene.node(r).name for r in tab.scene.all_refs() if tab.scene.is_visible(r)}
     assert "Block_A" in visible and "Block_B" in visible
@@ -99,6 +99,9 @@ def test_bom_material_weight_and_excel(window, qtbot, data_dir):
 
     tab = _open(window, qtbot, data_dir / "assembly.step", 4)
     window.act_bom.trigger()
+    assert window.current_panel() == "bom"
+    qtbot.waitUntil(lambda: window.bom_panel.cards.card_count() == 3, timeout=30_000)
+    window.show_bom()  # the full table from the panel's "…" menu
     dialog = window.bom_dialog
     qtbot.waitUntil(lambda: bool(dialog.rows), timeout=30_000)
     names = {r.name: r for r in dialog.rows}
@@ -123,7 +126,7 @@ def test_bom_material_weight_and_excel(window, qtbot, data_dir):
     # reopen: the material is still there
     window.close_tab(window.tabs.currentIndex())
     tab = _open(window, qtbot, data_dir / "assembly.step", 4)
-    window.act_bom.trigger()
+    window.show_bom()
     qtbot.waitUntil(lambda: bool(window.bom_dialog.rows), timeout=30_000)
     block = next(r for r in window.bom_dialog.rows if r.name == "Block_A")
     assert block.material.key == "steel"

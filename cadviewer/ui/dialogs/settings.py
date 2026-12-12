@@ -4,19 +4,25 @@ from __future__ import annotations
 
 from typing import Optional
 
+from PySide6.QtCore import QSize
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
     QFormLayout,
-    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QListWidgetItem,
     QSpinBox,
+    QStackedWidget,
     QVBoxLayout,
     QWidget,
 )
 
 from cadviewer.core.units import DISPLAY_UNITS
 from cadviewer.ui.i18n import LANGUAGES, translate
+from cadviewer.ui.theme import icon
 from cadviewer.ui.viewer import DISPLAY_MODES, MOUSE_PRESETS
 from cadviewer.utils.settings import Settings
 
@@ -37,10 +43,40 @@ class SettingsDialog(QDialog):
         super().__init__(parent)
         self.settings = settings
         self.setWindowTitle(self.tr("Settings"))
-        layout = QVBoxLayout(self)
+        self.resize(640, 400)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 16)
+        body = QHBoxLayout()
+        body.setSpacing(0)
+        self.categories = QListWidget()
+        self.categories.setObjectName("SettingsCategories")
+        self.categories.setFixedWidth(180)
+        self.categories.setIconSize(QSize(18, 18))
+        self.pages = QStackedWidget()
+        body.addWidget(self.categories)
+        body.addWidget(self.pages, 1)
+        outer.addLayout(body, 1)
+        self.categories.currentRowChanged.connect(self.pages.setCurrentIndex)
 
-        general = QGroupBox(self.tr("General"))
-        form = QFormLayout(general)
+        def page(title: str, role: str) -> QFormLayout:
+            widget = QWidget()
+            column = QVBoxLayout(widget)
+            column.setContentsMargins(24, 20, 24, 8)
+            column.setSpacing(16)
+            heading = QLabel(title)
+            heading.setProperty("role", "title")
+            column.addWidget(heading)
+            form = QFormLayout()
+            form.setHorizontalSpacing(16)
+            form.setVerticalSpacing(12)
+            form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+            column.addLayout(form)
+            column.addStretch(1)
+            self.pages.addWidget(widget)
+            QListWidgetItem(icon(role), title, self.categories)
+            return form
+
+        form = page(self.tr("General"), "settings")
         self.theme = _combo(
             [
                 ("system", self.tr("Follow the operating system")),
@@ -55,10 +91,8 @@ class SettingsDialog(QDialog):
         )
         self.language.setToolTip(self.tr("Takes effect after restarting the program."))
         form.addRow(self.tr("Language:"), self.language)
-        layout.addWidget(general)
 
-        view = QGroupBox(self.tr("3D view"))
-        form = QFormLayout(view)
+        form = page(self.tr("3D view"), "display-shaded")
         self.mouse = _combo(
             [(key, translate("MousePresets", text)) for key, (text, _) in MOUSE_PRESETS.items()],
             settings.get("view/mouse_preset"),
@@ -77,10 +111,8 @@ class SettingsDialog(QDialog):
         }
         self.display_mode = _combo([(m, names[m]) for m in DISPLAY_MODES], settings.get("view/display_mode"))
         form.addRow(self.tr("Display mode:"), self.display_mode)
-        layout.addWidget(view)
 
-        units = QGroupBox(self.tr("Units"))
-        form = QFormLayout(units)
+        form = page(self.tr("Units"), "measure")
         unit_names = {
             "mm": self.tr("Millimetres (mm)"),
             "cm": self.tr("Centimetres (cm)"),
@@ -93,10 +125,8 @@ class SettingsDialog(QDialog):
         self.decimals.setRange(0, 6)
         self.decimals.setValue(int(settings.get("units/decimals")))
         form.addRow(self.tr("Decimal places:"), self.decimals)
-        layout.addWidget(units)
 
-        quality = QGroupBox(self.tr("Import"))
-        form = QFormLayout(quality)
+        form = page(self.tr("Import"), "open")
         self.tessellation = _combo(
             [
                 ("coarse", self.tr("Coarse (fastest)")),
@@ -112,14 +142,16 @@ class SettingsDialog(QDialog):
             )
         )
         form.addRow(self.tr("Display quality:"), self.tessellation)
-        layout.addWidget(quality)
 
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
         )
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setProperty("primary", "true")
         buttons.accepted.connect(self._save)
         buttons.rejected.connect(self.reject)
-        layout.addWidget(buttons)
+        buttons.setContentsMargins(24, 0, 24, 0)
+        outer.addWidget(buttons)
+        self.categories.setCurrentRow(0)
 
     def _save(self) -> None:
         s = self.settings

@@ -1,15 +1,16 @@
-"""Model tree panel: assembly structure with visibility checkboxes and search."""
+"""Model tree panel: assembly structure with search, colour dots and an eye button per row."""
 
 from __future__ import annotations
 
 from typing import Optional
 
 import shiboken6
-from PySide6.QtCore import QPoint, Qt, Signal
-from PySide6.QtGui import QBrush, QPalette
+from PySide6.QtCore import QPoint, QRect, Qt, Signal
+from PySide6.QtGui import QBrush, QColor, QIcon, QPainter, QPalette, QPen, QPixmap
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QHBoxLayout,
+    QHeaderView,
     QLabel,
     QLineEdit,
     QStackedWidget,
@@ -24,8 +25,34 @@ from cadviewer.core.model import NodeKind
 from cadviewer.ui.i18n import kind_name
 from cadviewer.ui.icons import tool_icon
 from cadviewer.ui.scene import NodeRef, Scene
+from cadviewer.ui.shell.widgets import EmptyState
+from cadviewer.ui.theme import icon as theme_icon
+from cadviewer.ui.theme import qcolor
 
 REF_ROLE = Qt.ItemDataRole.UserRole
+NAME_COL, DOT_COL, EYE_COL = 0, 1, 2
+_DOTS: dict[str, QIcon] = {}
+
+
+def _dot_icon(color: str) -> QIcon:
+    """A small filled circle (cached per colour)."""
+    cached = _DOTS.get(color)
+    if cached is None:
+        icon = QIcon()
+        for size, dpr in ((16, 1.0), (32, 2.0)):
+            pm = QPixmap(size, size)
+            pm.fill(Qt.GlobalColor.transparent)
+            painter = QPainter(pm)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(QPen(QColor(0, 0, 0, 60), size / 16))
+            painter.setBrush(QColor(color))
+            r = size * 0.28
+            painter.drawEllipse(QRect(int(size / 2 - r), int(size / 2 - r), int(2 * r), int(2 * r)))
+            painter.end()
+            icon.addPixmap(pm)
+        _DOTS[color] = cached = icon
+    return cached
+
 
 KIND_ICONS = {
     NodeKind.ASSEMBLY: "stack-2",
@@ -53,19 +80,30 @@ class ModelTreeView(QTreeWidget):
         self.scene = scene
         self._items: dict[NodeRef, QTreeWidgetItem] = {}
         self._updating = False
+        self._hover: Optional[QTreeWidgetItem] = None
         self.setHeaderHidden(True)
+        self.setColumnCount(3)
+        header = self.header()
+        header.setStretchLastSection(False)
+        header.setSectionResizeMode(NAME_COL, QHeaderView.ResizeMode.Stretch)
+        for col in (DOT_COL, EYE_COL):
+            header.setSectionResizeMode(col, QHeaderView.ResizeMode.Fixed)
+            header.resizeSection(col, 26)
+        self.setMouseTracking(True)
+        self.setIndentation(16)
         self.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.setUniformRowHeights(True)
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(
             lambda pos: self.contextMenuRequested.emit(self.viewport().mapToGlobal(pos))
         )
-        self.itemChanged.connect(self._on_item_changed)
+        self.itemClicked.connect(self._on_item_clicked)
         self.itemSelectionChanged.connect(self._on_tree_selection)
         self.itemDoubleClicked.connect(lambda *_: self.zoomRequested.emit())
         scene.visibilityChanged.connect(self.refresh_visibility)
         scene.selectionChanged.connect(self._on_scene_selection)
         scene.documentsChanged.connect(self.rebuild)
+        scene.appearanceChanged.connect(self.refresh_colors)
         self.rebuild()
 
     # ------------------------------------------------------------------ building
@@ -86,13 +124,11 @@ class ModelTreeView(QTreeWidget):
 
     def _make_item(self, ref: NodeRef) -> QTreeWidgetItem:
         node = self.scene.node(ref)
-        item = QTreeWidgetItem([node.name or self.tr("(unnamed)")])
+        item = QTreeWidgetItem([node.name or self.tr("(unnamed)"), "", ""])
         item.setData(0, REF_ROLE, ref)
-        item.setFlags(
-            Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsUserCheckable
-        )
-        item.setCheckState(0, Qt.CheckState.Checked)
+        item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
         item.setIcon(0, tool_icon(KIND_ICONS.get(node.kind, "box")))
+        item.setToolTip(EYE_COL, self.tr("Show or hide  (H / Shift+H)"))
         if ref.uid == self.scene.document(ref).root.uid:
             doc = self.scene.document(ref)
             item.setToolTip(0, f"{doc.path}\n{doc.format_name}")
@@ -109,23 +145,88 @@ class ModelTreeView(QTreeWidget):
 
     # ------------------------------------------------------------------ visibility
     def refresh_visibility(self) -> None:
-        """Update checkboxes and grey out nodes hidden by a parent."""
+        """Update eye icons and grey out nodes that are hidden (themselves or by a parent)."""
         self._updating = True
         normal = QBrush(self.palette().color(QPalette.ColorRole.Text))
-        dimmed = QBrush(self.palette().color(QPalette.ColorGroup.Disabled, QPalette.ColorRole.Text))
+        dimmed = QBrush(qcolor("text_disabled"))
         for ref, item in self._items.items():
-            own = self.scene.own_visible(ref)
-            item.setCheckState(0, Qt.CheckState.Checked if own else Qt.CheckState.Unchecked)
-            item.setForeground(0, normal if self.scene.is_visible(ref) else dimmed)
+            item.setForeground(NAME_COL, normal if self.scene.is_visible(ref) else dimmed)
+            self._update_eye(item)
+        self.refresh_colors()
         self._updating = False
 
-    def _on_item_changed(self, item: QTreeWidgetItem, column: int) -> None:
-        if self._updating:
-            return
+    def refresh_colors(self) -> None:
+        """Colour dots of parts and bodies (the colour they have in the 3D view)."""
+        for ref, item in self._items.items():
+            if item.childCount():
+                item.setIcon(DOT_COL, QIcon())
+                continue
+            objs = self.scene.objects([ref])
+            if not objs:
+                continue
+            rgb = objs[0].color_override or objs[0].base_color
+            item.setIcon(DOT_COL, _dot_icon(QColor.fromRgbF(*rgb).name()))
+
+    def _update_eye(self, item: QTreeWidgetItem) -> None:
         ref = item.data(0, REF_ROLE)
-        visible = item.checkState(0) == Qt.CheckState.Checked
-        if self.scene.own_visible(ref) != visible:
-            self.scene.set_visible([ref], visible)
+        own = self.scene.own_visible(ref)
+        if not own:
+            item.setIcon(EYE_COL, theme_icon("hide"))
+        elif item is self._hover:
+            item.setIcon(EYE_COL, theme_icon("show"))
+        else:
+            item.setIcon(EYE_COL, QIcon())
+
+    def toggle_visibility(self, ref: NodeRef) -> None:
+        """Show a hidden node or hide a visible one (the eye button)."""
+        self.scene.set_visible([ref], not self.scene.own_visible(ref))
+
+    def _on_item_clicked(self, item: QTreeWidgetItem, column: int) -> None:
+        if column == EYE_COL:
+            self.toggle_visibility(item.data(0, REF_ROLE))
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802 - Qt name
+        # a click on the eye must not change the selection
+        index = self.indexAt(event.position().toPoint())
+        if index.isValid() and index.column() == EYE_COL and event.button() == Qt.MouseButton.LeftButton:
+            item = self.itemFromIndex(index)
+            if item is not None:
+                self.toggle_visibility(item.data(0, REF_ROLE))
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event) -> None:  # noqa: N802 - Qt name
+        item = self.itemAt(event.position().toPoint())
+        if item is not self._hover:
+            previous, self._hover = self._hover, item
+            for it in (previous, item):
+                if it is not None and shiboken6.isValid(it):
+                    self._update_eye(it)
+        super().mouseMoveEvent(event)
+
+    def leaveEvent(self, event) -> None:  # noqa: N802 - Qt name
+        previous, self._hover = self._hover, None
+        if previous is not None and shiboken6.isValid(previous):
+            self._update_eye(previous)
+        super().leaveEvent(event)
+
+    def drawBranches(self, painter: QPainter, rect, index) -> None:  # noqa: N802 - Qt name
+        """Thin indentation lines for every level, then the expand arrow."""
+        level = 0
+        parent = index.parent()
+        while parent.isValid():
+            level += 1
+            parent = parent.parent()
+        if level:
+            painter.save()
+            painter.setPen(QPen(qcolor("border"), 1))
+            step = self.indentation()
+            for i in range(level):
+                x = rect.left() + i * step + step // 2
+                painter.drawLine(x, rect.top(), x, rect.bottom())
+            painter.restore()
+        super().drawBranches(painter, rect, index)
 
     # ------------------------------------------------------------------ selection
     def selected_refs(self) -> list[NodeRef]:
@@ -206,7 +307,8 @@ class ModelTreePanel(QWidget):
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(4, 4, 4, 4)
+        layout.setContentsMargins(12, 0, 8, 8)
+        layout.setSpacing(8)
         search_row = QHBoxLayout()
         self.search = QLineEdit()
         self.search.setPlaceholderText(self.tr("Search part name…"))
@@ -221,12 +323,15 @@ class ModelTreePanel(QWidget):
         search_row.addWidget(self.search)
         layout.addLayout(search_row)
         self.match_label = QLabel()
+        self.match_label.setProperty("role", "caption")
         self.match_label.setVisible(False)
         layout.addWidget(self.match_label)
         self.stack = QStackedWidget()
-        self.empty = QLabel(self.tr("No model open"))
-        self.empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.empty.setEnabled(False)
+        self.empty = EmptyState(
+            "model",
+            self.tr("No model open"),
+            self.tr("Open a file or drop it on the window to see its parts."),
+        )
         self.stack.addWidget(self.empty)
         layout.addWidget(self.stack)
         self._views: dict[int, ModelTreeView] = {}
@@ -269,9 +374,11 @@ class ModelTreePanel(QWidget):
     def refresh_icons(self) -> None:
         """Redraw icons after the theme changed."""
         self._search_icon.setIcon(tool_icon("search"))
+        self.empty.refresh_icons()
         for view in self._views.values():
             for ref, item in view._items.items():
                 item.setIcon(0, tool_icon(KIND_ICONS.get(view.scene.node(ref).kind, "box")))
+            view.refresh_visibility()
 
     def current_view(self) -> Optional[ModelTreeView]:
         """Tree of the visible tab."""

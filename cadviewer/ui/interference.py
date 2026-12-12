@@ -8,21 +8,17 @@ from typing import Optional
 
 from OCC.Core.AIS import AIS_Shape
 from OCC.Core.Graphic3d import Graphic3d_TOSM_UNLIT
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QDoubleSpinBox,
     QFileDialog,
-    QGridLayout,
     QHBoxLayout,
-    QHeaderView,
     QLabel,
+    QMenu,
     QMessageBox,
     QProgressBar,
     QPushButton,
-    QTreeWidget,
-    QTreeWidgetItem,
-    QVBoxLayout,
     QWidget,
 )
 
@@ -44,6 +40,8 @@ from cadviewer.ui.i18n import current_language, translate
 from cadviewer.ui.jobs import JobRunner
 from cadviewer.ui.measure.presentation import make_line, make_marker
 from cadviewer.ui.scene import NodeRef
+from cadviewer.ui.shell.widgets import CardData, CardList, EmptyState, panel_layout, section_label
+from cadviewer.ui.theme import qcolor
 from cadviewer.ui.viewer import qcolor_to_occ
 
 log = logging.getLogger(__name__)
@@ -97,10 +95,12 @@ class InterferencePanel(QWidget):
     Signals:
         statusMessage(str): text for the status bar.
         resultShown(): a result was shown (the main window refreshes tree and actions).
+        menuAvailable(bool): whether the "…" menu has anything to offer.
     """
 
     statusMessage = Signal(str)
     resultShown = Signal()
+    menuAvailable = Signal(bool)
 
     def __init__(self, parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
@@ -114,72 +114,70 @@ class InterferencePanel(QWidget):
         self.runner.cancelled.connect(self._cancelled)
         self.runner.ended.connect(self._update_buttons)
 
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(4, 4, 4, 4)
+        layout = panel_layout(self)
         info = QLabel(self.tr("Finds all pairs of parts that overlap."))
+        info.setProperty("role", "secondary")
         info.setWordWrap(True)
         layout.addWidget(info)
-        grid = QGridLayout()
         self.touching = QCheckBox(self.tr("Also report parts that touch"))
         self.touching.setChecked(True)
-        self.use_clearance = QCheckBox(self.tr("Also report parts closer than:"))
+        layout.addWidget(self.touching)
+        clear_row = QHBoxLayout()
+        clear_row.setSpacing(8)
+        self.use_clearance = QCheckBox(self.tr("Also report parts closer than"))
         self.clearance = QDoubleSpinBox()
         self.clearance.setDecimals(3)
         self.clearance.setRange(0.001, 1e6)
         self.clearance.setValue(1.0)
-        self.clearance.setEnabled(False)
-        self.use_clearance.toggled.connect(self.clearance.setEnabled)
-        grid.addWidget(self.touching, 0, 0, 1, 2)
-        grid.addWidget(self.use_clearance, 1, 0)
-        grid.addWidget(self.clearance, 1, 1)
-        layout.addLayout(grid)
+        self.clearance.setVisible(False)
+        self.use_clearance.toggled.connect(self.clearance.setVisible)
+        clear_row.addWidget(self.use_clearance)
+        clear_row.addWidget(self.clearance, 1)
+        layout.addLayout(clear_row)
 
         row = QHBoxLayout()
         self.run_button = QPushButton(self.tr("Check"))
+        self.run_button.setProperty("primary", "true")
         self.run_button.setToolTip(self.tr("Start the interference check"))
         self.run_button.clicked.connect(self.run)
         self.cancel_button = QPushButton(self.tr("Cancel"))
         self.cancel_button.clicked.connect(self.runner.cancel)
-        row.addWidget(self.run_button)
+        row.addWidget(self.run_button, 1)
         row.addWidget(self.cancel_button)
         layout.addLayout(row)
         self.progress = QProgressBar()
         self.progress.setTextVisible(False)
-        self.progress.setMaximumHeight(14)
+        self.progress.setMaximumHeight(6)
         self.progress.hide()
         layout.addWidget(self.progress)
         self.status = QLabel()
+        self.status.setProperty("role", "secondary")
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
 
-        self.table = QTreeWidget()
-        self.table.setRootIsDecorated(False)
-        self.table.setAlternatingRowColors(True)
-        self.table.itemSelectionChanged.connect(self._selection_changed)
-        layout.addWidget(self.table, 1)
-        row = QHBoxLayout()
+        top = QHBoxLayout()
+        self.results_label = section_label(self.tr("Results"))
+        top.addWidget(self.results_label, 1)
         self.show_all_button = QPushButton(self.tr("Show All Parts"))
+        self.show_all_button.setProperty("flat", "true")
         self.show_all_button.setToolTip(self.tr("Leave the result view and show every part again"))
         self.show_all_button.clicked.connect(lambda: self.clear_highlight())
-        self.export_button = QPushButton(self.tr("Export CSV…"))
-        self.export_button.clicked.connect(lambda: self.export_csv())
-        row.addWidget(self.show_all_button)
-        row.addWidget(self.export_button)
-        layout.addLayout(row)
+        top.addWidget(self.show_all_button)
+        layout.addLayout(top)
+        self.empty_hint = self.tr("Click Check to find parts that overlap. Click a result to see it in red.")
+        empty = EmptyState("interference", self.tr("No results yet"), self.empty_hint)
+        self.cards = CardList(empty, editable=False, has_visibility=False, deletable=False)
+        self.cards.clicked.connect(lambda uid: self.show_result(int(uid)))
+        layout.addWidget(self.cards, 1)
+        self.menu = QMenu(self)
+        self.act_show_all = self.menu.addAction(self.tr("Show All Parts"), lambda: self.clear_highlight())
+        self.act_export = self.menu.addAction(self.tr("Export CSV…"), lambda: self.export_csv())
         self._set_headers()
         self._update_buttons()
 
     # ------------------------------------------------------------------ state
     def _set_headers(self) -> None:
-        self.table.setHeaderLabels(
-            [
-                self.tr("Part A"),
-                self.tr("Part B"),
-                self.tr("Type"),
-                self.tr("Overlap volume (%1³)").replace("%1", self.unit),
-                self.tr("Min. distance (%1)").replace("%1", self.unit),
-            ]
-        )
+        """Nothing to do: results are cards with their unit in the text."""
 
     def set_units(self, unit: str, decimals: int) -> None:
         """Display unit and decimals (the clearance value is converted)."""
@@ -210,11 +208,16 @@ class InterferencePanel(QWidget):
         running = self.runner.running
         has_tab = self.tab is not None and bool(self.tab.documents)
         self.run_button.setEnabled(has_tab and not running)
-        self.cancel_button.setEnabled(running)
+        self.run_button.setVisible(not running)
+        self.cancel_button.setVisible(running)
         self.progress.setVisible(running)
         results = self.tab.interference_results if self.tab is not None else None
-        self.export_button.setEnabled(bool(results))
-        self.show_all_button.setEnabled(bool(self.tab is not None and self.tab.interference_overlay))
+        showing = bool(self.tab is not None and self.tab.interference_overlay)
+        self.show_all_button.setVisible(showing)
+        self.act_show_all.setVisible(showing)
+        self.act_export.setVisible(bool(results))
+        self.results_label.setVisible(bool(results))
+        self.menuAvailable.emit(bool(results) or showing)
 
     def kind_names(self) -> dict[str, str]:
         """Translated result types."""
@@ -263,7 +266,7 @@ class InterferencePanel(QWidget):
         if not results:
             text = self.tr("No interference found.")
         else:
-            text = self.tr("%1 overlap(s), %2 other result(s). Click a row to see it.")
+            text = self.tr("%1 overlap(s), %2 other result(s). Click a result to see it.")
             text = text.replace("%1", str(overlaps)).replace("%2", str(len(results) - overlaps))
         self.status.setText(text)
         self.statusMessage.emit(text)
@@ -280,36 +283,37 @@ class InterferencePanel(QWidget):
 
     # ------------------------------------------------------------------ results
     def _fill(self) -> None:
-        self.table.blockSignals(True)
-        self.table.clear()
         results = self.tab.interference_results if self.tab is not None else None
         names = self.kind_names()
+        colors = {OVERLAP: qcolor("danger").name()}
+        cards = []
         for index, r in enumerate(results or []):
             volume, distance = result_values(r, self.unit)
-            item = QTreeWidgetItem(
-                [
-                    r.name_a,
-                    r.name_b,
-                    names.get(r.kind, r.kind),
-                    "" if volume is None else format_number(volume, self.decimals),
-                    "" if distance is None else format_number(distance, self.decimals),
-                ]
+            if volume is not None:
+                value = f"{format_number(volume, self.decimals)} {self.unit}³"
+            elif distance is not None:
+                value = f"{format_number(distance, self.decimals)} {self.unit}"
+            else:
+                value = ""
+            color = colors.get(r.kind, qcolor("measure").name() if distance else qcolor("text2").name())
+            title = f"{r.name_a}  ↔  {r.name_b}"
+            cards.append(CardData(str(index), title, value, names.get(r.kind, r.kind), True, color, title))
+        self.cards.set_items(cards)
+        if not results:
+            self.cards.empty.set_text(
+                self.tr("No interference found") if results is not None else self.tr("No results yet"),
+                self.tr("No parts overlap.")
+                if results is not None
+                else self.tr(
+                    "Click Check to find parts that overlap. Click a result to see the overlap in red."
+                ),
             )
-            item.setData(0, Qt.ItemDataRole.UserRole, index)
-            for col in (3, 4):
-                item.setTextAlignment(col, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-            if r.kind == OVERLAP:
-                item.setForeground(2, Qt.GlobalColor.red)
-            self.table.addTopLevelItem(item)
-        header = self.table.header()
-        header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-        self.table.blockSignals(False)
         self._update_buttons()
 
-    def _selection_changed(self) -> None:
-        items = self.table.selectedItems()
-        if items and self.tab is not None and self.tab.interference_results:
-            self.show_result(items[0].data(0, Qt.ItemDataRole.UserRole))
+    def refresh_icons(self) -> None:
+        """Re-create icons (after a theme change)."""
+        self.cards.refresh_icons()
+        self._fill()
 
     def show_result(self, index: int) -> None:
         """Isolate the two parts of a result and show the overlap in red."""
@@ -345,9 +349,7 @@ class InterferencePanel(QWidget):
             tab.interference_pair = []
         if show_all and had:
             tab.scene.show_all()
-            self.table.blockSignals(True)
-            self.table.clearSelection()
-            self.table.blockSignals(False)
+            self.cards.select([])
             self.resultShown.emit()
         self._update_buttons()
 
