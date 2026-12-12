@@ -1,13 +1,17 @@
-"""The sidecar file ``<model file>.cadview.json`` next to a model.
+"""The sidecar file ``<model file>.oko3d.json`` next to a model.
 
 It keeps what the user added to a model (annotations, measurements, saved views,
 the unit chosen for mesh files) so that it is there again when the model is
 opened the next time. The model file itself is never modified.
 
-The sidecar is named after the full file name, e.g. ``bracket.step.cadview.json``,
+The sidecar is named after the full file name, e.g. ``bracket.step.oko3d.json``,
 so that ``bracket.step`` and ``bracket.stl`` in the same folder do not share one.
 If the model's folder is read-only, the file goes to a fallback folder in the
 user's application data instead.
+
+Sidecars written before the program was renamed (``<model file>.cadview.json``) are
+still read when no new one exists. The next save writes the new name; the old file
+is left untouched.
 """
 
 from __future__ import annotations
@@ -21,12 +25,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
+from cadviewer.app_info import APP_ID, LEGACY_SIDECAR_SUFFIX, SIDECAR_SUFFIX
 from cadviewer.core.measure import Measurement
 
 log = logging.getLogger(__name__)
 
-SUFFIX = ".cadview.json"
-FORMAT = "cadviewer-sidecar"
+SUFFIX = SIDECAR_SUFFIX
+FORMAT = f"{APP_ID}-sidecar"
+#: Suffix and format tag of sidecars written under the program's earlier name.
+LEGACY_SUFFIX = LEGACY_SIDECAR_SUFFIX
+LEGACY_FORMAT = "cadviewer-sidecar"
 FORMAT_VERSION = 1
 
 ANNOTATION_KINDS = ("note", "arrow", "circle", "highlight")
@@ -201,8 +209,8 @@ class SidecarData:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "SidecarData":
         """Read a sidecar dictionary; damaged entries are skipped and counted."""
-        if data.get("format") != FORMAT:
-            raise ValueError("not a CAD Viewer sidecar file")
+        if data.get("format") not in (FORMAT, LEGACY_FORMAT):
+            raise ValueError("not a sidecar file of this program")
         result = cls(model=str(data.get("model", "")), mesh_units=str(data.get("mesh_units", "")))
         materials = data.get("materials") or {}
         if isinstance(materials, dict):
@@ -227,23 +235,40 @@ class SidecarData:
         return result
 
 
-def sidecar_path(model_path: Path) -> Path:
-    """``<folder>/<file name>.cadview.json``."""
-    return model_path.with_name(model_path.name + SUFFIX)
+def sidecar_path(model_path: Path, suffix: str = SUFFIX) -> Path:
+    """``<folder>/<file name>.oko3d.json``."""
+    return model_path.with_name(model_path.name + suffix)
 
 
-def fallback_path(model_path: Path, fallback_dir: Path) -> Path:
+def fallback_path(model_path: Path, fallback_dir: Path, suffix: str = SUFFIX) -> Path:
     """Sidecar location in the app-data folder for models in read-only folders."""
     digest = hashlib.sha1(str(model_path.resolve()).lower().encode("utf-8")).hexdigest()[:16]
-    return fallback_dir / f"{model_path.name}.{digest}{SUFFIX}"
+    return fallback_dir / f"{model_path.name}.{digest}{suffix}"
+
+
+def _candidates(model_path: Path, fallback_dir: Optional[Path], suffix: str) -> list[Path]:
+    paths = [sidecar_path(model_path, suffix)]
+    if fallback_dir is not None:
+        paths.append(fallback_path(model_path, fallback_dir, suffix))
+    return paths
+
+
+def legacy_sidecars(model_path: Path, fallback_dir: Optional[Path] = None) -> list[Path]:
+    """Existing sidecars written under the program's earlier name (``.cadview.json``)."""
+    return [p for p in _candidates(model_path, fallback_dir, LEGACY_SUFFIX) if p.is_file()]
 
 
 def find_sidecar(model_path: Path, fallback_dir: Optional[Path] = None) -> Optional[Path]:
-    """The existing sidecar of a model: next to it, else in the fallback folder."""
-    candidates = [sidecar_path(model_path)]
-    if fallback_dir is not None:
-        candidates.append(fallback_path(model_path, fallback_dir))
-    return next((p for p in candidates if p.is_file()), None)
+    """The existing sidecar of a model: next to it, else in the fallback folder.
+
+    A sidecar with the current name wins; an old ``.cadview.json`` is used only
+    when there is none.
+    """
+    for suffix in (SUFFIX, LEGACY_SUFFIX):
+        found = next((p for p in _candidates(model_path, fallback_dir, suffix) if p.is_file()), None)
+        if found is not None:
+            return found
+    return None
 
 
 def load_sidecar(model_path: Path, fallback_dir: Optional[Path] = None) -> Optional[SidecarData]:
@@ -272,10 +297,11 @@ def save_sidecar(model_path: Path, data: SidecarData, fallback_dir: Optional[Pat
     the fallback folder is used.
     """
     data.model = model_path.name
-    targets = [sidecar_path(model_path)]
-    if fallback_dir is not None:
-        targets.append(fallback_path(model_path, fallback_dir))
-    if data.is_empty:
+    targets = _candidates(model_path, fallback_dir, SUFFIX)
+    # An old-name sidecar is never changed or deleted. If one exists, even an empty
+    # result is written under the new name, so that the old content does not come
+    # back the next time the model is opened.
+    if data.is_empty and not legacy_sidecars(model_path, fallback_dir):
         for target in targets:
             try:
                 target.unlink(missing_ok=True)

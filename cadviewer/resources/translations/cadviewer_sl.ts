@@ -32,6 +32,10 @@
         <translation>Prosta programska oprema pod licenco MIT: vsakdo jo sme uporabljati, spreminjati in deliti.</translation>
     </message>
     <message>
+        <source>Renamed from %1 to %2.</source>
+        <translation>Preimenovano iz %1 v %2.</translation>
+    </message>
+    <message>
         <source>Licences…</source>
         <translation>Licence…</translation>
     </message>
@@ -2832,6 +2836,13 @@ Podprti formati:
     <message>
         <source>Clear List</source>
         <translation>Počisti seznam</translation>
+    </message>
+</context>
+<context>
+    <name>app_info</name>
+    <message>
+        <source>3D CAD viewer for measuring, inspecting and comparing models</source>
+        <translation>3D CAD pregledovalnik za merjenje, pregledovanje in primerjanje modelov</translation>
     </message>
 </context>
 <context>

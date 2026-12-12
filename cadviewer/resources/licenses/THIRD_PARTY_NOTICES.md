@@ -1,6 +1,6 @@
-# Third-party software in CAD Viewer
+# Third-party software in Oko3D
 
-CAD Viewer is built with the free, open-source components listed below. Each keeps its
+Oko3D is built with the free, open-source components listed below. Each keeps its
 own licence; the full licence texts are in the `texts` folder next to this file. The
 complete list of packages in the build environment is in `PACKAGES.txt`.
 

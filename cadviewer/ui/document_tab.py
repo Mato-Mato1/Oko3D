@@ -3,7 +3,7 @@
 The tab owns everything that belongs to the models shown in it: measurements,
 section planes, the exploded view, annotations and saved views. Measurements,
 annotations and saved views are stored in the sidecar file of the tab's first
-model (``<model file>.cadview.json``) and loaded again when it is reopened.
+model (``<model file>.oko3d.json``) and loaded again when it is reopened.
 """
 
 from __future__ import annotations

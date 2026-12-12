@@ -32,6 +32,10 @@
         <translation>Freie Software unter der MIT-Lizenz: Jeder darf sie nutzen, ändern und weitergeben.</translation>
     </message>
     <message>
+        <source>Renamed from %1 to %2.</source>
+        <translation>Umbenannt von %1 in %2.</translation>
+    </message>
+    <message>
         <source>Licences…</source>
         <translation>Lizenzen…</translation>
     </message>
@@ -2832,6 +2836,13 @@ Unterstützte Formate:
     <message>
         <source>Clear List</source>
         <translation>Liste leeren</translation>
+    </message>
+</context>
+<context>
+    <name>app_info</name>
+    <message>
+        <source>3D CAD viewer for measuring, inspecting and comparing models</source>
+        <translation>3D-CAD-Viewer zum Messen, Prüfen und Vergleichen von Modellen</translation>
     </message>
 </context>
 <context>

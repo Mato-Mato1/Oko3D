@@ -9,4 +9,4 @@ dist/
 .venv/
 .idea/
 .vscode/
-*.cadview.json.bak
+*.oko3d.json.bak

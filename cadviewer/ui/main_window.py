@@ -74,7 +74,7 @@ log = logging.getLogger(__name__)
 
 
 class MainWindow(QMainWindow):
-    """The CAD Viewer main window."""
+    """The main window."""
 
     def __init__(self, settings: Optional[Settings] = None) -> None:
         super().__init__()

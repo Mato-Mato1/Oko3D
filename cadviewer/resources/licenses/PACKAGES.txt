@@ -1,4 +1,4 @@
-Packages in the environment this copy of CAD Viewer was built from
+Packages in the environment this copy of Oko3D was built from
 (name, version, licence). Not every package is part of the installed program.
 
 _openmp_mutex              4.5             BSD-3-Clause

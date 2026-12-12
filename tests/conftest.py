@@ -41,7 +41,7 @@ def source_data_dir() -> Path:
 def data_dir(source_data_dir, tmp_path) -> Path:
     """A private copy of the test models for each test.
 
-    The program writes ``.cadview.json`` files next to opened models; with a copy
+    The program writes ``.oko3d.json`` files next to opened models; with a copy
     the tests neither leave files in tests/data nor see each other's annotations.
     """
     target = tmp_path / "data"

@@ -364,7 +364,10 @@ def write_bom_xlsx(
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter
 
+    from cadviewer.app_info import APP_NAME, APP_VERSION
+
     wb = Workbook()
+    wb.properties.creator = f"{APP_NAME} {APP_VERSION}"
     ws = wb.active
     ws.title = sheet_name[:31] or "BOM"
     row0 = 1

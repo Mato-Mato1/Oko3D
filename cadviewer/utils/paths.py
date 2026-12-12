@@ -43,7 +43,9 @@ def app_data_dir() -> Path:
 
     location = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)
     if not location:  # pragma: no cover - very unusual systems
-        location = str(Path.home() / ".cadviewer")
+        from cadviewer.app_info import APP_ID
+
+        location = str(Path.home() / f".{APP_ID}")
     path = Path(location)
     path.mkdir(parents=True, exist_ok=True)
     return path

@@ -104,7 +104,9 @@ def test_bom_export_csv_and_xlsx(assembly, tmp_path):
     write_bom_xlsx(xlsx, headers, table, title="assembly.step", total_label="Total", total_weight_kg=0.26)
     from openpyxl import load_workbook
 
-    ws = load_workbook(xlsx).active
+    book = load_workbook(xlsx)
+    assert book.properties.creator.startswith("Oko3D ")
+    ws = book.active
     assert ws.cell(row=1, column=1).value == "assembly.step"
     assert ws.cell(row=3, column=2).value == "Part name"
     assert ws.cell(row=4, column=2).value == "Block_A"
@@ -283,3 +285,19 @@ def test_batch_never_overwrites_inputs(tmp_path):
     assert batch_target(src, tmp_path, ".step").name == "a_step.step"
     used = {(tmp_path / "a.stl").resolve()}
     assert batch_target(src, tmp_path, ".stl", used).name == "a_step.stl"
+
+
+@pytest.mark.parametrize("ext", [".step", ".iges", ".gltf", ".glb", ".3mf"])
+def test_exports_name_the_program(assembly, tmp_path, ext):
+    """STEP/IGES headers and glTF/3MF metadata name Oko3D as the program that wrote them."""
+    import zipfile
+
+    from cadviewer.app_info import APP_NAME, APP_VERSION
+
+    path = export_model(ExportSource.from_document(assembly), tmp_path / f"out{ext}", ExportOptions())
+    if ext == ".3mf":
+        with zipfile.ZipFile(path) as z:
+            data = b"".join(z.read(n) for n in z.namelist())
+    else:
+        data = path.read_bytes()
+    assert f"{APP_NAME} {APP_VERSION}".encode() in data

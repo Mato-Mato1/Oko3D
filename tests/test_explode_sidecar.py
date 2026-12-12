@@ -188,3 +188,46 @@ def test_read_only_folder_uses_fallback(tmp_path, monkeypatch):
     monkeypatch.undo()
     assert find_sidecar(model, fallback) == path
     assert load_sidecar(model, fallback).annotations[0].text == "Check this hole"
+
+
+def _legacy_copy(model, data):
+    """Writes ``data`` as a sidecar of the program's earlier name (CAD Viewer)."""
+    from cadviewer.core.sidecar import LEGACY_FORMAT, LEGACY_SUFFIX
+
+    content = data.to_dict()
+    content["format"] = LEGACY_FORMAT
+    old = sidecar_path(model, LEGACY_SUFFIX)
+    old.write_text(json.dumps(content), encoding="utf-8")
+    return old
+
+
+def test_new_sidecar_name():
+    from pathlib import Path
+
+    assert sidecar_path(Path("/x/part.step")).name == "part.step.oko3d.json"
+
+
+def test_old_sidecar_is_read_and_saved_under_the_new_name(tmp_path):
+    model = tmp_path / "part.step"
+    model.write_bytes(b"x")
+    old = _legacy_copy(model, _sample_data())
+    old_text = old.read_text(encoding="utf-8")
+    assert old.name == "part.step.cadview.json"
+    back = load_sidecar(model)
+    assert back is not None and back.annotations[0].text == "Check this hole"
+    back.annotations[0].text = "Changed"
+    path = save_sidecar(model, back)
+    assert path == tmp_path / "part.step.oko3d.json"
+    assert old.read_text(encoding="utf-8") == old_text  # the old file is kept unchanged
+    assert find_sidecar(model) == path  # the new file wins from now on
+    assert load_sidecar(model).annotations[0].text == "Changed"
+
+
+def test_emptied_old_sidecar_does_not_come_back(tmp_path):
+    model = tmp_path / "part.step"
+    model.write_bytes(b"x")
+    old = _legacy_copy(model, _sample_data())
+    save_sidecar(model, SidecarData())  # the user deleted everything
+    assert old.exists()
+    back = load_sidecar(model)
+    assert back is not None and back.is_empty

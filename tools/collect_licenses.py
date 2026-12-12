@@ -75,7 +75,7 @@ def write_package_list() -> None:
     rows.sort(key=lambda r: r[0].lower())
     width = max(len(r[0]) for r in rows) + 2
     lines = [
-        "Packages in the environment this copy of CAD Viewer was built from",
+        "Packages in the environment this copy of Oko3D was built from",
         "(name, version, licence). Not every package is part of the installed program.",
         "",
     ]

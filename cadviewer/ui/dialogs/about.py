@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Optional
 
 from PySide6 import __version__ as pyside_version
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QCoreApplication, Qt
 from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from cadviewer.app_info import APP_NAME, APP_VERSION, AUTHOR
+from cadviewer.app_info import APP_NAME, APP_TAGLINE, APP_VERSION, AUTHOR, LEGACY_APP_NAME
 from cadviewer.ui.icons import app_pixmap
 from cadviewer.utils.paths import package_resources, resource_root
 
@@ -63,9 +63,12 @@ class AboutDialog(QDialog):
         built = self.tr("Built with free, open-source software:")
         icons = self.tr("Interface icons: Lucide (ISC licence). Font: Inter (SIL Open Font License).")
         own = self.tr("Free software under the MIT licence: anyone may use, change and share it.")
+        tagline = QCoreApplication.translate("app_info", APP_TAGLINE)
+        renamed = self.tr("Renamed from %1 to %2.").replace("%1", LEGACY_APP_NAME).replace("%2", APP_NAME)
         text = QLabel(
-            f"<h2>{APP_NAME}</h2><p>{version}</p><p><b>{ideas}</b></p><p>{purpose}</p>"
+            f"<h2>{APP_NAME}</h2><p>{tagline}</p><p>{version}</p><p><b>{ideas}</b></p><p>{purpose}</p>"
             f"<p>{built}</p><table>{libs}</table><p>{icons}</p><p>{own}</p>"
+            f"<p style='color:gray'>{renamed}</p>"
         )
         text.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         text.setWordWrap(True)
@@ -102,7 +105,7 @@ class LicencesDialog(QDialog):
         layout = QHBoxLayout(self)
         self.list = QListWidget()
         for f in self._files:
-            self.list.addItem("CAD Viewer (MIT)" if f.name == "LICENSE" else f.stem.replace("_", " "))
+            self.list.addItem(f"{APP_NAME} (MIT)" if f.name == "LICENSE" else f.stem.replace("_", " "))
         self.list.setMaximumWidth(220)
         self.view = QTextBrowser()
         self.view.setOpenExternalLinks(True)

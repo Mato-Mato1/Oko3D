@@ -22,6 +22,7 @@ from typing import Iterable, Optional
 
 import numpy as np
 
+from cadviewer.app_info import APP_NAME, APP_VERSION
 from cadviewer.core import geometry
 from cadviewer.core.i18n import QT_TRANSLATE_NOOP, Text
 from cadviewer.core.io.base import (
@@ -121,6 +122,11 @@ def _scaled(shape, unit: str):
     trsf = gp_Trsf()
     trsf.SetScale(gp_Pnt(0, 0, 0), 1.0 / factor)
     return BRepBuilderAPI_Transform(shape, trsf, True).Shape()
+
+
+def creator() -> str:
+    """Name written into exported files as the program that made them ("Oko3D 0.7.0")."""
+    return f"{APP_NAME} {APP_VERSION}"
 
 
 def _write_error(path: Path, details: str) -> ModelExportError:
@@ -245,6 +251,12 @@ class StepExporter(_XcafExporter):
         writer.SetNameMode(True)
         if not writer.Transfer(doc, STEPControl_AsIs):
             raise _write_error(path, "transfer failed")
+        from OCC.Core.APIHeaderSection import APIHeaderSection_MakeHeader
+        from OCC.Core.TCollection import TCollection_HAsciiString
+
+        header = APIHeaderSection_MakeHeader(writer.ChangeWriter().Model())
+        header.SetOriginatingSystem(TCollection_HAsciiString(creator()))
+        header.SetName(TCollection_HAsciiString(path.name))
         if writer.Write(str(path)) != IFSelect_RetDone:
             raise _write_error(path, "write failed")
 
@@ -270,6 +282,13 @@ class IgesExporter(_XcafExporter):
         writer.SetNameMode(True)
         if not writer.Transfer(doc):
             raise _write_error(path, "transfer failed")
+        from OCC.Core.TCollection import TCollection_HAsciiString
+
+        model = writer.Model()
+        section = model.GlobalSection()
+        section.SetSendName(TCollection_HAsciiString(creator()))  # product ID of the sender
+        section.SetFileName(TCollection_HAsciiString(path.name))
+        model.SetGlobalSection(section)
         if not writer.Write(str(path)):
             raise _write_error(path, "write failed")
 
@@ -377,19 +396,31 @@ class MeshExporter(Exporter):
                 for mesh in meshes:
                     scene.add_geometry(mesh, node_name=mesh.metadata["name"], geom_name=mesh.metadata["name"])
                 if self.file_type == "gltf":
-                    files = trimesh.exchange.gltf.export_gltf(scene, embed_buffers=True)
+                    files = trimesh.exchange.gltf.export_gltf(
+                        scene, embed_buffers=True, tree_postprocessor=_gltf_generator
+                    )
                     data = next(v for k, v in files.items() if k.endswith(".gltf"))
                     path.write_bytes(data)
+                elif self.file_type == "glb":
+                    path.write_bytes(
+                        trimesh.exchange.gltf.export_glb(scene, tree_postprocessor=_gltf_generator)
+                    )
                 elif self.file_type == "obj":
                     merged = trimesh.util.concatenate(meshes) if len(meshes) > 1 else meshes[0]
                     text = trimesh.exchange.obj.export_obj(merged, include_color=True, include_normals=False)
                     path.write_text(text, encoding="utf-8")
                 else:
+                    scene.metadata["Application"] = creator()  # 3MF core metadata
                     data = scene.export(file_type=self.file_type)
                     path.write_bytes(data if isinstance(data, bytes) else data.encode("utf-8"))
         except OSError as exc:
             raise _write_error(path, exc.strerror or str(exc)) from exc
         progress(1.0, "")
+
+
+def _gltf_generator(tree: dict) -> None:
+    """Names this program as the glTF file's generator."""
+    tree.setdefault("asset", {})["generator"] = creator()
 
 
 def mesh_exporters() -> list[MeshExporter]:

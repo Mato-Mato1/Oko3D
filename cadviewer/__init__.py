@@ -1,1 +1,1 @@
-"""CAD Viewer: a viewer for open 3D CAD formats."""
+"""Oko3D: 3D CAD viewer for measuring, inspecting and comparing models."""

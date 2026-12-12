@@ -248,6 +248,6 @@ def test_about_and_licences(window):
     names = [lic.list.item(i).text() for i in range(lic.list.count())]
     assert "THIRD PARTY NOTICES" in names and "LGPL-3.0" in names
     assert "LucideIcons-ISC" in names and "Inter-OFL-1.1" in names
-    assert names[0] == "CAD Viewer (MIT)" and "MIT License" in lic.view.toPlainText()
+    assert names[0] == "Oko3D (MIT)" and "MIT License" in lic.view.toPlainText()
     lic.list.setCurrentRow(names.index("THIRD PARTY NOTICES"))
     assert "Open CASCADE" in lic.view.toPlainText()

@@ -85,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
     from PySide6.QtCore import QCoreApplication, Qt, QTimer
     from PySide6.QtWidgets import QApplication
 
-    from cadviewer.app_info import APP_NAME, APP_VERSION, ORG_DOMAIN, ORG_NAME
+    from cadviewer.app_info import APP_NAME, APP_VERSION, LEGACY_APP_NAME, ORG_DOMAIN, ORG_NAME
 
     QCoreApplication.setOrganizationName(ORG_NAME)
     if ORG_DOMAIN:
@@ -97,8 +97,11 @@ def main(argv: list[str] | None = None) -> int:
 
     from cadviewer.ui.i18n import install_translators
     from cadviewer.ui.theme import apply_theme
+    from cadviewer.utils.migration import migrate_legacy_data
     from cadviewer.utils.settings import Settings
 
+    # First start after the rename from "CAD Viewer": carry over settings and data once.
+    migration = migrate_legacy_data()
     startup_settings = Settings()
     apply_theme(app, startup_settings.get("ui/theme"))
     install_translators(app, startup_settings.get("ui/language"))
@@ -118,6 +121,13 @@ def main(argv: list[str] | None = None) -> int:
     from cadviewer.utils.paths import log_dir
 
     setup_logging(log_dir())
+    if migration.ran and (migration.settings or migration.files):
+        log.info(
+            "Carried over %d settings and %d data files from %s",
+            migration.settings,
+            migration.files,
+            LEGACY_APP_NAME,
+        )
     # A crash inside a native library (Qt, OpenCASCADE) bypasses the Python error
     # handling; faulthandler still writes where it happened into crash.log.
     try:

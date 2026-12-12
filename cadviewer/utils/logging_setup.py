@@ -7,9 +7,9 @@ import logging.handlers
 import sys
 from pathlib import Path
 
-from cadviewer.app_info import APP_NAME, APP_VERSION
+from cadviewer.app_info import APP_ID, APP_NAME, APP_VERSION
 
-LOG_FILE_NAME = "cadviewer.log"
+LOG_FILE_NAME = f"{APP_ID}.log"
 
 
 def setup_logging(log_folder: Path, level: int = logging.INFO) -> Path:
