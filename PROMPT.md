@@ -21,7 +21,8 @@ installed with a normal installer and started from a desktop icon.
 - Initialise a git repository and make one commit per milestone.
 
 ## Project location and existing files
-- Project folder: `%USERPROFILE%\Documents\Oko3D`
+- Project folder: the folder this repository is cloned or unpacked into
+  (for example `%USERPROFILE%\Documents\Oko3D`)
 - Create all code, scripts, tests and build output inside this folder.
 - The app icon is finished and already in the folder. Do NOT create or change icons.
 
@@ -35,7 +36,7 @@ installed with a normal installer and started from a desktop icon.
 
 Target folder structure:
 ```
-20261211 CAD Viewer\
+Oko3D\
   PROMPT.md                 this prompt
   README.md                 beginner-friendly install, build and usage guide
   environment.yml           conda environment

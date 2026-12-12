@@ -78,6 +78,12 @@ OpenCASCADE (the CAD geometry engine) installs reliably only this way.
 
 ## 2. Create the Oko3D environment (once)
 
+First get the source code: on the GitHub page click **Code > Download ZIP** and unpack
+it, or run `git clone https://github.com/Mato-Mato1/3D.git`. Put the folder where you
+like; the examples below use `Documents\Oko3D` in your user folder
+(`%USERPROFILE%\Documents\Oko3D`). If you chose another place, use that path in the
+`cd` commands instead.
+
 In Anaconda Prompt, go to the project folder and create the environment. This
 downloads about 1 GB and takes 5–15 minutes:
 
