@@ -1,0 +1,65 @@
+# Publishes a release on the Releases page with the installers of a finished
+# "Build Oko3D" run, so the files are not built a second time.
+# Start it by hand: Actions > Publish release > Run workflow, and enter the
+# number of the build run (from its address: .../actions/runs/<number>) and the
+# version tag. The release notes are taken from docs/release-notes/<tag>.md.
+name: Publish release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Number of the successful Build Oko3D run"
+        required: true
+      tag:
+        description: "Version tag, for example v1.0.0"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ inputs.run_id }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Download the installers of the build run
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: dist
+          merge-multiple: true
+
+      - name: Check the files
+        run: |
+          ls -l dist
+          for f in Oko3D_Setup.exe Oko3D.dmg Oko3D.AppImage; do
+            test -s "dist/$f" || { echo "::error::dist/$f is missing in run $RUN_ID"; exit 1; }
+          done
+
+      - name: Create the release
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .head_sha)
+          notes="docs/release-notes/$TAG.md"
+          test -f "$notes" || { echo "::error::$notes is missing"; exit 1; }
+          cp "$notes" notes.md
+          {
+            echo
+            echo "## SHA-256 checksums"
+            echo
+            echo '```'
+            (cd dist && sha256sum Oko3D_Setup.exe Oko3D.dmg Oko3D.AppImage)
+            echo '```'
+            echo
+            echo "Built by run [$RUN_ID]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN_ID) from commit $sha."
+          } >> notes.md
+          gh release create "$TAG" dist/Oko3D_Setup.exe dist/Oko3D.dmg dist/Oko3D.AppImage \
+            --target "$sha" --title "Oko3D ${TAG#v}" --notes-file notes.md
