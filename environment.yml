@@ -1,8 +1,8 @@
-# Conda environment for CAD Viewer.
+# Conda environment for Oko3D.
 #   conda env create -f environment.yml
-#   conda activate cadviewer
+#   conda activate oko3d
 # pythonocc-core (OpenCASCADE) installs reliably only from conda-forge.
-name: cadviewer
+name: oko3d
 channels:
   - conda-forge
 dependencies:
