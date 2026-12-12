@@ -7,7 +7,7 @@ import logging.handlers
 import sys
 from pathlib import Path
 
-from cadviewer.app_info import APP_NAME, VERSION
+from cadviewer.app_info import APP_NAME, APP_VERSION
 
 LOG_FILE_NAME = "cadviewer.log"
 
@@ -34,7 +34,7 @@ def setup_logging(log_folder: Path, level: int = logging.INFO) -> Path:
     logging.getLogger(__name__).info(
         "%s %s starting (Python %s) from %s",
         APP_NAME,
-        VERSION,
+        APP_VERSION,
         sys.version.split()[0],
         Path(__file__).resolve().parents[2],
     )

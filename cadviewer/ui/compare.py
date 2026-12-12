@@ -49,7 +49,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from cadviewer.app_info import APP_NAME, VERSION
+from cadviewer.app_info import APP_NAME, APP_VERSION
 from cadviewer.core import geometry
 from cadviewer.core.compare import (
     AUTO,
@@ -1393,7 +1393,7 @@ class ComparePanel(QWidget):
         report.footer = (
             self.tr("Created with %1 %2. A: %3  B: %4")
             .replace("%1", APP_NAME)
-            .replace("%2", VERSION)
+            .replace("%2", APP_VERSION)
             .replace("%3", state.paths[0])
             .replace("%4", state.paths[1])
         )
@@ -1447,7 +1447,7 @@ def write_pdf(report: Report, path: Path) -> None:
     writer.setPageSize(QPageSize(QPageSize.PageSizeId.A4))
     writer.setResolution(150)
     writer.setTitle(report.title)
-    writer.setCreator(f"{APP_NAME} {VERSION}")
+    writer.setCreator(f"{APP_NAME} {APP_VERSION}")
     doc.setPageSize(_page_size(writer))
     doc.print_(writer)
     del writer

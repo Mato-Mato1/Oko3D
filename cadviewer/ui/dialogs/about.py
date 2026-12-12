@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from cadviewer.app_info import APP_NAME, AUTHOR, VERSION
+from cadviewer.app_info import APP_NAME, APP_VERSION, AUTHOR
 from cadviewer.ui.icons import app_pixmap
 from cadviewer.utils.paths import package_resources, resource_root
 
@@ -57,7 +57,7 @@ class AboutDialog(QDialog):
         icon.setAlignment(Qt.AlignmentFlag.AlignTop)
         top.addWidget(icon)
         libs = "".join(f"<tr><td>{n}</td><td>&nbsp;{v}</td></tr>" for n, v in library_versions())
-        version = self.tr("Version %1").replace("%1", VERSION)
+        version = self.tr("Version %1").replace("%1", APP_VERSION)
         ideas = self.tr("Ideas by %1").replace("%1", AUTHOR)
         purpose = self.tr("A viewer for open 3D CAD formats. Opened files are never modified.")
         built = self.tr("Built with free, open-source software:")

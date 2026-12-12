@@ -22,9 +22,9 @@ def _set_windows_app_id() -> None:
         try:
             import ctypes
 
-            from cadviewer.app_info import APP_ID, VERSION
+            from cadviewer.app_info import APP_USER_MODEL_ID
 
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(f"{APP_ID}.{VERSION}")
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_USER_MODEL_ID)
         except Exception:
             pass
 
@@ -35,7 +35,7 @@ def _make_splash(app):
     from PySide6.QtGui import QColor, QFont, QPainter, QPixmap
     from PySide6.QtWidgets import QSplashScreen
 
-    from cadviewer.app_info import APP_NAME, VERSION
+    from cadviewer.app_info import APP_NAME, APP_VERSION
     from cadviewer.ui.icons import app_pixmap
 
     width, height = 440, 300
@@ -64,7 +64,7 @@ def _make_splash(app):
     painter.drawText(
         QRect(0, 228, width, 24),
         Qt.AlignmentFlag.AlignCenter,
-        QCoreApplication.translate("main", "Version %1").replace("%1", VERSION),
+        QCoreApplication.translate("main", "Version %1").replace("%1", APP_VERSION),
     )
     painter.end()
     splash = QSplashScreen(pix)
@@ -85,12 +85,15 @@ def main(argv: list[str] | None = None) -> int:
     from PySide6.QtCore import QCoreApplication, Qt, QTimer
     from PySide6.QtWidgets import QApplication
 
-    from cadviewer.app_info import APP_NAME, ORGANIZATION, VERSION
+    from cadviewer.app_info import APP_NAME, APP_VERSION, ORG_DOMAIN, ORG_NAME
 
-    QCoreApplication.setOrganizationName(ORGANIZATION)
+    QCoreApplication.setOrganizationName(ORG_NAME)
+    if ORG_DOMAIN:
+        QCoreApplication.setOrganizationDomain(ORG_DOMAIN)
     QCoreApplication.setApplicationName(APP_NAME)
-    QCoreApplication.setApplicationVersion(VERSION)
+    QCoreApplication.setApplicationVersion(APP_VERSION)
     app = QApplication(argv)
+    QApplication.setApplicationDisplayName(APP_NAME)
 
     from cadviewer.ui.i18n import install_translators
     from cadviewer.ui.theme import apply_theme
