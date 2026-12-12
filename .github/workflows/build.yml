@@ -1,0 +1,89 @@
+# Builds Oko3D for Windows, macOS and Linux on GitHub's computers.
+#
+# Optional: only needed if the project is kept on GitHub. Start it by hand
+# (Actions > Build Oko3D > Run workflow) or by pushing a tag such as v1.0.0.
+# The icon files must be in the repository (assets/icon/oko3d.ico, .icns, .png).
+# The finished files are attached to the run as "artifacts".
+name: Build Oko3D
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    name: Oko3D ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows installer
+            os: windows-latest
+            artifact: Oko3D-Windows
+            files: dist/Oko3D_Setup.exe
+          - name: macOS app
+            os: macos-latest
+            artifact: Oko3D-macOS
+            files: dist/Oko3D.dmg
+          - name: Linux AppImage
+            os: ubuntu-22.04
+            artifact: Oko3D-Linux
+            files: dist/Oko3D.AppImage
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash -el {0}   # a login shell, so the conda environment is active
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up the oko3d conda environment
+        uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          environment-file: environment.yml
+          activate-environment: oko3d
+
+      - name: Install Linux system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libopengl0 libegl1 libxkbcommon-x11-0 libxcb-cursor0 \
+            libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 xvfb
+
+      - name: Run the tests
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run -a python -m pytest -q
+          else
+            python -m pytest -q
+          fi
+
+      - name: Install Inno Setup
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+          }
+
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd /C CALL {0}
+        run: |
+          CALL conda activate oko3d
+          CALL build_windows.bat
+
+      - name: Build (macOS)
+        if: runner.os == 'macOS'
+        run: ./build_macos.sh
+
+      - name: Build (Linux)
+        if: runner.os == 'Linux'
+        run: ./build_linux.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error

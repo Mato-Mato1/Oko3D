@@ -1326,6 +1326,30 @@
         <translation>Iz&amp;hod</translation>
     </message>
     <message>
+        <source>Save &amp;Screenshot…</source>
+        <translation>Shrani &amp;posnetek zaslona…</translation>
+    </message>
+    <message>
+        <source>Save the current view as a PNG image</source>
+        <translation>Shrani trenutni pogled kot sliko PNG</translation>
+    </message>
+    <message>
+        <source>&amp;Print View…</source>
+        <translation>Na&amp;tisni pogled…</translation>
+    </message>
+    <message>
+        <source>Print the current view with a title block</source>
+        <translation>Natisni trenutni pogled z glavo risbe</translation>
+    </message>
+    <message>
+        <source>Export View as P&amp;DF…</source>
+        <translation>Izvozi pogled kot P&amp;DF…</translation>
+    </message>
+    <message>
+        <source>Save the current view with a title block as a PDF file</source>
+        <translation>Shrani trenutni pogled z glavo risbe kot datoteko PDF</translation>
+    </message>
+    <message>
         <source>Full &amp;BOM Table…</source>
         <translation>Celotna &amp;kosovnica…</translation>
     </message>
@@ -1886,6 +1910,46 @@ Podprti formati:
     <message>
         <source>File units set to %1</source>
         <translation>Enota datoteke nastavljena na %1</translation>
+    </message>
+    <message>
+        <source>Save Screenshot</source>
+        <translation>Shrani posnetek zaslona</translation>
+    </message>
+    <message>
+        <source>PNG images (*.png)</source>
+        <translation>Slike PNG (*.png)</translation>
+    </message>
+    <message>
+        <source>The image could not be saved.</source>
+        <translation>Slike ni bilo mogoče shraniti.</translation>
+    </message>
+    <message>
+        <source>Screenshot saved: %1</source>
+        <translation>Posnetek zaslona shranjen: %1</translation>
+    </message>
+    <message>
+        <source>Print View</source>
+        <translation>Natisni pogled</translation>
+    </message>
+    <message>
+        <source>Sent to the printer.</source>
+        <translation>Poslano tiskalniku.</translation>
+    </message>
+    <message>
+        <source>Export View as PDF</source>
+        <translation>Izvozi pogled kot PDF</translation>
+    </message>
+    <message>
+        <source>PDF files (*.pdf)</source>
+        <translation>Datoteke PDF (*.pdf)</translation>
+    </message>
+    <message>
+        <source>The PDF file could not be written.</source>
+        <translation>Datoteke PDF ni bilo mogoče zapisati.</translation>
+    </message>
+    <message>
+        <source>PDF saved: %1</source>
+        <translation>PDF shranjen: %1</translation>
     </message>
     <message>
         <source>Export</source>
@@ -2491,6 +2555,25 @@ Podprti formati:
     <message>
         <source>Delete…</source>
         <translation>Izbriši…</translation>
+    </message>
+</context>
+<context>
+    <name>ScreenshotDialog</name>
+    <message>
+        <source>Save Screenshot</source>
+        <translation>Shrani posnetek zaslona</translation>
+    </message>
+    <message>
+        <source>Saves the 3D view as a PNG image in the size it has on the screen.</source>
+        <translation>Shrani 3D-pogled kot sliko PNG v velikosti, ki jo ima na zaslonu.</translation>
+    </message>
+    <message>
+        <source>Transparent background</source>
+        <translation>Prozorno ozadje</translation>
+    </message>
+    <message>
+        <source>Leave out the background, for example to place the picture in a document</source>
+        <translation>Izpusti ozadje, na primer za vstavljanje slike v dokument</translation>
     </message>
 </context>
 <context>
@@ -3222,6 +3305,37 @@ Podrobnosti: {details}</translation>
     <message>
         <source>Loading 3D engine…</source>
         <translation>Nalaganje 3D-pogona…</translation>
+    </message>
+</context>
+<context>
+    <name>print</name>
+    <message>
+        <source>Not to scale (perspective view)</source>
+        <translation>Ni v merilu (perspektivni pogled)</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Naslov</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Datoteka</translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation>Merilo</translation>
+    </message>
+    <message>
+        <source>Created with</source>
+        <translation>Ustvarjeno s</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Datum</translation>
+    </message>
+    <message>
+        <source>Units</source>
+        <translation>Enote</translation>
     </message>
 </context>
 <context>

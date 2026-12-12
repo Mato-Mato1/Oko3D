@@ -24,6 +24,7 @@ from OCC.Core.AIS import (
     AIS_WireFrame,
 )
 from OCC.Core.Aspect import (
+    Aspect_GFM_NONE,
     Aspect_GFM_VER,
     Aspect_ScrollDelta,
     Aspect_TOL_SOLID,
@@ -80,7 +81,7 @@ from OCC.Core.V3d import (
     V3d_Zpos,
 )
 from PySide6.QtCore import QCoreApplication, QPoint, QPointF, Qt, QTimer, Signal
-from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent, QWheelEvent
+from PySide6.QtGui import QDragEnterEvent, QDropEvent, QImage, QMouseEvent, QWheelEvent
 from PySide6.QtWidgets import QWidget
 
 from oko3d.core.i18n import QT_TRANSLATE_NOOP
@@ -151,6 +152,28 @@ MOUSE_PRESETS: dict[str, tuple[str, dict[int, int]]] = {
         },
     ),
 }
+
+
+def _matte(on_black: QImage, on_white: QImage) -> QImage:
+    """Image with alpha from two renders of the same view on black and on white."""
+    import numpy as np
+
+    def pixels(image: QImage) -> np.ndarray:
+        image = image.convertToFormat(QImage.Format.Format_RGB32)
+        h, w = image.height(), image.width()
+        data = np.frombuffer(image.constBits(), np.uint8, count=image.bytesPerLine() * h)
+        return data.reshape(h, image.bytesPerLine())[:, : w * 4].reshape(h, w, 4)[..., :3].astype(np.float32)
+
+    black, white = pixels(on_black), pixels(on_white)
+    # On black a pixel shows alpha*colour, on white alpha*colour + (1 - alpha)*255.
+    alpha = np.clip(1.0 - (white - black).mean(axis=2) / 255.0, 0.0, 1.0)
+    colour = np.where(alpha[..., None] > 1e-3, black / np.maximum(alpha[..., None], 1e-3), 0.0)
+    h, w = alpha.shape
+    out = np.empty((h, w, 4), np.uint8)  # B, G, R, A in memory (QImage ARGB32)
+    out[..., :3] = np.clip(colour, 0, 255).round().astype(np.uint8)
+    out[..., 3] = (alpha * 255).round().astype(np.uint8)
+    image = QImage(out.tobytes(), w, h, w * 4, QImage.Format.Format_ARGB32)
+    return image.copy()  # own the pixel data
 
 
 def qcolor_to_occ(rgb: RGB) -> Quantity_Color:
@@ -878,11 +901,21 @@ class ViewerWidget(QWidget):
             gestures.Bind(key, gesture)
 
     def set_dark_background(self, dark: bool) -> None:
-        """Use the dark or light background gradient."""
+        """Use the dark or light background gradient (and matching edge lines)."""
+        changed = dark != self._dark
         self._dark = dark
         if self.initialized:
             self._apply_background()
+            if changed:
+                self._restyle_objects()
             self.redraw()
+
+    def _restyle_objects(self) -> None:
+        """Re-apply the display mode, which also sets the edge colour for the theme."""
+        for obj in self._objects:
+            self._apply_display_mode(obj)
+            if not self._suspended:
+                self._display.Context.Redisplay(obj.ais, False)
 
     def _apply_background(self) -> None:
         from oko3d.ui.theme import hex_to_rgb
@@ -1313,6 +1346,78 @@ class ViewerWidget(QWidget):
             ctx.SetDisplayMode(ais, AIS_Shaded, False)
             transparent = mode == "transparent" or obj.transparent
             ctx.SetTransparency(ais, 0.6 if transparent else 0.0, False)
+
+    def capture(self, background: str = "view", hide_view_cube: bool = True) -> Optional[QImage]:
+        """The current view as an image in device pixels (None before the view exists).
+
+        Args:
+            background: ``"view"`` (as on screen), ``"white"`` (for printing) or
+                ``"transparent"`` (alpha channel; the view is rendered once on black
+                and once on white, and the difference gives each pixel's opacity).
+            hide_view_cube: Leave the view cube out of the picture.
+        """
+        if not self.initialized:
+            return None
+        ctx, view = self._display.Context, self._display.View
+        cube = self._view_cube if hide_view_cube else None
+        if cube is not None:
+            ctx.Erase(cube, False)
+        dark_edges = background == "white" and self._dark  # light edges vanish on paper
+        if dark_edges:
+            self._dark = False
+            self._restyle_objects()
+        try:
+            if background == "transparent":
+                on_black = self._dump((0.0, 0.0, 0.0))
+                on_white = self._dump((1.0, 1.0, 1.0))
+                image = _matte(on_black, on_white) if not on_black.isNull() else None
+            elif background == "white":
+                image = self._dump((1.0, 1.0, 1.0))
+            else:
+                image = self._dump(None)
+        finally:
+            if dark_edges:
+                self._dark = True
+                self._restyle_objects()
+            self._apply_background()
+            if cube is not None:
+                ctx.Display(cube, False)
+            view.Redraw()
+        return None if image is None or image.isNull() else image
+
+    def _dump(self, solid: Optional[RGB]) -> QImage:
+        """Render the view (on a solid background colour if given) into a QImage."""
+        import os
+        import tempfile
+
+        view = self._display.View
+        if solid is not None:
+            color = qcolor_to_occ(solid)
+            view.SetBgGradientColors(color, color, Aspect_GFM_NONE, False)
+            view.SetBackgroundColor(color)
+        view.Redraw()
+        fd, path = tempfile.mkstemp(prefix="oko3d_view_", suffix=".png")
+        os.close(fd)
+        try:
+            image = QImage(path) if view.Dump(path) else QImage()
+        finally:
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+        return image.convertToFormat(QImage.Format.Format_RGB32) if not image.isNull() else image
+
+    def view_width_mm(self) -> Optional[float]:
+        """Width of the visible area in model millimetres; None for a perspective view.
+
+        Used for the scale note of printouts: in a perspective view, sizes on paper
+        depend on the distance, so there is no single scale.
+        """
+        if not self.initialized or not self._display.View.Camera().IsOrthographic():
+            return None
+        size = self._display.View.Size()
+        width = size[0] if isinstance(size, (tuple, list)) else float(size)
+        return float(width) if width > 0 else None
 
     def screenshot(self, path: str) -> bool:
         """Save the current view as an image file."""

@@ -86,6 +86,9 @@ ICONS: dict[str, str] = {
     "table": "table-2",
     "options": "sliders-horizontal",
     "image": "image",
+    "camera": "camera",
+    "printer": "printer",
+    "file-down": "file-down",
     "history": "history",
     # tree
     "assembly": "layers",

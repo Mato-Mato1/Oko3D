@@ -17,6 +17,7 @@ from PySide6.QtGui import (
     QGuiApplication,
     QImage,
     QKeySequence,
+    QPageLayout,
 )
 from PySide6.QtWidgets import (
     QApplication,
@@ -173,6 +174,27 @@ class MainWindow(QMainWindow):
             "Ctrl+E",
             "file-export",
             self.tr("Save the model or the selected parts in another format"),
+        )
+        self.act_screenshot = self._action(
+            self.tr("Save &Screenshot…"),
+            self.screenshot_dialog,
+            "Ctrl+Shift+S",
+            "camera",
+            self.tr("Save the current view as a PNG image"),
+        )
+        self.act_print = self._action(
+            self.tr("&Print View…"),
+            self.print_view,
+            QKeySequence.StandardKey.Print,
+            "printer",
+            self.tr("Print the current view with a title block"),
+        )
+        self.act_view_pdf = self._action(
+            self.tr("Export View as P&DF…"),
+            self.export_view_pdf,
+            None,
+            "file-down",
+            self.tr("Save the current view with a title block as a PDF file"),
         )
         self.act_batch = self._action(
             self.tr("&Batch Conversion…"),
@@ -461,6 +483,10 @@ class MainWindow(QMainWindow):
         file_menu.addSeparator()
         file_menu.addAction(self.act_export)
         file_menu.addAction(self.act_batch)
+        file_menu.addSeparator()
+        file_menu.addAction(self.act_screenshot)
+        file_menu.addAction(self.act_print)
+        file_menu.addAction(self.act_view_pdf)
         file_menu.addSeparator()
         file_menu.addAction(self.act_close_tab)
         file_menu.addSeparator()
@@ -1041,6 +1067,9 @@ class MainWindow(QMainWindow):
         self.act_export.setEnabled(
             has_tab and bool(self.current_tab().documents) and self._export_job is None
         )
+        has_model = has_tab and bool(self.current_tab().documents)
+        for act in (self.act_screenshot, self.act_print, self.act_view_pdf):
+            act.setEnabled(has_model)
         self.act_export_measurements.setEnabled(
             bool(self.current_tab() and self.current_tab().measurements.items)
         )
@@ -1483,6 +1512,118 @@ class MainWindow(QMainWindow):
             self.bom_dialog.set_units(unit, decimals)
         for tab in self._all_tabs():
             tab.measurements.set_units(unit, decimals)
+
+    # ------------------------------------------------------------------ screenshot, print, PDF
+    def _title_block(self, tab: DocumentTab):
+        from oko3d.ui.print_view import TitleBlock
+
+        document = tab.documents[0]
+        return TitleBlock(
+            title=tab.title(),
+            file=str(document.path),
+            units=self.settings.get("units/length"),
+            model_width_mm=tab.viewer.view_width_mm(),
+        )
+
+    def _ask_save_path(self, title: str, key: str, suggested_name: str, file_filter: str) -> Optional[Path]:
+        tab = self.current_tab()
+        folder = self.settings.get(key, "") or (
+            str(tab.documents[0].path.parent) if tab else str(Path.home())
+        )
+        path, _ = QFileDialog.getSaveFileName(self, title, str(Path(folder) / suggested_name), file_filter)
+        if not path:
+            return None
+        self.settings.set(key, str(Path(path).parent))
+        return Path(path)
+
+    def screenshot_dialog(self) -> None:
+        """File > Save Screenshot: the current view as PNG, optionally transparent."""
+        from oko3d.ui.dialogs.screenshot import ScreenshotDialog
+
+        tab = self.current_tab()
+        if tab is None or not tab.documents:
+            return
+        dialog = ScreenshotDialog(bool(self.settings.get("screenshot/transparent", False)), self)
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+        transparent = dialog.transparent
+        self.settings.set("screenshot/transparent", transparent)
+        path = self._ask_save_path(
+            self.tr("Save Screenshot"),
+            "screenshot/folder",
+            tab.documents[0].path.stem + ".png",
+            self.tr("PNG images (*.png)"),
+        )
+        if path is None:
+            return
+        if path.suffix.lower() != ".png":
+            path = path.with_suffix(".png")
+        image = tab.viewer.capture("transparent" if transparent else "view")
+        if image is None or not image.save(str(path), "PNG"):
+            QMessageBox.warning(self, self.tr("Save Screenshot"), self.tr("The image could not be saved."))
+            return
+        log.info("Saved screenshot %s", path)
+        self.notify(self.tr("Screenshot saved: %1").replace("%1", path.name), "success")
+
+    def print_view(self) -> None:
+        """File > Print View: the current view with a title block on a printer."""
+        from PySide6.QtPrintSupport import QPrintDialog, QPrinter
+
+        from oko3d.ui.print_view import print_page
+
+        tab = self.current_tab()
+        if tab is None or not tab.documents:
+            return
+        block = self._title_block(tab)
+        image = tab.viewer.capture("white")
+        if image is None:
+            return
+        printer = QPrinter(QPrinter.PrinterMode.HighResolution)
+        printer.setPageOrientation(QPageLayout.Orientation.Landscape)
+        printer.setDocName(block.title)
+        dialog = QPrintDialog(printer, self)
+        dialog.setWindowTitle(self.tr("Print View"))
+        if dialog.exec() != QPrintDialog.DialogCode.Accepted:
+            return
+        print_page(printer, image, block)
+        log.info("Printed %s", block.title)
+        self.notify(self.tr("Sent to the printer."), "success")
+
+    def export_view_pdf(self, path: Optional[Path] = None) -> Optional[Path]:
+        """File > Export View as PDF: the page that Print View would print, as a PDF file."""
+        from oko3d.ui.print_view import write_pdf
+
+        tab = self.current_tab()
+        if tab is None or not tab.documents:
+            return None
+        if path is None:
+            path = self._ask_save_path(
+                self.tr("Export View as PDF"),
+                "print/folder",
+                tab.documents[0].path.stem + ".pdf",
+                self.tr("PDF files (*.pdf)"),
+            )
+            if path is None:
+                return None
+        if path.suffix.lower() != ".pdf":
+            path = path.with_suffix(".pdf")
+        block = self._title_block(tab)
+        image = tab.viewer.capture("white")
+        if image is None:
+            return None
+        try:
+            write_pdf(path, image, block)
+        except OSError as exc:
+            QMessageBox.warning(self, self.tr("Export View as PDF"), str(exc))
+            return None
+        if not path.exists():
+            QMessageBox.warning(
+                self, self.tr("Export View as PDF"), self.tr("The PDF file could not be written.")
+            )
+            return None
+        log.info("Exported view as PDF %s", path)
+        self.notify(self.tr("PDF saved: %1").replace("%1", path.name), "success")
+        return path
 
     # ------------------------------------------------------------------ BOM, interference, export
     _export_job: Optional[JobRunner] = None

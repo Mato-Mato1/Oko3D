@@ -117,3 +117,28 @@ def test_app_icon_is_used_when_present(monkeypatch, tmp_path, qtbot):
         assert not icons.app_pixmap(32).isNull()
     finally:
         icons.app_icon.cache_clear()
+
+
+def test_macos_file_open_event_reaches_the_window(qapp):
+    """Finder double-click: QFileOpenEvent before and after the window exists."""
+    from PySide6.QtCore import QCoreApplication
+    from PySide6.QtGui import QFileOpenEvent
+
+    from oko3d.main import _file_open_catcher
+
+    catcher = _file_open_catcher(qapp)
+    try:
+        QCoreApplication.sendEvent(qapp, QFileOpenEvent("/models/early.step"))
+
+        class Window:
+            opened: list = []
+
+            def open_files(self, files):
+                self.opened.extend(files)
+
+        window = Window()
+        catcher.connect(window)
+        QCoreApplication.sendEvent(qapp, QFileOpenEvent("/models/late.stl"))
+        assert window.opened == ["/models/early.step", "/models/late.stl"]
+    finally:
+        qapp.removeEventFilter(catcher)

@@ -72,6 +72,41 @@ def _make_splash(app):
     return splash
 
 
+def _file_open_catcher(app):
+    """Collects files that macOS asks the program to open (Finder double-click).
+
+    macOS does not pass such files on the command line but sends a "file open" event,
+    which can arrive before the main window exists. The returned object keeps them
+    until :meth:`connect` hands them, and every later one, to the window.
+    """
+    from PySide6.QtCore import QEvent, QObject
+
+    class FileOpenCatcher(QObject):
+        def __init__(self) -> None:
+            super().__init__(app)
+            self.pending: list[str] = []
+            self.window = None
+
+        def connect(self, window) -> None:
+            self.window = window
+            if self.pending:
+                files, self.pending = self.pending, []
+                window.open_files(files)
+
+        def eventFilter(self, obj, event) -> bool:  # noqa: N802 - Qt method name
+            if event.type() == QEvent.Type.FileOpen and event.file():
+                if self.window is None:
+                    self.pending.append(event.file())
+                else:
+                    self.window.open_files([event.file()])
+                return True
+            return False
+
+    catcher = FileOpenCatcher()
+    app.installEventFilter(catcher)
+    return catcher
+
+
 def files_from_args(argv: list[str]) -> list[str]:
     """File paths passed on the command line (options starting with '-' are ignored)."""
     return [a for a in argv[1:] if not a.startswith("-") and Path(a).exists()]
@@ -109,6 +144,7 @@ def main(argv: list[str] | None = None) -> int:
     from oko3d.ui.icons import app_icon
 
     app.setWindowIcon(app_icon())
+    file_open = _file_open_catcher(app)
     splash = _make_splash(app)
     splash.show()
     splash.showMessage(
@@ -170,6 +206,7 @@ def main(argv: list[str] | None = None) -> int:
     window = MainWindow()
     window.show()
     splash.finish(window)
+    file_open.connect(window)
 
     files = files_from_args(argv)
     if files:

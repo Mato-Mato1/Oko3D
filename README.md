@@ -18,11 +18,50 @@ files you open.
 Built only with free, open-source software: Python, Qt (PySide6), OpenCASCADE
 (pythonocc-core), trimesh, numpy, scipy, ezdxf, manifold3d and openpyxl. Interface icons: Lucide (ISC); interface font: Inter (SIL OFL 1.1).
 
-> **Status:** milestones 1 to 5 of 7 are finished (main window, 3D view, opening
-> files, model tree, show/hide, properties, themes, measuring, section view, exploded
-> view, annotations, saved views, bill of materials, interference check, export and
-> batch conversion). The remaining features (comparison, installer) are added
-> milestone by milestone. See [PROMPT.md](PROMPT.md) for the full plan.
+> **Status:** version 1.0.0, all 7 milestones of [PROMPT.md](PROMPT.md) are finished.
+
+---
+
+## Installing Oko3D
+
+**Most people only need this section.** Sections 1 to 4 are for building Oko3D yourself.
+
+### Windows 10 and 11
+1. Double-click **`Oko3D_Setup.exe`**.
+2. If Windows shows "Windows protected your PC" (the installer has no paid code-signing
+   certificate), click **More info**, then **Run anyway**.
+3. Follow the steps. You can choose the folder (default `C:\Program Files\Oko3D`), a
+   desktop shortcut, and whether STEP, STP, IGES, IGS, BREP, STL, OBJ, PLY, 3MF, glTF,
+   GLB and DXF files open with Oko3D by double-click.
+4. Start Oko3D from the desktop icon or the Start menu.
+
+Windows 10 and 11 may still ask once which program should open a file type ("How do
+you want to open this file?"): choose **Oko3D** and tick "Always use this app".
+
+**Updating:** run the newer `Oko3D_Setup.exe`; it replaces the old version, and your
+settings stay. **Uninstalling:** Windows **Settings > Apps > Installed apps > Oko3D >
+Uninstall**. This removes the program, its shortcuts and its file associations. Your
+settings and the `.oko3d.json` notes next to your models are kept.
+
+### macOS 12 or newer
+1. Open **`Oko3D.dmg`** and drag **Oko3D** onto the **Applications** folder.
+2. The first start shows a warning ("Oko3D cannot be opened because Apple cannot check
+   it for malicious software"), because the app is not signed with a paid Apple
+   developer certificate. To open it anyway:
+   * **Right-click** (or Ctrl-click) Oko3D in Applications, choose **Open**, then
+     **Open** again; or
+   * open **System Settings > Privacy & Security**, scroll down and click
+     **Open Anyway** next to the message about Oko3D.
+
+   This is needed only once.
+
+### Linux (Ubuntu 22.04 or newer)
+1. Save **`Oko3D.AppImage`**, for example in your home folder.
+2. Make it executable: right-click > **Properties > Permissions > Allow executing file
+   as program**, or in a terminal: `chmod +x Oko3D.AppImage`.
+3. Double-click it to start. If nothing happens, run it from a terminal to see the
+   message. Ubuntu 22.04 and newer may need `sudo apt install libfuse2` for AppImages,
+   and minimal systems `sudo apt install libopengl0 libegl1 libxcb-cursor0`.
 
 ---
 
@@ -66,7 +105,58 @@ You can also pass files to open directly:
 python -m oko3d tests\data\assembly.step tests\data\cube.stl
 ```
 
-## 4. Using Oko3D
+## 4. Building the installers
+
+The installers are built from the source on the system they are for: the Windows
+installer on Windows, the macOS app on a Mac, the AppImage on Linux. Each build takes
+5 to 15 minutes. The icon files must be in `assets\icon` (`oko3d.ico`, `oko3d.icns`,
+`oko3d.png`; files still named `cadviewer.*` are renamed automatically).
+
+### Windows: `dist\Oko3D_Setup.exe`
+1. Install **Inno Setup 6** (free) from <https://jrsoftware.org/isdl.php> with the
+   default options.
+2. In Anaconda Prompt:
+
+   ```bat
+   cd "%USERPROFILE%\Documents\Oko3D"
+   conda activate oko3d
+   build_windows.bat
+   ```
+
+3. At the end it prints where the installer is: `dist\Oko3D_Setup.exe`.
+
+The script checks the environment, the icons and Inno Setup, builds the program folder
+`dist\Oko3D` with PyInstaller (`oko3d.spec`) and then the installer with Inno Setup
+(`installer\oko3d.iss`). `dist\Oko3D\Oko3D.exe` also runs without installing, which is
+handy for a quick test.
+
+### macOS: `dist/Oko3D.dmg`
+On a Mac with Miniconda and the `oko3d` environment (sections 1 and 2):
+
+```bash
+conda activate oko3d
+./build_macos.sh
+```
+
+The app is built for the Mac's own processor (Apple silicon or Intel).
+
+### Linux: `dist/Oko3D.AppImage`
+On Linux with Miniconda and the `oko3d` environment:
+
+```bash
+conda activate oko3d
+./build_linux.sh
+```
+
+The first run downloads `appimagetool` from GitHub into `build/`.
+
+### All three on GitHub (optional)
+If the project is kept in a GitHub repository (with the icon files), the workflow in
+`.github/workflows/build.yml` builds all three on GitHub's computers: open
+**Actions > Build Oko3D > Run workflow**, or push a tag such as `v1.0.0`. The results
+can be downloaded from the finished run ("Artifacts").
+
+## 5. Using Oko3D
 
 ### The window at a glance
 ```
@@ -338,6 +428,25 @@ a line per file and a summary of successes and failures. If two input files woul
 the same output name (for example `part.step` and `part.stl` to STL), the second one is
 named `part_stl.stl`. Input files are never overwritten.
 
+### Screenshots, printing and PDF
+All three are in the **☰ > File** menu and use the current view as you see it,
+including measurement labels, annotations, section planes and the exploded state.
+
+* **Save Screenshot…** (Ctrl+Shift+S) saves the 3D view as a PNG image in the size it has
+  on the screen. Tick **Transparent background** to leave out the background, for
+  example to put the picture into a document or a presentation.
+* **Print View…** (Ctrl+P) prints the view on an A4 page (landscape) with a thin frame
+  and a **title block**: title (file name), file path, scale, date, units and "Created
+  with Oko3D". The printer dialog lets you choose the printer, paper and orientation.
+* **Export View as PDF…** saves exactly that page as a PDF file.
+
+Printed pages use a white background and dark edges, so they print well. **Scale:** in
+the orthographic view (the default) the title block states the scale of the drawing,
+e.g. "1 : 2.5" (1 mm on paper is 2.5 mm on the model). It is calculated for the printed
+page, so a printer that shrinks the page to fit changes it. In the perspective view
+(P) near parts are drawn larger than far ones, so the page says
+"Not to scale (perspective view)".
+
 ### Saved with the model: the `.oko3d.json` file
 Annotations, measurements, saved views, BOM materials and the unit chosen for a mesh file are saved
 automatically in a small file next to the model, named after the full file name, for
@@ -346,7 +455,7 @@ example `bracket.step.oko3d.json`. (The full name is used so that `bracket.step`
 again, everything is back. **The model file itself is never changed.**
 
 * If the model's folder is read-only, the file is kept in the app-data folder instead
-  (`sidecars` sub-folder, see section 8).
+  (`sidecars` sub-folder, see section 9).
 * Deleting all annotations, measurements and views also deletes the file.
 * Files from before the rename (`bracket.step.cadview.json`) are still read. The next
   time something is saved, a new `bracket.step.oko3d.json` is written; the old file is
@@ -369,7 +478,7 @@ are drawn; applies to files opened afterwards). The theme can also be switched f
 command palette (Ctrl+K, type "theme"). Window size, panel widths, the open panel and
 the last measuring tool are remembered.
 
-## 5. Updating the translations
+## 6. Updating the translations
 
 The texts are translated with Qt's translation tools (they come with the environment).
 After changing texts in the program, collect the new texts into the translation files:
@@ -390,7 +499,7 @@ python tools\update_translations.py --compile
 A new language needs a new `oko3d_<code>.ts` file and an entry in `LANGUAGES` in
 `oko3d/ui/i18n.py`.
 
-## 6. Licences
+## 7. Licences
 
 Oko3D itself is free software under the **MIT licence** (see `LICENSE`): anyone
 may use, change and share it, also commercially, as long as the licence text is kept.
@@ -402,7 +511,7 @@ licence text and the full package list of the build environment. Before a releas
 `python tools\collect_licenses.py` refreshes the package list and licence files (the
 build scripts do this automatically).
 
-## 7. Running the tests
+## 8. Running the tests
 
 The tests use small models with exactly known dimensions. They are generated by
 `tests/make_test_models.py` (already done; the files are in `tests/data`). To recreate
@@ -416,7 +525,7 @@ python -m pytest
 All tests should pass. The user interface tests open real windows for a moment.
 On Linux without a screen, run `xvfb-run -a python -m pytest`.
 
-## 8. Where the program stores its data
+## 9. Where the program stores its data
 
 Settings, the recent files list and the window layout are stored in the operating
 system's standard place (Windows: the registry under `HKEY_CURRENT_USER\Software\Oko3D`).
@@ -439,7 +548,7 @@ The icon files in `assets\icon` are renamed from `cadviewer.*` to `oko3d.*` with
 `python tools\rename_icons.py` (the build scripts do this automatically). Only the
 file names change, not the pictures.
 
-## 9. Project layout
+## 10. Project layout
 
 ```
 oko3d/                the program (Python package)
@@ -466,6 +575,7 @@ oko3d/                the program (Python package)
       export.py       exporters (STEP, IGES, BREP, mesh formats) and batch conversion
   ui/                 windows and widgets, no geometry algorithms
     main_window.py    actions, menus, panels, tabs, status bar, opening files
+    print_view.py     printed page and PDF of the view: frame, title block, scale note
     shell/            window frame: top bar, tool rail, panel host, inspector area,
                       floating toolbar, welcome screen, command palette, toasts,
                       shared panel widgets (tool row, cards, empty states)
@@ -486,17 +596,25 @@ oko3d/                the program (Python package)
     compare.py        Compare panel: colour map, point picking, PDF/HTML report
     jobs.py           runs background jobs and shows their progress
     i18n.py           languages (loads the translation files)
-    dialogs/          settings, keyboard shortcuts, about, export, batch conversion
+    dialogs/          settings, keyboard shortcuts, about, export, batch conversion, screenshot
   resources/          translations (.ts/.qm), licence texts
   utils/              settings, folders, logging
 tests/                pytest tests and the test model generator
 tools/                translation and licence helper scripts
 assets/icon/          application icons
+oko3d.spec            PyInstaller build description (all systems)
+build_windows.bat     builds dist\Oko3D_Setup.exe (Windows)
+build_macos.sh        builds dist/Oko3D.dmg (macOS)
+build_linux.sh        builds dist/Oko3D.AppImage (Linux)
+installer/oko3d.iss   Inno Setup script for the Windows installer
+.github/workflows/    optional automatic builds on GitHub
+tools/                translations, licence list, icon renaming
+assets/icon/          the program icon (oko3d.ico, .icns, .png, .svg)
 assets/ui-icons/      interface icons (Lucide, ISC licence)
 assets/fonts/         Inter font (SIL Open Font License), used where the system font is missing
 ```
 
-## 10. Technical notes
+## 11. Technical notes
 
 * **Background loading.** Files are read in a separate process. Cancel stops it at once,
   and a crash on a damaged file cannot close the program. The worker also creates the
@@ -523,6 +641,11 @@ assets/fonts/         Inter font (SIL Open Font License), used where the system 
   For exact models the overlap is the boolean common volume (OpenCASCADE `BRepAlgoAPI_Common`),
   distances come from `BRepExtrema`; for meshes manifold3d computes the intersection.
   The check runs in a separate process.
+* **Screenshots and printing.** The view is captured with OpenCASCADE's own image
+  dump at the size of the 3D view on screen (on a high-resolution display at its full
+  pixel size), which gives about 150 dpi on an A4 page. A transparent background is made
+  by rendering the view once on black and once on white: the difference of the two
+  images is each pixel's transparency, so smooth edges stay smooth.
 * **Export.** STEP and IGES are written through an OCAF document, so names, colours,
   assembly structure and shared parts are kept. Mesh formats are written with trimesh
   from the OpenCASCADE triangulation at the chosen quality. Batch conversion and export

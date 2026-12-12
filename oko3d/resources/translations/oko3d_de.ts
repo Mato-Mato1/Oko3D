@@ -1326,6 +1326,30 @@
         <translation>&amp;Beenden</translation>
     </message>
     <message>
+        <source>Save &amp;Screenshot…</source>
+        <translation>&amp;Bildschirmfoto speichern…</translation>
+    </message>
+    <message>
+        <source>Save the current view as a PNG image</source>
+        <translation>Aktuelle Ansicht als PNG-Bild speichern</translation>
+    </message>
+    <message>
+        <source>&amp;Print View…</source>
+        <translation>Ansicht &amp;drucken…</translation>
+    </message>
+    <message>
+        <source>Print the current view with a title block</source>
+        <translation>Aktuelle Ansicht mit Schriftfeld drucken</translation>
+    </message>
+    <message>
+        <source>Export View as P&amp;DF…</source>
+        <translation>Ansicht als P&amp;DF exportieren…</translation>
+    </message>
+    <message>
+        <source>Save the current view with a title block as a PDF file</source>
+        <translation>Aktuelle Ansicht mit Schriftfeld als PDF-Datei speichern</translation>
+    </message>
+    <message>
         <source>Full &amp;BOM Table…</source>
         <translation>Vollständige &amp;Stückliste…</translation>
     </message>
@@ -1886,6 +1910,46 @@ Unterstützte Formate:
     <message>
         <source>File units set to %1</source>
         <translation>Dateieinheit auf %1 gesetzt</translation>
+    </message>
+    <message>
+        <source>Save Screenshot</source>
+        <translation>Bildschirmfoto speichern</translation>
+    </message>
+    <message>
+        <source>PNG images (*.png)</source>
+        <translation>PNG-Bilder (*.png)</translation>
+    </message>
+    <message>
+        <source>The image could not be saved.</source>
+        <translation>Das Bild konnte nicht gespeichert werden.</translation>
+    </message>
+    <message>
+        <source>Screenshot saved: %1</source>
+        <translation>Bildschirmfoto gespeichert: %1</translation>
+    </message>
+    <message>
+        <source>Print View</source>
+        <translation>Ansicht drucken</translation>
+    </message>
+    <message>
+        <source>Sent to the printer.</source>
+        <translation>An den Drucker gesendet.</translation>
+    </message>
+    <message>
+        <source>Export View as PDF</source>
+        <translation>Ansicht als PDF exportieren</translation>
+    </message>
+    <message>
+        <source>PDF files (*.pdf)</source>
+        <translation>PDF-Dateien (*.pdf)</translation>
+    </message>
+    <message>
+        <source>The PDF file could not be written.</source>
+        <translation>Die PDF-Datei konnte nicht geschrieben werden.</translation>
+    </message>
+    <message>
+        <source>PDF saved: %1</source>
+        <translation>PDF gespeichert: %1</translation>
     </message>
     <message>
         <source>Export</source>
@@ -2491,6 +2555,25 @@ Unterstützte Formate:
     <message>
         <source>Delete…</source>
         <translation>Löschen…</translation>
+    </message>
+</context>
+<context>
+    <name>ScreenshotDialog</name>
+    <message>
+        <source>Save Screenshot</source>
+        <translation>Bildschirmfoto speichern</translation>
+    </message>
+    <message>
+        <source>Saves the 3D view as a PNG image in the size it has on the screen.</source>
+        <translation>Speichert die 3D-Ansicht als PNG-Bild in der Größe, die sie auf dem Bildschirm hat.</translation>
+    </message>
+    <message>
+        <source>Transparent background</source>
+        <translation>Transparenter Hintergrund</translation>
+    </message>
+    <message>
+        <source>Leave out the background, for example to place the picture in a document</source>
+        <translation>Hintergrund weglassen, z. B. um das Bild in ein Dokument einzufügen</translation>
     </message>
 </context>
 <context>
@@ -3222,6 +3305,37 @@ Details: {details}</translation>
     <message>
         <source>Loading 3D engine…</source>
         <translation>3D-Engine wird geladen…</translation>
+    </message>
+</context>
+<context>
+    <name>print</name>
+    <message>
+        <source>Not to scale (perspective view)</source>
+        <translation>Nicht maßstäblich (Perspektivansicht)</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Datei</translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation>Maßstab</translation>
+    </message>
+    <message>
+        <source>Created with</source>
+        <translation>Erstellt mit</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Datum</translation>
+    </message>
+    <message>
+        <source>Units</source>
+        <translation>Einheiten</translation>
     </message>
 </context>
 <context>

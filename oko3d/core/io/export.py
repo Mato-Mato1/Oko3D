@@ -125,7 +125,7 @@ def _scaled(shape, unit: str):
 
 
 def creator() -> str:
-    """Name written into exported files as the program that made them ("Oko3D 0.7.0")."""
+    """Name written into exported files as the program that made them (e.g. "Oko3D 1.0.0")."""
     return f"{APP_NAME} {APP_VERSION}"
 
 

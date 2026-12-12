@@ -14,7 +14,7 @@ def QT_TRANSLATE_NOOP(context: str, text: str) -> str:  # noqa: N802 - Qt's mark
 APP_NAME = "Oko3D"  # display name: window title, About, installer, shortcuts
 APP_ID = "oko3d"  # lower-case identifier: file names, folders, desktop entries
 APP_TAGLINE = QT_TRANSLATE_NOOP("app_info", "3D CAD viewer for measuring, inspecting and comparing models")
-APP_VERSION = "0.7.1"  # 0.<milestone>.<fix>
+APP_VERSION = "1.0.0"  # <major>.<minor>.<fix>
 ORG_NAME = "Oko3D"  # publisher; also the folder name of the settings
 ORG_DOMAIN = ""  # no web domain yet
 AUTHOR = "OKO3D"  # shown in Help > About ("Ideas by ...")

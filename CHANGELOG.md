@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0
+- M7: Windows installer `Oko3D_Setup.exe` (Inno Setup) with desktop shortcut, Start
+  menu entry, optional file associations and a clean uninstaller; build scripts for
+  Windows, macOS (.app and .dmg) and Linux (AppImage); GitHub Actions workflow.
+- Save a screenshot of the view as PNG, optionally with a transparent background
+  (Ctrl+Shift+S).
+- Print the view or export it as PDF with a title block (file name, date, scale).
+- macOS: files opened from Finder are passed to the running program.
+- Fixed: edge colours did not follow a theme switch until the file was reopened.
+
 ## 0.7.1
 - **Renamed from CAD Viewer to Oko3D.** New program name, Python package `oko3d`,
   conda environment `oko3d`, start command `python -m oko3d`, log file `oko3d.log`.

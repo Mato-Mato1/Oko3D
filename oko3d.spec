@@ -56,6 +56,7 @@ hiddenimports = [
     "scipy.sparse.csgraph",
     "networkx",
     "lxml.etree",
+    "PySide6.QtPrintSupport",  # File > Print View
 ]
 
 excludes = [
