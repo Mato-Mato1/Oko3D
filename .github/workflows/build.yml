@@ -35,7 +35,7 @@ jobs:
       run:
         shell: bash -el {0}   # a login shell, so the conda environment is active
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up the oko3d conda environment
         uses: conda-incubator/setup-miniconda@v3
@@ -43,6 +43,7 @@ jobs:
           miniforge-version: latest
           environment-file: environment.yml
           activate-environment: oko3d
+          conda-remove-defaults: "true"
 
       - name: Install Linux system libraries
         if: runner.os == 'Linux'
@@ -51,12 +52,31 @@ jobs:
           sudo apt-get install -y libopengl0 libegl1 libxkbcommon-x11-0 libxcb-cursor0 \
             libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 xvfb
 
+      # GitHub's Windows and macOS machines have no graphics card, and OpenCASCADE's
+      # 3D view crashes there. The window tests (tests/test_ui_*.py) therefore run
+      # only on Linux, where a software renderer (Mesa) draws the 3D view.
+      # The other tests use Qt's "offscreen" mode, which needs no screen.
       - name: Run the tests
         run: |
           if [ "$RUNNER_OS" = "Linux" ]; then
             xvfb-run -a python -m pytest -q
           else
-            python -m pytest -q
+            QT_QPA_PLATFORM=offscreen python -m pytest -q --ignore-glob="tests/test_ui_*"
+          fi
+
+      # The icon files are not made by the build; they must be in the repository.
+      # Checked before the build, so a missing icon gives a clear message.
+      - name: Check the icon files
+        run: |
+          python tools/rename_icons.py
+          case "$RUNNER_OS" in
+            Windows) need=oko3d.ico ;;
+            macOS)   need=oko3d.icns ;;
+            *)       need=oko3d.png ;;
+          esac
+          if [ ! -f "assets/icon/$need" ]; then
+            echo "::error::assets/icon/$need is missing. Upload the icon files (oko3d.ico, oko3d.icns, oko3d.png) to the assets/icon folder of the repository."
+            exit 1
           fi
 
       - name: Install Inno Setup
