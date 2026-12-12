@@ -6,9 +6,9 @@ import math
 
 import pytest
 
-from cadviewer.core.io import load_model
-from cadviewer.core.io.mesh import set_mesh_units
-from cadviewer.core.properties import node_properties
+from oko3d.core.io import load_model
+from oko3d.core.io.mesh import set_mesh_units
+from oko3d.core.properties import node_properties
 
 
 def test_cube_step(data_dir, expected):
@@ -66,7 +66,7 @@ def test_mesh_units_change(data_dir, expected):
     p = node_properties(doc.root, doc)
     assert p.size == pytest.approx((200, 200, 200))
     assert p.volume == pytest.approx(expected["cube"]["volume"] * 1000)
-    from cadviewer.core import geometry
+    from oko3d.core import geometry
 
     lo, hi = geometry.bounding_box([doc.root.shape])
     assert hi[0] - lo[0] == pytest.approx(200, abs=1e-3)

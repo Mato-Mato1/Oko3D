@@ -2,7 +2,7 @@
 
 import pytest
 
-from cadviewer.core.units import (
+from oko3d.core.units import (
     format_area,
     format_length,
     format_volume,
@@ -36,7 +36,7 @@ def test_conversion_and_formatting():
 
 
 def test_format_number_hides_negative_zero():
-    from cadviewer.core.units import format_number
+    from oko3d.core.units import format_number
 
     assert format_number(-0.0000001, 3) == "0.000"
     assert format_number(-0.0006, 3) == "-0.001"

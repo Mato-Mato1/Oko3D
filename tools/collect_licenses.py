@@ -4,8 +4,8 @@ Run in the activated build environment before packaging (the build scripts do th
 
     python tools/collect_licenses.py
 
-Writes ``cadviewer/resources/licenses/texts/<package>-LICENSE.txt`` for the main Python
-packages and ``cadviewer/resources/licenses/PACKAGES.txt`` with name, version and licence
+Writes ``oko3d/resources/licenses/texts/<package>-LICENSE.txt`` for the main Python
+packages and ``oko3d/resources/licenses/PACKAGES.txt`` with name, version and licence
 of every package in the environment (read from conda's metadata when available).
 """
 
@@ -17,7 +17,7 @@ from importlib import metadata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "cadviewer" / "resources" / "licenses"
+OUT = ROOT / "oko3d" / "resources" / "licenses"
 
 # Python distributions whose own licence file is copied.
 PYTHON_PACKAGES = ["numpy", "scipy", "trimesh", "ezdxf", "openpyxl", "networkx", "rtree", "lxml"]

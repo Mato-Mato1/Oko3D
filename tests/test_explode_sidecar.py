@@ -7,11 +7,11 @@ import json
 import numpy as np
 import pytest
 
-from cadviewer.core.explode import SPREAD, ExplodePlan, ExplodeState, key_from_str, key_to_str
-from cadviewer.core.io.base import load_model
-from cadviewer.core.measure import MeasureKind, Measurement
-from cadviewer.core.section import SectionPlane, SectionState
-from cadviewer.core.sidecar import (
+from oko3d.core.explode import SPREAD, ExplodePlan, ExplodeState, key_from_str, key_to_str
+from oko3d.core.io.base import load_model
+from oko3d.core.measure import MeasureKind, Measurement
+from oko3d.core.section import SectionPlane, SectionState
+from oko3d.core.sidecar import (
     SUFFIX,
     Annotation,
     SavedView,
@@ -182,7 +182,7 @@ def test_read_only_folder_uses_fallback(tmp_path, monkeypatch):
             raise PermissionError("read-only")
         return real_replace(src, dst)
 
-    monkeypatch.setattr("cadviewer.core.sidecar.os.replace", refuse)
+    monkeypatch.setattr("oko3d.core.sidecar.os.replace", refuse)
     path = save_sidecar(model, _sample_data(), fallback)
     assert path == fallback_path(model, fallback)
     monkeypatch.undo()
@@ -192,7 +192,7 @@ def test_read_only_folder_uses_fallback(tmp_path, monkeypatch):
 
 def _legacy_copy(model, data):
     """Writes ``data`` as a sidecar of the program's earlier name (CAD Viewer)."""
-    from cadviewer.core.sidecar import LEGACY_FORMAT, LEGACY_SUFFIX
+    from oko3d.core.sidecar import LEGACY_FORMAT, LEGACY_SUFFIX
 
     content = data.to_dict()
     content["format"] = LEGACY_FORMAT

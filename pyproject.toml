@@ -3,24 +3,24 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cadviewer"
+name = "oko3d"
 version = "0.7.0"
 license = "MIT"
 license-files = ["LICENSE"]
-description = "A viewer for open 3D CAD formats (STEP, IGES, BREP, STL, OBJ, PLY, 3MF, glTF, OFF, DXF)"
+description = "Oko3D – 3D CAD viewer for measuring, inspecting and comparing models"
 readme = "README.md"
 requires-python = ">=3.11"
 # The main dependencies are installed with conda (see environment.yml),
 # because pythonocc-core is not available on PyPI.
 
 [project.gui-scripts]
-cadviewer = "cadviewer.main:run"
+oko3d = "oko3d.main:run"
 
 [tool.setuptools.packages.find]
-include = ["cadviewer*"]
+include = ["oko3d*"]
 
 [tool.setuptools.package-data]
-cadviewer = ["resources/icons/*.svg", "resources/icons/*.txt", "resources/translations/*.qm"]
+oko3d = ["resources/icons/*.svg", "resources/icons/*.txt", "resources/translations/*.qm"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

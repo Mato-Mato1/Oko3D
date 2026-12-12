@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QSettings
 
-from cadviewer.utils.migration import DONE_KEY, migrate
+from oko3d.utils.migration import DONE_KEY, migrate
 
 
 def _ini(path) -> QSettings:
@@ -58,3 +58,23 @@ def test_without_old_data_it_only_marks_itself_done(tmp_path):
     assert result.ran and result.settings == 0 and result.files == 0
     assert new.value(DONE_KEY) in (True, "true")
     assert new.allKeys() == [DONE_KEY]
+
+
+def test_icon_files_are_renamed_without_touching_their_content(tmp_path):
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location(
+        "rename_icons", Path(__file__).resolve().parents[1] / "tools" / "rename_icons.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for name in ("cadviewer.ico", "cadviewer.png", "cadviewer_small.svg", "cadviewer_16.svg", "other.txt"):
+        (tmp_path / name).write_bytes(name.encode())
+    (tmp_path / "oko3d.png").write_bytes(b"already new")
+    done = module.rename_icons(tmp_path)
+    assert sorted(new.name for _, new in done) == ["oko3d.ico", "oko3d_16.svg", "oko3d_small.svg"]
+    assert (tmp_path / "oko3d.ico").read_bytes() == b"cadviewer.ico"
+    assert (tmp_path / "oko3d.png").read_bytes() == b"already new"  # never overwritten
+    assert (tmp_path / "cadviewer.png").exists() and (tmp_path / "other.txt").exists()
+    assert module.rename_icons(tmp_path) == []  # running it again changes nothing

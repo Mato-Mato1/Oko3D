@@ -11,9 +11,9 @@ from OCC.Core.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_VERTEX
 from OCC.Core.TopExp import topexp
 from OCC.Core.TopTools import TopTools_IndexedMapOfShape
 
-from cadviewer.core import measure as M
-from cadviewer.core.io import load_model
-from cadviewer.core.model import ModelDocument
+from oko3d.core import measure as M
+from oko3d.core.io import load_model
+from oko3d.core.model import ModelDocument
 
 
 def _subshapes(shape, kind):

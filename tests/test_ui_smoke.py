@@ -25,8 +25,8 @@ if (
 def window(qtbot, tmp_path):
     from PySide6.QtCore import QSettings
 
-    from cadviewer.ui.main_window import MainWindow
-    from cadviewer.utils.settings import Settings
+    from oko3d.ui.main_window import MainWindow
+    from oko3d.utils.settings import Settings
 
     settings = Settings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     win = MainWindow(settings)
@@ -104,13 +104,13 @@ def test_view_commands_do_not_fail(window, qtbot, data_dir):
 def test_app_icon_is_used_when_present(monkeypatch, tmp_path, qtbot):
     from PySide6.QtGui import QColor, QPixmap
 
-    from cadviewer.ui import icons
+    from oko3d.ui import icons
 
-    png = tmp_path / "cadviewer.png"
+    png = tmp_path / "oko3d.png"
     pix = QPixmap(64, 64)
     pix.fill(QColor("red"))
     pix.save(str(png))
-    monkeypatch.setattr(icons, "icon_file", lambda kind="png": tmp_path / f"cadviewer.{kind}")
+    monkeypatch.setattr(icons, "icon_file", lambda kind="png": tmp_path / f"oko3d.{kind}")
     icons.app_icon.cache_clear()
     try:
         assert not icons.app_icon().isNull()

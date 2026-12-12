@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from cadviewer.core.compare import (
+from oko3d.core.compare import (
     AUTO,
     NONE,
     ONLY_A,
@@ -21,9 +21,9 @@ from cadviewer.core.compare import (
     surface_from_document,
     transform_points,
 )
-from cadviewer.core.io import load_model
-from cadviewer.core.jobs import JobError, _InlineReporter
-from cadviewer.core.report import Report, ReportImage, ReportTable, report_html, write_html
+from oko3d.core.io import load_model
+from oko3d.core.jobs import JobError, _InlineReporter
+from oko3d.core.report import Report, ReportImage, ReportTable, report_html, write_html
 
 FAST = dict(samples=6000)
 

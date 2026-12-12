@@ -7,7 +7,7 @@ import csv
 import numpy as np
 import pytest
 
-from cadviewer.core.bom import (
+from oko3d.core.bom import (
     BOM_COLUMNS,
     CUSTOM,
     Material,
@@ -17,7 +17,7 @@ from cadviewer.core.bom import (
     write_bom_csv,
     write_bom_xlsx,
 )
-from cadviewer.core.interference import (
+from oko3d.core.interference import (
     CLEARANCE,
     OVERLAP,
     TOUCH,
@@ -27,9 +27,9 @@ from cadviewer.core.interference import (
     check_interference,
     write_interference_csv,
 )
-from cadviewer.core.io import load_model
-from cadviewer.core.io.base import ModelExportError
-from cadviewer.core.io.export import (
+from oko3d.core.io import load_model
+from oko3d.core.io.base import ModelExportError
+from oko3d.core.io.export import (
     ExportOptions,
     ExportSource,
     batch_convert,
@@ -37,9 +37,9 @@ from cadviewer.core.io.export import (
     export_model,
     find_model_files,
 )
-from cadviewer.core.jobs import BackgroundJob, JobState, run_inline
-from cadviewer.core.model import MeshData
-from cadviewer.core.properties import node_properties
+from oko3d.core.jobs import BackgroundJob, JobState, run_inline
+from oko3d.core.model import MeshData
+from oko3d.core.properties import node_properties
 
 
 @pytest.fixture(scope="module")
@@ -292,7 +292,7 @@ def test_exports_name_the_program(assembly, tmp_path, ext):
     """STEP/IGES headers and glTF/3MF metadata name Oko3D as the program that wrote them."""
     import zipfile
 
-    from cadviewer.app_info import APP_NAME, APP_VERSION
+    from oko3d.app_info import APP_NAME, APP_VERSION
 
     path = export_model(ExportSource.from_document(assembly), tmp_path / f"out{ext}", ExportOptions())
     if ext == ".3mf":

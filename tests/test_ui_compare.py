@@ -19,15 +19,15 @@ if (
 ):
     pytest.skip("no display available for OpenGL tests", allow_module_level=True)
 
-from cadviewer.core.compare import NONE, ONLY_B, POINTS  # noqa: E402
+from oko3d.core.compare import NONE, ONLY_B, POINTS  # noqa: E402
 
 
 @pytest.fixture
 def window(qtbot, tmp_path):
     from PySide6.QtCore import QSettings
 
-    from cadviewer.ui.main_window import MainWindow
-    from cadviewer.utils.settings import Settings
+    from oko3d.ui.main_window import MainWindow
+    from oko3d.utils.settings import Settings
 
     settings = Settings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     win = MainWindow(settings)

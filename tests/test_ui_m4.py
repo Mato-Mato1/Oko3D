@@ -23,15 +23,15 @@ if (
 from PySide6.QtCore import QPoint, Qt  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 
-from cadviewer.core.sidecar import load_sidecar, sidecar_path  # noqa: E402
+from oko3d.core.sidecar import load_sidecar, sidecar_path  # noqa: E402
 
 
 @pytest.fixture
 def window(qtbot, tmp_path):
     from PySide6.QtCore import QSettings
 
-    from cadviewer.ui.main_window import MainWindow
-    from cadviewer.utils.settings import Settings
+    from oko3d.ui.main_window import MainWindow
+    from oko3d.utils.settings import Settings
 
     settings = Settings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     win = MainWindow(settings)

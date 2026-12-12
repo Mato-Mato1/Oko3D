@@ -8,16 +8,16 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from cadviewer.core import geometry
-from cadviewer.core.io import (
+from oko3d.core import geometry
+from oko3d.core.io import (
     ModelImportError,
     UnsupportedFormatError,
     is_supported,
     load_model,
     supported_extensions,
 )
-from cadviewer.core.io.worker import ImportJob, JobState
-from cadviewer.core.model import ModelKind, NodeKind
+from oko3d.core.io.worker import ImportJob, JobState
+from oko3d.core.model import ModelKind, NodeKind
 
 
 def _bbox(doc):

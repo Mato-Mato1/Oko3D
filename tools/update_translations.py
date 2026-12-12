@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FOLDER = ROOT / "cadviewer" / "resources" / "translations"
+FOLDER = ROOT / "oko3d" / "resources" / "translations"
 LANGUAGES = ["de", "sl"]
 
 
@@ -35,14 +35,14 @@ def find_tool(name: str) -> str:
                 path = folder / f"{candidate}{suffix}"
                 if path.is_file():
                     return str(path)
-    raise SystemExit(f"Qt tool '{name}' not found. Activate the cadviewer environment first.")
+    raise SystemExit(f"Qt tool '{name}' not found. Activate the oko3d environment first.")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compile", action="store_true", help="only compile .ts to .qm")
     args = parser.parse_args()
-    ts_files = [str(FOLDER / f"cadviewer_{lang}.ts") for lang in LANGUAGES]
+    ts_files = [str(FOLDER / f"oko3d_{lang}.ts") for lang in LANGUAGES]
     if not args.compile:
         lupdate = find_tool("lupdate")
         for lang, ts in zip(LANGUAGES, ts_files):
@@ -58,7 +58,7 @@ def main() -> None:
                     "en",
                     "-target-language",
                     lang,
-                    str(ROOT / "cadviewer"),
+                    str(ROOT / "oko3d"),
                     "-ts",
                     ts,
                 ],

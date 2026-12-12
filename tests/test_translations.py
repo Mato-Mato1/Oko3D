@@ -8,15 +8,15 @@ from pathlib import Path
 
 import pytest
 
-from cadviewer.core.i18n import QT_TRANSLATE_NOOP, Text
+from oko3d.core.i18n import QT_TRANSLATE_NOOP, Text
 
-FOLDER = Path(__file__).resolve().parents[1] / "cadviewer" / "resources" / "translations"
+FOLDER = Path(__file__).resolve().parents[1] / "oko3d" / "resources" / "translations"
 LANGS = ["de", "sl"]
 PLACEHOLDER = re.compile(r"%n|%\d|\{\w+\}")
 
 
 def _messages(lang: str):
-    tree = ET.parse(FOLDER / f"cadviewer_{lang}.ts")
+    tree = ET.parse(FOLDER / f"oko3d_{lang}.ts")
     for ctx in tree.getroot().findall("context"):
         for msg in ctx.findall("message"):
             yield ctx.findtext("name"), msg
@@ -35,9 +35,7 @@ def test_translation_complete_with_same_placeholders(lang):
             assert sorted(PLACEHOLDER.findall(text)) == sorted(PLACEHOLDER.findall(source)), (source, text)
         count += 1
     assert count > 200
-    assert (FOLDER / f"cadviewer_{lang}.qm").stat().st_mtime >= (
-        FOLDER / f"cadviewer_{lang}.ts"
-    ).stat().st_mtime - 5
+    assert (FOLDER / f"oko3d_{lang}.qm").stat().st_mtime >= (FOLDER / f"oko3d_{lang}.ts").stat().st_mtime - 5
 
 
 def test_text_keeps_template_and_pickles():
@@ -51,7 +49,7 @@ def test_text_keeps_template_and_pickles():
 
 @pytest.mark.parametrize(("lang", "expected"), [("de", "Lese teil.step"), ("sl", "Branje teil.step")])
 def test_core_messages_are_translated(qapp, lang, expected):
-    from cadviewer.ui.i18n import install_translators, tr_core
+    from oko3d.ui.i18n import install_translators, tr_core
 
     try:
         install_translators(qapp, lang)

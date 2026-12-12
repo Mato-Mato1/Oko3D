@@ -92,7 +92,7 @@ def _colour(r: float, g: float, b: float) -> Quantity_Color:
 
 
 def _new_doc() -> TDocStd_Document:
-    return TDocStd_Document("cadviewer-test-doc")
+    return TDocStd_Document("oko3d-test-doc")
 
 
 def _name(label, text: str) -> None:

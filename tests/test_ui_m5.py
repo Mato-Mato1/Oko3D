@@ -21,19 +21,19 @@ if (
 
 from PySide6.QtWidgets import QDialog, QFileDialog  # noqa: E402
 
-from cadviewer.core.bom import Material  # noqa: E402
-from cadviewer.core.interference import OVERLAP  # noqa: E402
-from cadviewer.core.io import load_model  # noqa: E402
-from cadviewer.core.properties import node_properties  # noqa: E402
-from cadviewer.core.sidecar import load_sidecar  # noqa: E402
+from oko3d.core.bom import Material  # noqa: E402
+from oko3d.core.interference import OVERLAP  # noqa: E402
+from oko3d.core.io import load_model  # noqa: E402
+from oko3d.core.properties import node_properties  # noqa: E402
+from oko3d.core.sidecar import load_sidecar  # noqa: E402
 
 
 @pytest.fixture
 def window(qtbot, tmp_path):
     from PySide6.QtCore import QSettings
 
-    from cadviewer.ui.main_window import MainWindow
-    from cadviewer.utils.settings import Settings
+    from oko3d.ui.main_window import MainWindow
+    from oko3d.utils.settings import Settings
 
     settings = Settings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     win = MainWindow(settings)
@@ -135,7 +135,7 @@ def test_bom_material_weight_and_excel(window, qtbot, data_dir):
 
 def test_export_step_to_stl(window, qtbot, data_dir, monkeypatch):
     """M5 acceptance: File > Export writes the STEP model as STL."""
-    from cadviewer.ui.dialogs import export as export_dialogs
+    from oko3d.ui.dialogs import export as export_dialogs
 
     tab = _open(window, qtbot, data_dir / "cylinder_hole.step", 1)
     target = data_dir / "out" / "cylinder.stl"
@@ -159,7 +159,7 @@ def test_export_step_to_stl(window, qtbot, data_dir, monkeypatch):
 
 
 def test_export_dialog_explains_mesh_to_step(window, qtbot, data_dir):
-    from cadviewer.ui.dialogs.export import ExportDialog
+    from oko3d.ui.dialogs.export import ExportDialog
 
     tab = _open(window, qtbot, data_dir / "cube.stl", 1)
     dialog = ExportDialog(tab.documents, False, window.settings, window)
@@ -175,7 +175,7 @@ def test_export_dialog_explains_mesh_to_step(window, qtbot, data_dir):
 
 
 def test_batch_dialog_converts_folder(window, qtbot, data_dir, tmp_path):
-    from cadviewer.ui.dialogs.export import BatchDialog
+    from oko3d.ui.dialogs.export import BatchDialog
 
     source = tmp_path / "batch_in"
     source.mkdir()

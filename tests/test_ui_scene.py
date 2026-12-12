@@ -24,8 +24,8 @@ if (
 def window(qtbot, tmp_path):
     from PySide6.QtCore import QSettings
 
-    from cadviewer.ui.main_window import MainWindow
-    from cadviewer.utils.settings import Settings
+    from oko3d.ui.main_window import MainWindow
+    from oko3d.utils.settings import Settings
 
     settings = Settings(QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat))
     win = MainWindow(settings)
@@ -197,14 +197,14 @@ def test_mesh_units_change_rescales(window, qtbot, data_dir):
     qtbot.waitUntil(lambda: bool(window.current_tab() and window.current_tab().documents), timeout=60_000)
     tab = window.current_tab()
     window._on_mesh_units_changed(0, "cm")
-    from cadviewer.core.geometry import bounding_box
+    from oko3d.core.geometry import bounding_box
 
     lo, hi = bounding_box([n.shape for n in tab.documents[0].leaf_nodes()])
     assert abs((hi[0] - lo[0]) - 200.0) < 1e-6  # 20 "cm" = 200 mm
 
 
 def test_settings_dialog_applies(window, assembly):
-    from cadviewer.ui.dialogs.settings import SettingsDialog
+    from oko3d.ui.dialogs.settings import SettingsDialog
 
     dialog = SettingsDialog(window.settings, window)
     dialog.unit.setCurrentIndex(dialog.unit.findData("in"))
@@ -220,9 +220,9 @@ def test_settings_dialog_applies(window, assembly):
 def test_german_user_interface(qtbot, tmp_path, qapp):
     from PySide6.QtCore import QSettings
 
-    from cadviewer.ui.i18n import install_translators
-    from cadviewer.ui.main_window import MainWindow
-    from cadviewer.utils.settings import Settings
+    from oko3d.ui.i18n import install_translators
+    from oko3d.ui.main_window import MainWindow
+    from oko3d.utils.settings import Settings
 
     install_translators(qapp, "de")
     try:
@@ -238,7 +238,7 @@ def test_german_user_interface(qtbot, tmp_path, qapp):
 
 
 def test_about_and_licences(window):
-    from cadviewer.ui.dialogs.about import AboutDialog, LicencesDialog
+    from oko3d.ui.dialogs.about import AboutDialog, LicencesDialog
 
     about = AboutDialog(window)
     from PySide6.QtWidgets import QLabel
