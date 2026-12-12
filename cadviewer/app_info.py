@@ -3,6 +3,6 @@
 APP_NAME = "CAD Viewer"
 APP_ID = "CADViewer"
 ORGANIZATION = "CADViewer"
-VERSION = "0.1.0"
+VERSION = "0.3.1"  # 0.<milestone>.<fix>
 HOMEPAGE = ""
 AUTHOR = "OKO3D"  # shown in Help > About ("Ideas by ...")

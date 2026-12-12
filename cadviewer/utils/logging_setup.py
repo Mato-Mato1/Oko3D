@@ -31,5 +31,11 @@ def setup_logging(log_folder: Path, level: int = logging.INFO) -> Path:
         console.setFormatter(fmt)
         console.setLevel(logging.WARNING)
         root.addHandler(console)
-    logging.getLogger(__name__).info("%s %s starting (Python %s)", APP_NAME, VERSION, sys.version.split()[0])
+    logging.getLogger(__name__).info(
+        "%s %s starting (Python %s) from %s",
+        APP_NAME,
+        VERSION,
+        sys.version.split()[0],
+        Path(__file__).resolve().parents[2],
+    )
     return log_file
