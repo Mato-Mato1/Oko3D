@@ -152,10 +152,190 @@
     </message>
 </context>
 <context>
+    <name>BatchDialog</name>
+    <message>
+        <source>Batch Conversion</source>
+        <translation>Paketna pretvorba</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Prebrskaj…</translation>
+    </message>
+    <message>
+        <source>Folder with models:</source>
+        <translation>Mapa z modeli:</translation>
+    </message>
+    <message>
+        <source>Include subfolders</source>
+        <translation>Vključi podmape</translation>
+    </message>
+    <message>
+        <source>Same as the input folder</source>
+        <translation>Enako kot vhodna mapa</translation>
+    </message>
+    <message>
+        <source>Save converted files in:</source>
+        <translation>Pretvorjene datoteke shrani v:</translation>
+    </message>
+    <message>
+        <source>Convert to:</source>
+        <translation>Pretvori v:</translation>
+    </message>
+    <message>
+        <source>Mesh files (STL, OBJ, …) cannot be converted to STEP, IGES or BREP; they are listed as failed. Existing files with the same name in the output folder are replaced; the input files are never changed.</source>
+        <translation>Mrežnih datotek (STL, OBJ, …) ni mogoče pretvoriti v STEP, IGES ali BREP; navedene so kot neuspele. Obstoječe datoteke z enakim imenom v izhodni mapi se zamenjajo; vhodne datoteke se nikoli ne spremenijo.</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Začni</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Prekliči</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Zapri</translation>
+    </message>
+    <message>
+        <source>Choose Folder</source>
+        <translation>Izberi mapo</translation>
+    </message>
+    <message>
+        <source>Choose a folder.</source>
+        <translation>Izberite mapo.</translation>
+    </message>
+    <message>
+        <source>This folder does not exist.</source>
+        <translation>Ta mapa ne obstaja.</translation>
+    </message>
+    <message>
+        <source>%1 model file(s) found.</source>
+        <translation>Najdenih datotek modelov: %1.</translation>
+    </message>
+    <message>
+        <source>Finished: %1 converted, %2 failed.</source>
+        <translation>Končano: pretvorjenih %1, neuspelih %2.</translation>
+    </message>
+    <message>
+        <source>The conversion stopped: %1</source>
+        <translation>Pretvorba se je ustavila: %1</translation>
+    </message>
+    <message>
+        <source>Cancelled after %1 of %2 files.</source>
+        <translation>Preklicano po %1 od %2 datotek.</translation>
+    </message>
+</context>
+<context>
+    <name>BomDialog</name>
+    <message>
+        <source>Bill of Materials</source>
+        <translation>Kosovnica</translation>
+    </message>
+    <message>
+        <source>Flat list</source>
+        <translation>Ploski seznam</translation>
+    </message>
+    <message>
+        <source>One row per part with the total quantity</source>
+        <translation>Ena vrstica na del s skupno količino</translation>
+    </message>
+    <message>
+        <source>Structured by sub-assembly</source>
+        <translation>Po podsklopih</translation>
+    </message>
+    <message>
+        <source>Sub-assemblies with their parts indented</source>
+        <translation>Podsklopi z zamaknjenimi deli</translation>
+    </message>
+    <message>
+        <source>Material for all parts:</source>
+        <translation>Material za vse dele:</translation>
+    </message>
+    <message>
+        <source>Apply to All</source>
+        <translation>Uporabi za vse</translation>
+    </message>
+    <message>
+        <source>Give every part this material</source>
+        <translation>Vsem delom dodeli ta material</translation>
+    </message>
+    <message>
+        <source>Export CSV…</source>
+        <translation>Izvozi CSV…</translation>
+    </message>
+    <message>
+        <source>Export Excel…</source>
+        <translation>Izvozi Excel…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Zapri</translation>
+    </message>
+    <message>
+        <source>(none)</source>
+        <translation>(brez)</translation>
+    </message>
+    <message>
+        <source>No model is open.</source>
+        <translation>Noben model ni odprt.</translation>
+    </message>
+    <message>
+        <source>No volume: the part is not a closed solid</source>
+        <translation>Ni prostornine: del ni zaprto telo</translation>
+    </message>
+    <message>
+        <source>%1 parts (%2 different)</source>
+        <translation>%1 delov (%2 različnih)</translation>
+    </message>
+    <message>
+        <source>total weight %1 kg</source>
+        <translation>skupna masa %1 kg</translation>
+    </message>
+    <message>
+        <source>choose a material for every part to get the total weight</source>
+        <translation>za skupno maso vsakemu delu izberite material</translation>
+    </message>
+    <message>
+        <source>User-defined Material</source>
+        <translation>Material po meri</translation>
+    </message>
+    <message>
+        <source>Density in g/cm³:</source>
+        <translation>Gostota v g/cm³:</translation>
+    </message>
+    <message>
+        <source>Export Bill of Materials</source>
+        <translation>Izvozi kosovnico</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv)</source>
+        <translation>Datoteke CSV (*.csv)</translation>
+    </message>
+    <message>
+        <source>Could not save the file:
+%1</source>
+        <translation>Datoteke ni bilo mogoče shraniti:
+%1</translation>
+    </message>
+    <message>
+        <source>Excel files (*.xlsx)</source>
+        <translation>Datoteke Excel (*.xlsx)</translation>
+    </message>
+    <message>
+        <source>Total</source>
+        <translation>Skupaj</translation>
+    </message>
+    <message>
+        <source>BOM</source>
+        <translation>Kosovnica</translation>
+    </message>
+</context>
+<context>
     <name>DocumentTab</name>
     <message>
         <source>Could not save annotations and views: %1</source>
-        <extracomment>Wait this long after the last change before writing the sidecar file (ms).</extracomment>
+        <extracomment>Wait this long after the last change before writing the sidecar file (ms). BOM material per part definition (``bom.part_id``) cached part volumes and sizes for the BOM (cleared when geometry changes) last interference check of this tab and what is shown for a result</extracomment>
         <translation>Oznak in pogledov ni bilo mogoče shraniti: %1</translation>
     </message>
     <message>
@@ -240,6 +420,192 @@
     </message>
 </context>
 <context>
+    <name>ExportDialog</name>
+    <message>
+        <source>Export</source>
+        <translation>Izvoz</translation>
+    </message>
+    <message>
+        <source>Model:</source>
+        <translation>Model:</translation>
+    </message>
+    <message>
+        <source>Whole model</source>
+        <translation>Celoten model</translation>
+    </message>
+    <message>
+        <source>Selected parts only</source>
+        <translation>Samo izbrani deli</translation>
+    </message>
+    <message>
+        <source>Select parts in the model tree or the 3D view first</source>
+        <translation>Najprej izberite dele v drevesu modela ali v 3D-pogledu</translation>
+    </message>
+    <message>
+        <source>Export:</source>
+        <translation>Izvozi:</translation>
+    </message>
+    <message>
+        <source>Format:</source>
+        <translation>Oblika:</translation>
+    </message>
+    <message>
+        <source>Export…</source>
+        <translation>Izvozi…</translation>
+    </message>
+</context>
+<context>
+    <name>ExportSettingsBox</name>
+    <message>
+        <source>Settings</source>
+        <translation>Nastavitve</translation>
+    </message>
+    <message>
+        <source>Length unit of the written file</source>
+        <translation>Enota dolžine zapisane datoteke</translation>
+    </message>
+    <message>
+        <source>Coarse (small file)</source>
+        <translation>Groba (majhna datoteka)</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Srednja</translation>
+    </message>
+    <message>
+        <source>Fine (large file)</source>
+        <translation>Fina (velika datoteka)</translation>
+    </message>
+    <message>
+        <source>How finely curved surfaces are divided into triangles (mesh formats)</source>
+        <translation>Kako fino se ukrivljene ploskve razdelijo na trikotnike (mrežne oblike)</translation>
+    </message>
+    <message>
+        <source>Write STL as text (ASCII) instead of binary</source>
+        <translation>STL zapiši kot besedilo (ASCII) namesto binarno</translation>
+    </message>
+    <message>
+        <source>Text files are larger but can be read by any program</source>
+        <translation>Besedilne datoteke so večje, a jih prebere vsak program</translation>
+    </message>
+    <message>
+        <source>Units:</source>
+        <translation>Enote:</translation>
+    </message>
+    <message>
+        <source>Mesh quality:</source>
+        <translation>Kakovost mreže:</translation>
+    </message>
+</context>
+<context>
+    <name>InterferencePanel</name>
+    <message>
+        <source>Finds all pairs of parts that overlap.</source>
+        <translation>Poišče vse pare delov, ki se prekrivajo.</translation>
+    </message>
+    <message>
+        <source>Also report parts that touch</source>
+        <translation>Prikaži tudi dele, ki se dotikajo</translation>
+    </message>
+    <message>
+        <source>Also report parts closer than:</source>
+        <translation>Prikaži tudi dele, bližje kot:</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>Preveri</translation>
+    </message>
+    <message>
+        <source>Start the interference check</source>
+        <translation>Začni preverjanje prekrivanja</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Prekliči</translation>
+    </message>
+    <message>
+        <source>Show All Parts</source>
+        <translation>Pokaži vse dele</translation>
+    </message>
+    <message>
+        <source>Leave the result view and show every part again</source>
+        <translation>Zapusti pogled rezultata in znova pokaži vse dele</translation>
+    </message>
+    <message>
+        <source>Export CSV…</source>
+        <translation>Izvozi CSV…</translation>
+    </message>
+    <message>
+        <source>Part A</source>
+        <translation>Del A</translation>
+    </message>
+    <message>
+        <source>Part B</source>
+        <translation>Del B</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Vrsta</translation>
+    </message>
+    <message>
+        <source>Overlap volume (%1³)</source>
+        <translation>Prostornina prekrivanja (%1³)</translation>
+    </message>
+    <message>
+        <source>Min. distance (%1)</source>
+        <translation>Najm. razdalja (%1)</translation>
+    </message>
+    <message>
+        <source>The model has fewer than two parts: there is nothing to check.</source>
+        <translation>Model ima manj kot dva dela: ni česa preveriti.</translation>
+    </message>
+    <message>
+        <source>Checking %1 parts…</source>
+        <translation>Preverjam %1 delov…</translation>
+    </message>
+    <message>
+        <source>No interference found.</source>
+        <translation>Prekrivanj ni.</translation>
+    </message>
+    <message>
+        <source>%1 overlap(s), %2 other result(s). Click a row to see it.</source>
+        <translation>Prekrivanj: %1, drugih rezultatov: %2. Kliknite vrstico za prikaz.</translation>
+    </message>
+    <message>
+        <source>The check failed: %1</source>
+        <translation>Preverjanje ni uspelo: %1</translation>
+    </message>
+    <message>
+        <source>Check cancelled.</source>
+        <translation>Preverjanje preklicano.</translation>
+    </message>
+    <message>
+        <source>Export Interference Results</source>
+        <translation>Izvozi rezultate prekrivanja</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv)</source>
+        <translation>Datoteke CSV (*.csv)</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Izvoz</translation>
+    </message>
+    <message>
+        <source>Could not save the file:
+%1</source>
+        <translation>Datoteke ni bilo mogoče shraniti:
+%1</translation>
+    </message>
+</context>
+<context>
+    <name>JobProgressWidget</name>
+    <message>
+        <source>Cancel</source>
+        <translation>Prekliči</translation>
+    </message>
+</context>
+<context>
     <name>LicencesDialog</name>
     <message>
         <source>Open-Source Licences</source>
@@ -286,6 +652,30 @@
     <message>
         <source>Close the current tab</source>
         <translation>Zapri trenutni zavihek</translation>
+    </message>
+    <message>
+        <source>&amp;Export…</source>
+        <translation>&amp;Izvozi…</translation>
+    </message>
+    <message>
+        <source>Save the model or the selected parts in another format</source>
+        <translation>Shrani model ali izbrane dele v drugi obliki</translation>
+    </message>
+    <message>
+        <source>&amp;Batch Conversion…</source>
+        <translation>&amp;Paketna pretvorba…</translation>
+    </message>
+    <message>
+        <source>Convert all model files in a folder to another format</source>
+        <translation>Pretvori vse datoteke modelov v mapi v drugo obliko</translation>
+    </message>
+    <message>
+        <source>&amp;Bill of Materials…</source>
+        <translation>&amp;Kosovnica…</translation>
+    </message>
+    <message>
+        <source>List of all parts with quantity, material and weight</source>
+        <translation>Seznam vseh delov s količino, materialom in maso</translation>
     </message>
     <message>
         <source>E&amp;xit</source>
@@ -620,6 +1010,10 @@
         <translation>O&amp;znake</translation>
     </message>
     <message>
+        <source>&amp;Tools</source>
+        <translation>&amp;Orodja</translation>
+    </message>
+    <message>
         <source>&amp;Help</source>
         <translation>Po&amp;moč</translation>
     </message>
@@ -690,6 +1084,18 @@
     <message>
         <source>Store and restore camera, visibility, colours, sections and explode state</source>
         <translation>Shrani in obnovi kamero, vidnost, barve, prereze in razstavljenost</translation>
+    </message>
+    <message>
+        <source>Interference Check</source>
+        <translation>Preverjanje prekrivanja</translation>
+    </message>
+    <message>
+        <source>&amp;Interference Check</source>
+        <translation>Preverjanje &amp;prekrivanja</translation>
+    </message>
+    <message>
+        <source>Find parts that overlap, touch or are too close</source>
+        <translation>Poišči dele, ki se prekrivajo, dotikajo ali so preblizu</translation>
     </message>
     <message>
         <source>Navigate</source>
@@ -780,6 +1186,34 @@ Podprti formati:
     <message>
         <source>File units set to %1</source>
         <translation>Enota datoteke nastavljena na %1</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Izvoz</translation>
+    </message>
+    <message>
+        <source>Export As</source>
+        <translation>Izvozi kot</translation>
+    </message>
+    <message>
+        <source>The original model file cannot be overwritten. Choose another name.</source>
+        <translation>Izvirne datoteke modela ni mogoče prepisati. Izberite drugo ime.</translation>
+    </message>
+    <message>
+        <source>Exporting %1…</source>
+        <translation>Izvažam %1…</translation>
+    </message>
+    <message>
+        <source>Exported to %1</source>
+        <translation>Izvoženo v %1</translation>
+    </message>
+    <message>
+        <source>Export cancelled.</source>
+        <translation>Izvoz preklican.</translation>
+    </message>
+    <message>
+        <source>Export failed</source>
+        <translation>Izvoz ni uspel</translation>
     </message>
     <message>
         <source>Language</source>
@@ -1695,6 +2129,176 @@ Podrobnosti: {details}</translation>
         <source>The model could not be transferred: {details}</source>
         <translation>Modela ni bilo mogoče prenesti: {details}</translation>
     </message>
+    <message>
+        <source>Steel</source>
+        <extracomment>Built-in materials: key -&gt; (name, density in g/cm³).</extracomment>
+        <translation>Jeklo</translation>
+    </message>
+    <message>
+        <source>Stainless steel</source>
+        <translation>Nerjavno jeklo</translation>
+    </message>
+    <message>
+        <source>Aluminium</source>
+        <translation>Aluminij</translation>
+    </message>
+    <message>
+        <source>Brass</source>
+        <translation>Medenina</translation>
+    </message>
+    <message>
+        <source>Copper</source>
+        <translation>Baker</translation>
+    </message>
+    <message>
+        <source>ABS</source>
+        <translation>ABS</translation>
+    </message>
+    <message>
+        <source>PLA</source>
+        <translation>PLA</translation>
+    </message>
+    <message>
+        <source>User-defined</source>
+        <extracomment>Key of the user-defined material (density entered by the user).</extracomment>
+        <translation>Po meri</translation>
+    </message>
+    <message>
+        <source>Pos.</source>
+        <extracomment>No material chosen: no weight is calculated.</extracomment>
+        <translation>Poz.</translation>
+    </message>
+    <message>
+        <source>Part name</source>
+        <translation>Ime dela</translation>
+    </message>
+    <message>
+        <source>Qty</source>
+        <translation>Kol.</translation>
+    </message>
+    <message>
+        <source>Volume ({unit}³)</source>
+        <translation>Prostornina ({unit}³)</translation>
+    </message>
+    <message>
+        <source>Size X × Y × Z ({unit})</source>
+        <translation>Velikost X × Y × Z ({unit})</translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation>Material</translation>
+    </message>
+    <message>
+        <source>Density (g/cm³)</source>
+        <translation>Gostota (g/cm³)</translation>
+    </message>
+    <message>
+        <source>Weight each (kg)</source>
+        <translation>Masa kosa (kg)</translation>
+    </message>
+    <message>
+        <source>Weight total (kg)</source>
+        <translation>Skupna masa (kg)</translation>
+    </message>
+    <message>
+        <source>Overlap</source>
+        <extracomment>Overlaps smaller than this (mm³) count as touching (numerical noise of booleans).</extracomment>
+        <translation>Prekrivanje</translation>
+    </message>
+    <message>
+        <source>Touch</source>
+        <translation>Dotik</translation>
+    </message>
+    <message>
+        <source>Clearance</source>
+        <translation>Razmik</translation>
+    </message>
+    <message>
+        <source>Finding parts that are close to each other</source>
+        <translation>Iščem dele, ki so blizu drug drugemu</translation>
+    </message>
+    <message>
+        <source>Checking pair {n} of {total}</source>
+        <translation>Preverjam par {n} od {total}</translation>
+    </message>
+    <message>
+        <source>Part A</source>
+        <translation>Del A</translation>
+    </message>
+    <message>
+        <source>Part B</source>
+        <translation>Del B</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Vrsta</translation>
+    </message>
+    <message>
+        <source>Overlap volume ({unit}³)</source>
+        <translation>Prostornina prekrivanja ({unit}³)</translation>
+    </message>
+    <message>
+        <source>Minimum distance ({unit})</source>
+        <translation>Najmanjša razdalja ({unit})</translation>
+    </message>
+    <message>
+        <source>Nothing is selected to export.</source>
+        <extracomment>Tessellation quality presets: name -&gt; chord tolerance relative to the model size.</extracomment>
+        <translation>Za izvoz ni nič izbrano.</translation>
+    </message>
+    <message>
+        <source>Could not write '{name}': {details}</source>
+        <translation>Datoteke »{name}« ni bilo mogoče zapisati: {details}</translation>
+    </message>
+    <message>
+        <source>The model contains no geometry.</source>
+        <extracomment>True if the writer only labels the unit and the numbers must be converted here.</extracomment>
+        <translation>Model ne vsebuje geometrije.</translation>
+    </message>
+    <message>
+        <source>Writing {name}</source>
+        <translation>Zapisujem {name}</translation>
+    </message>
+    <message>
+        <source>Creating triangles</source>
+        <translation>Ustvarjam trikotnike</translation>
+    </message>
+    <message>
+        <source>A mesh model consists only of triangles. {format} stores exact geometry (surfaces such as planes, cylinders and curves), which cannot be recovered from triangles. Export the mesh to STL, OBJ, PLY, 3MF or glTF instead.</source>
+        <translation>Mrežni model je sestavljen samo iz trikotnikov. {format} hrani natančno geometrijo (ploskve, kot so ravnine, valji in krivulje), ki je iz trikotnikov ni mogoče obnoviti. Mrežo raje izvozite v STL, OBJ, PLY, 3MF ali glTF.</translation>
+    </message>
+    <message>
+        <source>2D drawings cannot be exported.</source>
+        <translation>2D-risb ni mogoče izvoziti.</translation>
+    </message>
+    <message>
+        <source>This model cannot be exported to {format}.</source>
+        <translation>Tega modela ni mogoče izvoziti v {format}.</translation>
+    </message>
+    <message>
+        <source>Unknown export format '{ext}'.</source>
+        <translation>Neznana oblika izvoza »{ext}«.</translation>
+    </message>
+    <message>
+        <source>Converting {name} ({n} of {total})</source>
+        <translation>Pretvarjam {name} ({n} od {total})</translation>
+    </message>
+    <message>
+        <source>Not enough memory.</source>
+        <translation>Premalo pomnilnika.</translation>
+    </message>
+    <message>
+        <source>Unexpected error: {details}</source>
+        <translation>Nepričakovana napaka: {details}</translation>
+    </message>
+    <message>
+        <source>An unexpected error occurred: {details}</source>
+        <translation>Prišlo je do nepričakovane napake: {details}</translation>
+    </message>
+    <message>
+        <source>The operation stopped unexpectedly (exit code {code}).</source>
+        <translation>Postopek se je nepričakovano ustavil (izhodna koda {code}).</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -1718,6 +2322,25 @@ Podrobnosti: {details}</translation>
     <message>
         <source>Loading 3D engine…</source>
         <translation>Nalaganje 3D-pogona…</translation>
+    </message>
+</context>
+<context>
+    <name>widget</name>
+    <message>
+        <source>Millimetres (mm)</source>
+        <translation>Milimetri (mm)</translation>
+    </message>
+    <message>
+        <source>Centimetres (cm)</source>
+        <translation>Centimetri (cm)</translation>
+    </message>
+    <message>
+        <source>Metres (m)</source>
+        <translation>Metri (m)</translation>
+    </message>
+    <message>
+        <source>Inches (in)</source>
+        <translation>Palci (in)</translation>
     </message>
 </context>
 </TS>

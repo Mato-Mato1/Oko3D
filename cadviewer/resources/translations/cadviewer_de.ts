@@ -152,10 +152,190 @@
     </message>
 </context>
 <context>
+    <name>BatchDialog</name>
+    <message>
+        <source>Batch Conversion</source>
+        <translation>Stapelkonvertierung</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Durchsuchen…</translation>
+    </message>
+    <message>
+        <source>Folder with models:</source>
+        <translation>Ordner mit Modellen:</translation>
+    </message>
+    <message>
+        <source>Include subfolders</source>
+        <translation>Unterordner einbeziehen</translation>
+    </message>
+    <message>
+        <source>Same as the input folder</source>
+        <translation>Wie der Eingabeordner</translation>
+    </message>
+    <message>
+        <source>Save converted files in:</source>
+        <translation>Konvertierte Dateien speichern in:</translation>
+    </message>
+    <message>
+        <source>Convert to:</source>
+        <translation>Konvertieren in:</translation>
+    </message>
+    <message>
+        <source>Mesh files (STL, OBJ, …) cannot be converted to STEP, IGES or BREP; they are listed as failed. Existing files with the same name in the output folder are replaced; the input files are never changed.</source>
+        <translation>Netzdateien (STL, OBJ, …) können nicht in STEP, IGES oder BREP konvertiert werden; sie werden als fehlgeschlagen aufgeführt. Vorhandene Dateien mit gleichem Namen im Ausgabeordner werden ersetzt; die Eingabedateien werden nie verändert.</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Start</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>Choose Folder</source>
+        <translation>Ordner wählen</translation>
+    </message>
+    <message>
+        <source>Choose a folder.</source>
+        <translation>Wählen Sie einen Ordner.</translation>
+    </message>
+    <message>
+        <source>This folder does not exist.</source>
+        <translation>Dieser Ordner existiert nicht.</translation>
+    </message>
+    <message>
+        <source>%1 model file(s) found.</source>
+        <translation>%1 Modelldatei(en) gefunden.</translation>
+    </message>
+    <message>
+        <source>Finished: %1 converted, %2 failed.</source>
+        <translation>Fertig: %1 konvertiert, %2 fehlgeschlagen.</translation>
+    </message>
+    <message>
+        <source>The conversion stopped: %1</source>
+        <translation>Die Konvertierung wurde abgebrochen: %1</translation>
+    </message>
+    <message>
+        <source>Cancelled after %1 of %2 files.</source>
+        <translation>Abgebrochen nach %1 von %2 Dateien.</translation>
+    </message>
+</context>
+<context>
+    <name>BomDialog</name>
+    <message>
+        <source>Bill of Materials</source>
+        <translation>Stückliste</translation>
+    </message>
+    <message>
+        <source>Flat list</source>
+        <translation>Flache Liste</translation>
+    </message>
+    <message>
+        <source>One row per part with the total quantity</source>
+        <translation>Eine Zeile pro Teil mit der Gesamtmenge</translation>
+    </message>
+    <message>
+        <source>Structured by sub-assembly</source>
+        <translation>Nach Baugruppen gegliedert</translation>
+    </message>
+    <message>
+        <source>Sub-assemblies with their parts indented</source>
+        <translation>Baugruppen mit eingerückten Teilen</translation>
+    </message>
+    <message>
+        <source>Material for all parts:</source>
+        <translation>Material für alle Teile:</translation>
+    </message>
+    <message>
+        <source>Apply to All</source>
+        <translation>Allen zuweisen</translation>
+    </message>
+    <message>
+        <source>Give every part this material</source>
+        <translation>Allen Teilen dieses Material zuweisen</translation>
+    </message>
+    <message>
+        <source>Export CSV…</source>
+        <translation>CSV exportieren…</translation>
+    </message>
+    <message>
+        <source>Export Excel…</source>
+        <translation>Excel exportieren…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>(none)</source>
+        <translation>(keins)</translation>
+    </message>
+    <message>
+        <source>No model is open.</source>
+        <translation>Kein Modell geöffnet.</translation>
+    </message>
+    <message>
+        <source>No volume: the part is not a closed solid</source>
+        <translation>Kein Volumen: Das Teil ist kein geschlossener Körper</translation>
+    </message>
+    <message>
+        <source>%1 parts (%2 different)</source>
+        <translation>%1 Teile (%2 verschiedene)</translation>
+    </message>
+    <message>
+        <source>total weight %1 kg</source>
+        <translation>Gesamtgewicht %1 kg</translation>
+    </message>
+    <message>
+        <source>choose a material for every part to get the total weight</source>
+        <translation>für das Gesamtgewicht jedem Teil ein Material zuweisen</translation>
+    </message>
+    <message>
+        <source>User-defined Material</source>
+        <translation>Benutzerdefiniertes Material</translation>
+    </message>
+    <message>
+        <source>Density in g/cm³:</source>
+        <translation>Dichte in g/cm³:</translation>
+    </message>
+    <message>
+        <source>Export Bill of Materials</source>
+        <translation>Stückliste exportieren</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv)</source>
+        <translation>CSV-Dateien (*.csv)</translation>
+    </message>
+    <message>
+        <source>Could not save the file:
+%1</source>
+        <translation>Die Datei konnte nicht gespeichert werden:
+%1</translation>
+    </message>
+    <message>
+        <source>Excel files (*.xlsx)</source>
+        <translation>Excel-Dateien (*.xlsx)</translation>
+    </message>
+    <message>
+        <source>Total</source>
+        <translation>Summe</translation>
+    </message>
+    <message>
+        <source>BOM</source>
+        <translation>Stückliste</translation>
+    </message>
+</context>
+<context>
     <name>DocumentTab</name>
     <message>
         <source>Could not save annotations and views: %1</source>
-        <extracomment>Wait this long after the last change before writing the sidecar file (ms).</extracomment>
+        <extracomment>Wait this long after the last change before writing the sidecar file (ms). BOM material per part definition (``bom.part_id``) cached part volumes and sizes for the BOM (cleared when geometry changes) last interference check of this tab and what is shown for a result</extracomment>
         <translation>Anmerkungen und Ansichten konnten nicht gespeichert werden: %1</translation>
     </message>
     <message>
@@ -240,6 +420,192 @@
     </message>
 </context>
 <context>
+    <name>ExportDialog</name>
+    <message>
+        <source>Export</source>
+        <translation>Exportieren</translation>
+    </message>
+    <message>
+        <source>Model:</source>
+        <translation>Modell:</translation>
+    </message>
+    <message>
+        <source>Whole model</source>
+        <translation>Ganzes Modell</translation>
+    </message>
+    <message>
+        <source>Selected parts only</source>
+        <translation>Nur ausgewählte Teile</translation>
+    </message>
+    <message>
+        <source>Select parts in the model tree or the 3D view first</source>
+        <translation>Wählen Sie zuerst Teile im Modellbaum oder in der 3D-Ansicht aus</translation>
+    </message>
+    <message>
+        <source>Export:</source>
+        <translation>Exportieren:</translation>
+    </message>
+    <message>
+        <source>Format:</source>
+        <translation>Format:</translation>
+    </message>
+    <message>
+        <source>Export…</source>
+        <translation>Exportieren…</translation>
+    </message>
+</context>
+<context>
+    <name>ExportSettingsBox</name>
+    <message>
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>Length unit of the written file</source>
+        <translation>Längeneinheit der geschriebenen Datei</translation>
+    </message>
+    <message>
+        <source>Coarse (small file)</source>
+        <translation>Grob (kleine Datei)</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Mittel</translation>
+    </message>
+    <message>
+        <source>Fine (large file)</source>
+        <translation>Fein (große Datei)</translation>
+    </message>
+    <message>
+        <source>How finely curved surfaces are divided into triangles (mesh formats)</source>
+        <translation>Wie fein gekrümmte Flächen in Dreiecke zerlegt werden (Netzformate)</translation>
+    </message>
+    <message>
+        <source>Write STL as text (ASCII) instead of binary</source>
+        <translation>STL als Text (ASCII) statt binär schreiben</translation>
+    </message>
+    <message>
+        <source>Text files are larger but can be read by any program</source>
+        <translation>Textdateien sind größer, können aber von jedem Programm gelesen werden</translation>
+    </message>
+    <message>
+        <source>Units:</source>
+        <translation>Einheiten:</translation>
+    </message>
+    <message>
+        <source>Mesh quality:</source>
+        <translation>Netzqualität:</translation>
+    </message>
+</context>
+<context>
+    <name>InterferencePanel</name>
+    <message>
+        <source>Finds all pairs of parts that overlap.</source>
+        <translation>Findet alle Teilepaare, die sich überschneiden.</translation>
+    </message>
+    <message>
+        <source>Also report parts that touch</source>
+        <translation>Auch sich berührende Teile melden</translation>
+    </message>
+    <message>
+        <source>Also report parts closer than:</source>
+        <translation>Auch Teile melden, die näher sind als:</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>Prüfen</translation>
+    </message>
+    <message>
+        <source>Start the interference check</source>
+        <translation>Kollisionsprüfung starten</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Show All Parts</source>
+        <translation>Alle Teile zeigen</translation>
+    </message>
+    <message>
+        <source>Leave the result view and show every part again</source>
+        <translation>Ergebnisansicht verlassen und alle Teile wieder zeigen</translation>
+    </message>
+    <message>
+        <source>Export CSV…</source>
+        <translation>CSV exportieren…</translation>
+    </message>
+    <message>
+        <source>Part A</source>
+        <translation>Teil A</translation>
+    </message>
+    <message>
+        <source>Part B</source>
+        <translation>Teil B</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Art</translation>
+    </message>
+    <message>
+        <source>Overlap volume (%1³)</source>
+        <translation>Überschneidungsvolumen (%1³)</translation>
+    </message>
+    <message>
+        <source>Min. distance (%1)</source>
+        <translation>Min. Abstand (%1)</translation>
+    </message>
+    <message>
+        <source>The model has fewer than two parts: there is nothing to check.</source>
+        <translation>Das Modell hat weniger als zwei Teile: Es gibt nichts zu prüfen.</translation>
+    </message>
+    <message>
+        <source>Checking %1 parts…</source>
+        <translation>%1 Teile werden geprüft…</translation>
+    </message>
+    <message>
+        <source>No interference found.</source>
+        <translation>Keine Kollision gefunden.</translation>
+    </message>
+    <message>
+        <source>%1 overlap(s), %2 other result(s). Click a row to see it.</source>
+        <translation>%1 Überschneidung(en), %2 weitere Ergebnis(se). Klicken Sie auf eine Zeile, um sie anzuzeigen.</translation>
+    </message>
+    <message>
+        <source>The check failed: %1</source>
+        <translation>Die Prüfung ist fehlgeschlagen: %1</translation>
+    </message>
+    <message>
+        <source>Check cancelled.</source>
+        <translation>Prüfung abgebrochen.</translation>
+    </message>
+    <message>
+        <source>Export Interference Results</source>
+        <translation>Kollisionsergebnisse exportieren</translation>
+    </message>
+    <message>
+        <source>CSV files (*.csv)</source>
+        <translation>CSV-Dateien (*.csv)</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Exportieren</translation>
+    </message>
+    <message>
+        <source>Could not save the file:
+%1</source>
+        <translation>Die Datei konnte nicht gespeichert werden:
+%1</translation>
+    </message>
+</context>
+<context>
+    <name>JobProgressWidget</name>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+</context>
+<context>
     <name>LicencesDialog</name>
     <message>
         <source>Open-Source Licences</source>
@@ -286,6 +652,30 @@
     <message>
         <source>Close the current tab</source>
         <translation>Den aktuellen Tab schließen</translation>
+    </message>
+    <message>
+        <source>&amp;Export…</source>
+        <translation>&amp;Exportieren…</translation>
+    </message>
+    <message>
+        <source>Save the model or the selected parts in another format</source>
+        <translation>Das Modell oder die ausgewählten Teile in einem anderen Format speichern</translation>
+    </message>
+    <message>
+        <source>&amp;Batch Conversion…</source>
+        <translation>&amp;Stapelkonvertierung…</translation>
+    </message>
+    <message>
+        <source>Convert all model files in a folder to another format</source>
+        <translation>Alle Modelldateien eines Ordners in ein anderes Format konvertieren</translation>
+    </message>
+    <message>
+        <source>&amp;Bill of Materials…</source>
+        <translation>&amp;Stückliste…</translation>
+    </message>
+    <message>
+        <source>List of all parts with quantity, material and weight</source>
+        <translation>Liste aller Teile mit Menge, Material und Gewicht</translation>
     </message>
     <message>
         <source>E&amp;xit</source>
@@ -620,6 +1010,10 @@
         <translation>A&amp;nmerken</translation>
     </message>
     <message>
+        <source>&amp;Tools</source>
+        <translation>E&amp;xtras</translation>
+    </message>
+    <message>
         <source>&amp;Help</source>
         <translation>&amp;Hilfe</translation>
     </message>
@@ -690,6 +1084,18 @@
     <message>
         <source>Store and restore camera, visibility, colours, sections and explode state</source>
         <translation>Kamera, Sichtbarkeit, Farben, Schnitte und Explosionszustand speichern und wiederherstellen</translation>
+    </message>
+    <message>
+        <source>Interference Check</source>
+        <translation>Kollisionsprüfung</translation>
+    </message>
+    <message>
+        <source>&amp;Interference Check</source>
+        <translation>&amp;Kollisionsprüfung</translation>
+    </message>
+    <message>
+        <source>Find parts that overlap, touch or are too close</source>
+        <translation>Teile finden, die sich überschneiden, berühren oder zu nahe sind</translation>
     </message>
     <message>
         <source>Navigate</source>
@@ -780,6 +1186,34 @@ Unterstützte Formate:
     <message>
         <source>File units set to %1</source>
         <translation>Dateieinheit auf %1 gesetzt</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Exportieren</translation>
+    </message>
+    <message>
+        <source>Export As</source>
+        <translation>Exportieren als</translation>
+    </message>
+    <message>
+        <source>The original model file cannot be overwritten. Choose another name.</source>
+        <translation>Die ursprüngliche Modelldatei kann nicht überschrieben werden. Wählen Sie einen anderen Namen.</translation>
+    </message>
+    <message>
+        <source>Exporting %1…</source>
+        <translation>%1 wird exportiert…</translation>
+    </message>
+    <message>
+        <source>Exported to %1</source>
+        <translation>Exportiert nach %1</translation>
+    </message>
+    <message>
+        <source>Export cancelled.</source>
+        <translation>Export abgebrochen.</translation>
+    </message>
+    <message>
+        <source>Export failed</source>
+        <translation>Export fehlgeschlagen</translation>
     </message>
     <message>
         <source>Language</source>
@@ -1695,6 +2129,176 @@ Details: {details}</translation>
         <source>The model could not be transferred: {details}</source>
         <translation>Das Modell konnte nicht übertragen werden: {details}</translation>
     </message>
+    <message>
+        <source>Steel</source>
+        <extracomment>Built-in materials: key -&gt; (name, density in g/cm³).</extracomment>
+        <translation>Stahl</translation>
+    </message>
+    <message>
+        <source>Stainless steel</source>
+        <translation>Edelstahl</translation>
+    </message>
+    <message>
+        <source>Aluminium</source>
+        <translation>Aluminium</translation>
+    </message>
+    <message>
+        <source>Brass</source>
+        <translation>Messing</translation>
+    </message>
+    <message>
+        <source>Copper</source>
+        <translation>Kupfer</translation>
+    </message>
+    <message>
+        <source>ABS</source>
+        <translation>ABS</translation>
+    </message>
+    <message>
+        <source>PLA</source>
+        <translation>PLA</translation>
+    </message>
+    <message>
+        <source>User-defined</source>
+        <extracomment>Key of the user-defined material (density entered by the user).</extracomment>
+        <translation>Benutzerdefiniert</translation>
+    </message>
+    <message>
+        <source>Pos.</source>
+        <extracomment>No material chosen: no weight is calculated.</extracomment>
+        <translation>Pos.</translation>
+    </message>
+    <message>
+        <source>Part name</source>
+        <translation>Teilename</translation>
+    </message>
+    <message>
+        <source>Qty</source>
+        <translation>Menge</translation>
+    </message>
+    <message>
+        <source>Volume ({unit}³)</source>
+        <translation>Volumen ({unit}³)</translation>
+    </message>
+    <message>
+        <source>Size X × Y × Z ({unit})</source>
+        <translation>Größe X × Y × Z ({unit})</translation>
+    </message>
+    <message>
+        <source>Material</source>
+        <translation>Material</translation>
+    </message>
+    <message>
+        <source>Density (g/cm³)</source>
+        <translation>Dichte (g/cm³)</translation>
+    </message>
+    <message>
+        <source>Weight each (kg)</source>
+        <translation>Gewicht je Stück (kg)</translation>
+    </message>
+    <message>
+        <source>Weight total (kg)</source>
+        <translation>Gesamtgewicht (kg)</translation>
+    </message>
+    <message>
+        <source>Overlap</source>
+        <extracomment>Overlaps smaller than this (mm³) count as touching (numerical noise of booleans).</extracomment>
+        <translation>Überschneidung</translation>
+    </message>
+    <message>
+        <source>Touch</source>
+        <translation>Berührung</translation>
+    </message>
+    <message>
+        <source>Clearance</source>
+        <translation>Abstand</translation>
+    </message>
+    <message>
+        <source>Finding parts that are close to each other</source>
+        <translation>Nahe beieinander liegende Teile werden gesucht</translation>
+    </message>
+    <message>
+        <source>Checking pair {n} of {total}</source>
+        <translation>Paar {n} von {total} wird geprüft</translation>
+    </message>
+    <message>
+        <source>Part A</source>
+        <translation>Teil A</translation>
+    </message>
+    <message>
+        <source>Part B</source>
+        <translation>Teil B</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Art</translation>
+    </message>
+    <message>
+        <source>Overlap volume ({unit}³)</source>
+        <translation>Überschneidungsvolumen ({unit}³)</translation>
+    </message>
+    <message>
+        <source>Minimum distance ({unit})</source>
+        <translation>Mindestabstand ({unit})</translation>
+    </message>
+    <message>
+        <source>Nothing is selected to export.</source>
+        <extracomment>Tessellation quality presets: name -&gt; chord tolerance relative to the model size.</extracomment>
+        <translation>Zum Exportieren ist nichts ausgewählt.</translation>
+    </message>
+    <message>
+        <source>Could not write '{name}': {details}</source>
+        <translation>„{name}“ konnte nicht geschrieben werden: {details}</translation>
+    </message>
+    <message>
+        <source>The model contains no geometry.</source>
+        <extracomment>True if the writer only labels the unit and the numbers must be converted here.</extracomment>
+        <translation>Das Modell enthält keine Geometrie.</translation>
+    </message>
+    <message>
+        <source>Writing {name}</source>
+        <translation>{name} wird geschrieben</translation>
+    </message>
+    <message>
+        <source>Creating triangles</source>
+        <translation>Dreiecke werden erzeugt</translation>
+    </message>
+    <message>
+        <source>A mesh model consists only of triangles. {format} stores exact geometry (surfaces such as planes, cylinders and curves), which cannot be recovered from triangles. Export the mesh to STL, OBJ, PLY, 3MF or glTF instead.</source>
+        <translation>Ein Netzmodell besteht nur aus Dreiecken. {format} speichert exakte Geometrie (Flächen wie Ebenen, Zylinder und Kurven), die sich aus Dreiecken nicht wiederherstellen lässt. Exportieren Sie das Netz stattdessen als STL, OBJ, PLY, 3MF oder glTF.</translation>
+    </message>
+    <message>
+        <source>2D drawings cannot be exported.</source>
+        <translation>2D-Zeichnungen können nicht exportiert werden.</translation>
+    </message>
+    <message>
+        <source>This model cannot be exported to {format}.</source>
+        <translation>Dieses Modell kann nicht nach {format} exportiert werden.</translation>
+    </message>
+    <message>
+        <source>Unknown export format '{ext}'.</source>
+        <translation>Unbekanntes Exportformat „{ext}“.</translation>
+    </message>
+    <message>
+        <source>Converting {name} ({n} of {total})</source>
+        <translation>{name} wird konvertiert ({n} von {total})</translation>
+    </message>
+    <message>
+        <source>Not enough memory.</source>
+        <translation>Nicht genügend Arbeitsspeicher.</translation>
+    </message>
+    <message>
+        <source>Unexpected error: {details}</source>
+        <translation>Unerwarteter Fehler: {details}</translation>
+    </message>
+    <message>
+        <source>An unexpected error occurred: {details}</source>
+        <translation>Ein unerwarteter Fehler ist aufgetreten: {details}</translation>
+    </message>
+    <message>
+        <source>The operation stopped unexpectedly (exit code {code}).</source>
+        <translation>Der Vorgang wurde unerwartet beendet (Exitcode {code}).</translation>
+    </message>
 </context>
 <context>
     <name>main</name>
@@ -1718,6 +2322,25 @@ Details: {details}</translation>
     <message>
         <source>Loading 3D engine…</source>
         <translation>3D-Engine wird geladen…</translation>
+    </message>
+</context>
+<context>
+    <name>widget</name>
+    <message>
+        <source>Millimetres (mm)</source>
+        <translation>Millimeter (mm)</translation>
+    </message>
+    <message>
+        <source>Centimetres (cm)</source>
+        <translation>Zentimeter (cm)</translation>
+    </message>
+    <message>
+        <source>Metres (m)</source>
+        <translation>Meter (m)</translation>
+    </message>
+    <message>
+        <source>Inches (in)</source>
+        <translation>Zoll (in)</translation>
     </message>
 </context>
 </TS>

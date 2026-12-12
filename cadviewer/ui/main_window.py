@@ -34,10 +34,13 @@ from cadviewer.core.model import ModelDocument
 from cadviewer.core.units import format_number, to_unit
 from cadviewer.ui.annotations import MODES as ANNOTATION_MODES
 from cadviewer.ui.annotations import AnnotationsPanel
+from cadviewer.ui.bom import BomDialog
 from cadviewer.ui.document_tab import DocumentTab
 from cadviewer.ui.explode import ExplodePanel
 from cadviewer.ui.i18n import tr_core, translate
 from cadviewer.ui.icons import app_icon, app_pixmap, tool_icon
+from cadviewer.ui.interference import InterferencePanel
+from cadviewer.ui.jobs import JobProgressWidget, JobRunner
 from cadviewer.ui.loading import LoadController, LoadProgressWidget, LoadRequest
 from cadviewer.ui.measure.panel import MeasurementsPanel
 from cadviewer.ui.measure.tool import MODES
@@ -177,6 +180,27 @@ class MainWindow(QMainWindow):
             QKeySequence.StandardKey.Close,
             "",
             self.tr("Close the current tab"),
+        )
+        self.act_export = self._action(
+            self.tr("&Export…"),
+            self.export_dialog,
+            "Ctrl+E",
+            "file-export",
+            self.tr("Save the model or the selected parts in another format"),
+        )
+        self.act_batch = self._action(
+            self.tr("&Batch Conversion…"),
+            self.batch_dialog,
+            "Ctrl+Shift+B",
+            "files",
+            self.tr("Convert all model files in a folder to another format"),
+        )
+        self.act_bom = self._action(
+            self.tr("&Bill of Materials…"),
+            self.show_bom,
+            "Ctrl+B",
+            "list-numbers",
+            self.tr("List of all parts with quantity, material and weight"),
         )
         self.act_exit = self._action(
             self.tr("E&xit"), self.close, QKeySequence.StandardKey.Quit, "", self.tr("Quit")
@@ -429,6 +453,9 @@ class MainWindow(QMainWindow):
         self.recent_menu = file_menu.addMenu(self.tr("&Recent Files"))
         self.recent_menu.aboutToShow.connect(self._fill_recent_menu)
         file_menu.addSeparator()
+        file_menu.addAction(self.act_export)
+        file_menu.addAction(self.act_batch)
+        file_menu.addSeparator()
         file_menu.addAction(self.act_close_tab)
         file_menu.addSeparator()
         file_menu.addAction(self.act_exit)
@@ -459,6 +486,7 @@ class MainWindow(QMainWindow):
         panels.addAction(self.explode_dock.toggleViewAction())
         panels.addAction(self.annotations_dock.toggleViewAction())
         panels.addAction(self.views_dock.toggleViewAction())
+        panels.addAction(self.interference_dock.toggleViewAction())
         view_menu.addSeparator()
         view_menu.addAction(self.act_explode)
         view_menu.addAction(self.act_views)
@@ -480,6 +508,13 @@ class MainWindow(QMainWindow):
             annotate_menu.addAction(act)
         annotate_menu.addSeparator()
         annotate_menu.addAction(self.act_annotations)
+
+        tools_menu = bar.addMenu(self.tr("&Tools"))
+        tools_menu.addAction(self.act_bom)
+        tools_menu.addAction(self.act_interference)
+        tools_menu.addSeparator()
+        tools_menu.addAction(self.act_export)
+        tools_menu.addAction(self.act_batch)
 
         help_menu = bar.addMenu(self.tr("&Help"))
         help_menu.addAction(self.act_shortcuts)
@@ -514,6 +549,10 @@ class MainWindow(QMainWindow):
         for act in self.annotation_actions.values():
             tb.addAction(act)
         tb.addAction(self.act_views)
+        tb.addSeparator()
+        tb.addAction(self.act_bom)
+        tb.addAction(self.act_interference)
+        tb.addAction(self.act_export)
         self.toolbar = tb
 
     def _add_selection_actions(self, menu: QMenu) -> None:
@@ -600,6 +639,21 @@ class MainWindow(QMainWindow):
             "W",
             self.tr("Store and restore camera, visibility, colours, sections and explode state"),
         )
+        self.interference_panel = InterferencePanel()
+        self.interference_panel.set_units(unit, decimals)
+        self.interference_panel.statusMessage.connect(lambda text: self.statusBar().showMessage(text, 8000))
+        self.interference_panel.resultShown.connect(self._on_interference_shown)
+        self.interference_dock = self._add_tool_dock(
+            self.interference_panel, self.tr("Interference Check"), "interference_dock"
+        )
+        self.act_interference = self._dock_action(
+            self.interference_dock,
+            self.tr("&Interference Check"),
+            "layers-subtract",
+            "Ctrl+I",
+            self.tr("Find parts that overlap, touch or are too close"),
+        )
+        self.bom_dialog: Optional[BomDialog] = None
         self.measure_dock.raise_()
 
     def _add_tool_dock(self, widget: QWidget, title: str, name: str) -> QDockWidget:
@@ -611,13 +665,27 @@ class MainWindow(QMainWindow):
         return dock
 
     def _dock_action(self, dock: QDockWidget, text: str, icon: str, shortcut: str, tip: str) -> QAction:
-        act = dock.toggleViewAction()
-        act.setText(text)
+        """Action for a tool panel: opens it (or brings its tab to the front), or closes it when in front."""
+        act = QAction(text, self)
+        act.setCheckable(True)
         act.setIcon(tool_icon(icon))
         act.setProperty("icon_name", icon)
         act.setShortcut(QKeySequence(shortcut))
         act.setToolTip(f"{text.replace('&', '')} ({shortcut})")
         act.setStatusTip(tip)
+
+        def triggered() -> None:
+            in_front = dock.isVisible() and not dock.visibleRegion().isEmpty()
+            if in_front:
+                dock.close()
+            else:
+                dock.show()
+                dock.raise_()
+            act.setChecked(dock.isVisible())
+
+        act.triggered.connect(triggered)
+        dock.visibilityChanged.connect(lambda *_: act.setChecked(dock.isVisible()))
+        act.setChecked(dock.isVisible())
         self.addAction(act)
         return act
 
@@ -727,6 +795,9 @@ class MainWindow(QMainWindow):
             if request.target is widget:
                 self.loader.cancel(request)
         if isinstance(widget, DocumentTab):
+            self.interference_panel.tab_closing(widget)
+            if self.bom_dialog is not None and self.bom_dialog.tab is widget:
+                self.bom_dialog.set_tab(None)
             widget.shutdown()
             self.tree_panel.remove_scene(widget.scene)
         self.tabs.removeTab(index)
@@ -746,6 +817,9 @@ class MainWindow(QMainWindow):
         self.explode_panel.set_manager(tab.explode if tab else None)
         self.annotations_panel.set_annotations(tab.annotations if tab else None)
         self.views_panel.set_views(tab.views if tab else None)
+        self.interference_panel.set_tab(tab)
+        if self.bom_dialog is not None:
+            self.bom_dialog.set_tab(tab)
         if tab is not None:
             if self._annotation_mode:
                 self.set_annotation_mode(self._annotation_mode)
@@ -776,8 +850,12 @@ class MainWindow(QMainWindow):
             self.act_invert,
             *self.measure_actions.values(),
             *self.annotation_actions.values(),
+            self.act_export,
         ]:
             act.setEnabled(has_tab)
+        self.act_export.setEnabled(
+            has_tab and bool(self.current_tab().documents) and self._export_job is None
+        )
         self.act_export_measurements.setEnabled(
             bool(self.current_tab() and self.current_tab().measurements.items)
         )
@@ -997,6 +1075,9 @@ class MainWindow(QMainWindow):
     def _on_scene_changed(self, tab: DocumentTab) -> None:
         if tab is self.current_tab():
             self.properties.refresh()
+            self.interference_panel.set_tab(tab)
+            if self.bom_dialog is not None and self.bom_dialog.isVisible():
+                self.bom_dialog.set_tab(tab)
 
     def _show_context_menu(self, global_pos) -> None:
         if self.current_tab() is None:
@@ -1105,6 +1186,9 @@ class MainWindow(QMainWindow):
             return
         tab.set_mesh_units(doc_index, unit)
         self.properties.refresh()
+        self.interference_panel.set_tab(tab)
+        if self.bom_dialog is not None and self.bom_dialog.tab is tab:
+            self.bom_dialog.set_tab(tab)
         self.statusBar().showMessage(self.tr("File units set to %1").replace("%1", unit), 5000)
 
     # ------------------------------------------------------------------ measuring
@@ -1191,8 +1275,130 @@ class MainWindow(QMainWindow):
         self.properties.set_units(unit, decimals)
         self.measure_panel.set_units(unit, decimals)
         self.section_panel.set_units(unit, decimals)
+        self.interference_panel.set_units(unit, decimals)
+        if self.bom_dialog is not None:
+            self.bom_dialog.set_units(unit, decimals)
         for tab in self._all_tabs():
             tab.measurements.set_units(unit, decimals)
+
+    # ------------------------------------------------------------------ BOM, interference, export
+    _export_job: Optional[JobRunner] = None
+
+    def show_bom(self) -> None:
+        """Tools > Bill of Materials (a window that follows the current tab)."""
+        if self.bom_dialog is None:
+            self.bom_dialog = BomDialog(self)
+            self.bom_dialog.set_units(
+                self.settings.get("units/length"), int(self.settings.get("units/decimals"))
+            )
+            self.bom_dialog.selectRefs.connect(self._select_from_bom)
+        self.bom_dialog.set_tab(self.current_tab())
+        self.bom_dialog.show()
+        self.bom_dialog.raise_()
+        self.bom_dialog.activateWindow()
+
+    def _select_from_bom(self, refs: list) -> None:
+        tab = self.current_tab()
+        if tab is None:
+            return
+        tab.scene.select(refs)
+        self.properties.show_refs(tab.scene, refs)
+        self._update_actions()
+
+    def _on_interference_shown(self) -> None:
+        tab = self.current_tab()
+        if tab is not None:
+            self.properties.show_refs(tab.scene, tab.scene.selected)
+        self._update_actions()
+
+    def export_dialog(self) -> None:
+        """File > Export: write the model or the selected parts in another format."""
+        from cadviewer.core.io.base import ModelExportError
+        from cadviewer.core.io.export import ExportSource
+        from cadviewer.ui.dialogs.export import ExportDialog
+
+        tab = self.current_tab()
+        if tab is None or not tab.documents or self._export_job is not None:
+            return
+        selected = tab.scene.selected
+        dialog = ExportDialog(tab.documents, bool(selected), self.settings, self)
+        if selected:
+            dialog.document.setCurrentIndex(selected[0].doc)
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+        index = dialog.document_index
+        document = tab.documents[index]
+        exporter = dialog.exporter
+        options = dialog.options()
+        uids = [r.uid for r in selected if r.doc == index] if dialog.selected_only else None
+        try:
+            source = ExportSource.from_document(document, uids)
+        except ModelExportError as exc:
+            QMessageBox.warning(self, self.tr("Export"), tr_core(exc.args[0]))
+            return
+        ext = exporter.extensions[0]
+        folder = self.settings.get("export/folder", "") or str(document.path.parent)
+        suggested = Path(folder) / (document.path.stem + ("_selection" if uids else "") + ext)
+        patterns = " ".join(f"*{e}" for e in exporter.extensions)
+        path, _ = QFileDialog.getSaveFileName(
+            self, self.tr("Export As"), str(suggested), f"{exporter.format_name} ({patterns})"
+        )
+        if not path:
+            return
+        target = Path(path)
+        if target.suffix.lower() not in exporter.extensions:
+            target = target.with_name(target.name + ext)
+        if target.resolve() == document.path.resolve():
+            QMessageBox.warning(
+                self,
+                self.tr("Export"),
+                self.tr("The original model file cannot be overwritten. Choose another name."),
+            )
+            return
+        self.settings.set("export/folder", str(target.parent))
+        self._start_export(source, target, options)
+
+    def _start_export(self, source, target: Path, options) -> None:
+        from cadviewer.core.io.export import export_job
+
+        runner = JobRunner(self)
+        widget = JobProgressWidget(runner, self.tr("Exporting %1…").replace("%1", target.name))
+        self.statusBar().addWidget(widget)
+        widget.show()
+        self._export_job = runner
+
+        def done() -> None:
+            self.statusBar().removeWidget(widget)
+            widget.deleteLater()
+            self._export_job = None
+            runner.deleteLater()
+            self._update_actions()
+
+        runner.finished.connect(
+            lambda _r: self.statusBar().showMessage(
+                self.tr("Exported to %1").replace("%1", str(target)), 10000
+            )
+        )
+        runner.failed.connect(lambda message, details: self._export_failed(target, message, details))
+        runner.cancelled.connect(lambda: self.statusBar().showMessage(self.tr("Export cancelled."), 5000))
+        runner.ended.connect(done)
+        runner.start(export_job, source, str(target), options, name="export")
+        self._update_actions()
+
+    def _export_failed(self, target: Path, message: str, details: str) -> None:
+        log.error("Export to %s failed: %s\n%s", target, message, details)
+        box = QMessageBox(QMessageBox.Icon.Warning, self.tr("Export failed"), message, parent=self)
+        if details:
+            box.setDetailedText(details)
+        box.exec()
+
+    def batch_dialog(self) -> None:
+        """File > Batch Conversion."""
+        from cadviewer.ui.dialogs.export import BatchDialog
+
+        dialog = BatchDialog(self.settings, self.settings.import_options(), self)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.show()
 
     # ------------------------------------------------------------------ settings and theme
     def show_settings(self) -> None:

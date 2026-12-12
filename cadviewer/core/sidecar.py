@@ -167,6 +167,8 @@ class SidecarData:
         model: File name of the model (for information).
         annotations, measurements, views: The user's additions.
         mesh_units: Unit chosen for a mesh file ("" = millimetres, the default).
+        materials: BOM material per part definition: part id (without the document
+            index) -> {"key": material key, "density": g/cm³}.
         skipped: Number of entries that could not be read (damaged or newer file).
     """
 
@@ -175,12 +177,13 @@ class SidecarData:
     measurements: list[Measurement] = field(default_factory=list)
     views: list[SavedView] = field(default_factory=list)
     mesh_units: str = ""
+    materials: dict[str, dict[str, Any]] = field(default_factory=dict)
     skipped: int = 0
 
     @property
     def is_empty(self) -> bool:
         """True if there is nothing worth saving."""
-        return not (self.annotations or self.measurements or self.views or self.mesh_units)
+        return not (self.annotations or self.measurements or self.views or self.mesh_units or self.materials)
 
     def to_dict(self) -> dict[str, Any]:
         """JSON-friendly form."""
@@ -192,6 +195,7 @@ class SidecarData:
             "annotations": [a.to_dict() for a in self.annotations],
             "measurements": [m.to_dict() for m in self.measurements],
             "views": [v.to_dict() for v in self.views],
+            "materials": dict(self.materials),
         }
 
     @classmethod
@@ -200,6 +204,16 @@ class SidecarData:
         if data.get("format") != FORMAT:
             raise ValueError("not a CAD Viewer sidecar file")
         result = cls(model=str(data.get("model", "")), mesh_units=str(data.get("mesh_units", "")))
+        materials = data.get("materials") or {}
+        if isinstance(materials, dict):
+            for part, value in materials.items():
+                if isinstance(value, dict) and "key" in value:
+                    result.materials[str(part)] = {
+                        "key": str(value["key"]),
+                        "density": float(value.get("density", 0.0) or 0.0),
+                    }
+                else:
+                    result.skipped += 1
         for key, target, reader in (
             ("annotations", result.annotations, Annotation.from_dict),
             ("measurements", result.measurements, Measurement.from_dict),

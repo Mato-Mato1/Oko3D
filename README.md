@@ -4,19 +4,20 @@ A fast, easy-to-use desktop program for opening, inspecting, measuring and compa
 3D CAD models in open file formats. CAD Viewer is a **viewer**: it never changes the
 files you open.
 
-| Type | Formats | Open |
-|---|---|---|
-| Exact 3D geometry (B-rep) | STEP (.step, .stp), IGES (.iges, .igs), BREP (.brep) | yes |
-| 3D mesh | STL (ASCII and binary), OBJ, PLY, 3MF, glTF/GLB, OFF | yes |
-| 2D drawing | DXF | yes |
+| Type | Formats | Open | Export |
+|---|---|---|---|
+| Exact 3D geometry (B-rep) | STEP (.step, .stp), IGES (.iges, .igs), BREP (.brep) | yes | yes |
+| 3D mesh | STL (ASCII and binary), OBJ, PLY, 3MF, glTF/GLB, OFF | yes | yes (not OFF) |
+| 2D drawing | DXF | yes | no |
 
 Built only with free, open-source software: Python, Qt (PySide6), OpenCASCADE
-(pythonocc-core), trimesh, numpy, scipy and ezdxf. Toolbar icons: Tabler Icons (MIT).
+(pythonocc-core), trimesh, numpy, scipy, ezdxf, manifold3d and openpyxl. Toolbar icons: Tabler Icons (MIT).
 
-> **Status:** milestones 1 to 4 of 7 are finished (main window, 3D view, opening
+> **Status:** milestones 1 to 5 of 7 are finished (main window, 3D view, opening
 > files, model tree, show/hide, properties, themes, measuring, section view, exploded
-> view, annotations, saved views). The remaining features (BOM, interference check,
-> conversion, comparison, installer) are added milestone by milestone. See [PROMPT.md](PROMPT.md) for the full plan.
+> view, annotations, saved views, bill of materials, interference check, export and
+> batch conversion). The remaining features (comparison, installer) are added
+> milestone by milestone. See [PROMPT.md](PROMPT.md) for the full plan.
 
 ---
 
@@ -199,8 +200,57 @@ Open the **Saved Views** panel (**W**).
 * **One click** on a view restores it. Double-click renames it, **Update** replaces it
   with the current view, **Delete** removes it.
 
+### Bill of materials (BOM)
+**Tools > Bill of Materials** (Ctrl+B) opens a window with all parts: position number,
+name, quantity, volume, size, material, density and weight.
+
+* **Flat list** gives one row per different part with the total quantity (the two
+  `Pin` instances of the test assembly are one row with quantity 2). **Structured by
+  sub-assembly** shows the assembly tree with numbered positions (3, 3.1, …).
+* Choose a **material** per part in the Material column, or for all parts at once with
+  **Material for all parts** and **Apply to All**. Available: steel, stainless steel,
+  aluminium, brass, copper, ABS, PLA, or **User-defined…** with your own density.
+  Weight = volume × density. The total weight is shown once every part has a material.
+* Clicking a row selects the part in the 3D view and the model tree.
+* **Export CSV…** and **Export Excel…** (.xlsx) save the table. Weights are in kg.
+* The chosen materials are saved with the model (see *Saved with the model*).
+
+### Interference check
+**Tools > Interference Check** (Ctrl+I) opens a panel on the right.
+
+* **Check** finds all pairs of parts that **overlap**. Optionally it also reports parts
+  that **touch** and parts **closer than** a distance you choose (clearance).
+* The table lists part A, part B, the type, the overlap volume or the minimum distance.
+* **Clicking a row** shows only these two parts, transparent, with the overlapping
+  material in **red** (for touching or close parts, orange markers show the closest
+  points). **Show All Parts** goes back to the normal view.
+* **Export CSV…** saves the table. The check runs in the background and can be cancelled.
+* Pairs are first filtered by their bounding boxes, so only parts that are near each
+  other are checked exactly. Mesh models are checked with triangle meshes (they must be
+  closed for an overlap volume).
+
+### Export and batch conversion
+**File > Export…** (Ctrl+E) saves the model, or only the selected parts, in another format.
+The original file is never changed.
+
+* Exact models (STEP, IGES, BREP) can be exported to **STEP, IGES, BREP, STL, OBJ, PLY,
+  3MF and glTF/GLB**. STEP keeps part names, colours and the assembly structure.
+* Mesh models can be exported to **STL, OBJ, PLY, 3MF and glTF/GLB**. A mesh cannot be
+  turned into exact geometry, so STEP, IGES and BREP are not offered for meshes; the
+  dialog explains why.
+* Settings: **units** of the written file (mm, cm, m, inch), **mesh quality** (coarse,
+  medium, fine; how finely curved surfaces are divided into triangles) and **STL as text
+  (ASCII)** or binary (smaller, the default).
+* Exporting runs in the background; the status bar shows progress and a Cancel button.
+
+**File > Batch Conversion…** (Ctrl+Shift+B) converts all model files in a folder (and
+optionally its subfolders) to one format, with the same settings. You see the progress,
+a line per file and a summary of successes and failures. If two input files would get
+the same output name (for example `part.step` and `part.stl` to STL), the second one is
+named `part_stl.stl`. Input files are never overwritten.
+
 ### Saved with the model: the `.cadview.json` file
-Annotations, measurements, saved views and the unit chosen for a mesh file are saved
+Annotations, measurements, saved views, BOM materials and the unit chosen for a mesh file are saved
 automatically in a small file next to the model, named after the full file name, for
 example `bracket.step.cadview.json`. (The full name is used so that `bracket.step` and
 `bracket.stl` in the same folder each keep their own notes.) When you open the model
@@ -297,11 +347,15 @@ cadviewer/            the program (Python package)
     section.py        section planes and cut outlines
     explode.py        exploded view: directions and offsets of the parts
     sidecar.py        the .cadview.json file: annotations, measurements, saved views
+    jobs.py           background jobs in a separate process (progress, cancel)
+    bom.py            bill of materials: materials, weights, CSV and Excel export
+    interference.py   overlapping, touching and close parts
     io/               one importer per format behind a common interface
       base.py         Importer / Exporter interface and registry
       xcaf.py         STEP and IGES (assembly, names, colours, units)
       brep.py mesh.py dxf.py
       worker.py       imports run in a separate process (cancel, crash-safe)
+      export.py       exporters (STEP, IGES, BREP, mesh formats) and batch conversion
   ui/                 windows and widgets, no geometry algorithms
     main_window.py    menus, toolbar, tabs, status bar, opening files
     viewer.py         the 3D view (OpenCASCADE in a Qt widget)
@@ -314,9 +368,12 @@ cadviewer/            the program (Python package)
     explode.py        exploded view: moving parts, dragging, panel
     annotations.py    notes, arrows, circles, highlights and their panel
     saved_views.py    saved views panel
+    bom.py            bill of materials window
+    interference.py   interference check panel and red overlap display
+    jobs.py           runs background jobs and shows their progress
     theme.py          light and dark theme
     i18n.py           languages (loads the translation files)
-    dialogs/          settings, keyboard shortcuts, about
+    dialogs/          settings, keyboard shortcuts, about, export, batch conversion
   resources/          toolbar icons, translations (.ts/.qm), licence texts
   utils/              settings, folders, logging
 tests/                pytest tests and the test model generator
@@ -347,3 +404,11 @@ assets/icon/          application icons
   moved positions.
 * **Annotations** are stored in the coordinates of the part they belong to (by its
   position in the model tree), so they follow the part in the exploded view.
+* **Interference check.** Candidate pairs come from a sweep over the bounding boxes.
+  For exact models the overlap is the boolean common volume (OpenCASCADE `BRepAlgoAPI_Common`),
+  distances come from `BRepExtrema`; for meshes manifold3d computes the intersection.
+  The check runs in a separate process.
+* **Export.** STEP and IGES are written through an OCAF document, so names, colours,
+  assembly structure and shared parts are kept. Mesh formats are written with trimesh
+  from the OpenCASCADE triangulation at the chosen quality. Batch conversion and export
+  run in separate processes and can be cancelled.

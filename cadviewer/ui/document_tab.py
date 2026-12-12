@@ -9,11 +9,12 @@ model (``<model file>.cadview.json``) and loaded again when it is reopened.
 from __future__ import annotations
 
 import logging
-from typing import Optional
+from typing import Any, Optional
 
 from PySide6.QtCore import QTimer, Signal
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
+from cadviewer.core.bom import Material
 from cadviewer.core.explode import ExplodeState, key_from_str, key_to_str
 from cadviewer.core.io.mesh import set_mesh_units
 from cadviewer.core.model import ModelDocument, ModelKind
@@ -78,6 +79,15 @@ class DocumentTab(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.viewer)
 
+        #: BOM material per part definition (``bom.part_id``)
+        self.materials: dict[str, Material] = {}
+        #: cached part volumes and sizes for the BOM (cleared when geometry changes)
+        self.bom_cache: dict[str, Any] = {}
+        #: last interference check of this tab and what is shown for a result
+        self.interference_results = None
+        self.interference_overlay: list = []
+        self.interference_pair: list = []
+
         self._loading_sidecar = False
         self.sidecar_loaded = False
         self.sidecar_skipped = 0
@@ -97,6 +107,8 @@ class DocumentTab(QWidget):
         """Add a model to this tab's scene (the first model's sidecar is loaded)."""
         first = not self.documents
         self.scene.add_document(document)
+        self.bom_cache.clear()
+        self.interference_results = None
         self.documentsChanged.emit()
         if first:
             self.viewer.run_when_ready(self.load_sidecar)
@@ -129,9 +141,21 @@ class DocumentTab(QWidget):
     def set_mesh_units(self, doc_index: int, unit: str) -> None:
         """Re-interpret a mesh file's coordinates in another unit."""
         set_mesh_units(self.documents[doc_index], unit)
+        self.bom_cache.clear()
+        self.interference_results = None
         self.scene.geometry_changed(doc_index)
         self.section.invalidate_bbox()
         if doc_index == 0:
+            self._schedule_save()
+
+    def set_materials(self, part_ids: list[str], material: Optional[Material]) -> None:
+        """Set (or with ``None`` clear) the BOM material of parts; saved with the model."""
+        for pid in part_ids:
+            if material is None or not material.key:
+                self.materials.pop(pid, None)
+            else:
+                self.materials[pid] = material
+        if any(pid.startswith("0:") for pid in part_ids):
             self._schedule_save()
 
     # ------------------------------------------------------------------ saved views
@@ -195,6 +219,7 @@ class DocumentTab(QWidget):
             measurements=list(self.measurements.items),
             views=list(self.views.items),
             mesh_units=mesh_units,
+            materials={pid[2:]: m.to_dict() for pid, m in self.materials.items() if pid.startswith("0:")},
         )
 
     def save_sidecar(self) -> None:
@@ -237,9 +262,14 @@ class DocumentTab(QWidget):
             for a in data.annotations:
                 self.annotations.add(a)
             self.views.set_items(data.views)
+            for pid, value in data.materials.items():
+                try:
+                    self.materials["0:" + pid] = Material.from_dict(value)
+                except (KeyError, TypeError, ValueError):
+                    self.sidecar_skipped += 1
         finally:
             self._loading_sidecar = False
-        self.sidecar_skipped = data.skipped
+        self.sidecar_skipped += data.skipped
         parts = []
         if data.annotations:
             parts.append(self.tr("%n annotation(s)", "", len(data.annotations)))
@@ -284,5 +314,8 @@ class DocumentTab(QWidget):
         for pres in self.measurements._presentations.values():
             pres.remove()
         self.annotations.remove_presentations()
+        for ais in self.interference_overlay:
+            self.viewer.remove_overlay(ais)
+        self.interference_overlay = []
         self.section.shutdown()
         self.viewer.shutdown()
