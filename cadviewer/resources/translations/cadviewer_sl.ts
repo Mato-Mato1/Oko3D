@@ -504,6 +504,459 @@
     </message>
 </context>
 <context>
+    <name>ComparePanel</name>
+    <message>
+        <source>Two models needed</source>
+        <translation>Potrebna sta dva modela</translation>
+    </message>
+    <message>
+        <source>Open the first model, then add the second one to the same tab to compare them.</source>
+        <translation>Odprite prvi model, nato dodajte drugega v isti zavihek, da ju primerjate.</translation>
+    </message>
+    <message>
+        <source>Add Model to Compare…</source>
+        <translation>Dodaj model za primerjavo…</translation>
+    </message>
+    <message>
+        <source>Models</source>
+        <translation>Modela</translation>
+    </message>
+    <message>
+        <source>Reference model (A)</source>
+        <translation>Referenčni model (A)</translation>
+    </message>
+    <message>
+        <source>Model compared with the reference (B)</source>
+        <translation>Model, primerjan z referenco (B)</translation>
+    </message>
+    <message>
+        <source>Swap A and B</source>
+        <translation>Zamenjaj A in B</translation>
+    </message>
+    <message>
+        <source>Alignment</source>
+        <translation>Poravnava</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Samodejno</translation>
+    </message>
+    <message>
+        <source>Align by centre and main axes, then refine (ICP)</source>
+        <translation>Poravnaj po središču in glavnih oseh, nato izboljšaj (ICP)</translation>
+    </message>
+    <message>
+        <source>3 Points</source>
+        <translation>3 točke</translation>
+    </message>
+    <message>
+        <source>Pick three matching points on A and B</source>
+        <translation>Izberi tri ujemajoče se točke na A in B</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Brez</translation>
+    </message>
+    <message>
+        <source>Both models already share one coordinate system</source>
+        <translation>Oba modela že imata skupni koordinatni sistem</translation>
+    </message>
+    <message>
+        <source>Pick Points</source>
+        <translation>Izberi točke</translation>
+    </message>
+    <message>
+        <source>Click A1, B1, A2, B2, A3, B3 in the 3D view (Backspace: undo, Esc: stop)</source>
+        <translation>Kliknite A1, B1, A2, B2, A3, B3 v 3D-pogledu (Backspace: razveljavi, Esc: ustavi)</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Počisti</translation>
+    </message>
+    <message>
+        <source>Refine with ICP</source>
+        <translation>Izboljšaj z ICP</translation>
+    </message>
+    <message>
+        <source>Improve the picked alignment with the whole surface</source>
+        <translation>Izboljšaj izbrano poravnavo s celotno površino</translation>
+    </message>
+    <message>
+        <source>Tolerance ±</source>
+        <translation>Toleranca ±</translation>
+    </message>
+    <message>
+        <source>Deviations up to this value count as equal (green)</source>
+        <translation>Odstopanja do te vrednosti štejejo kot enaka (zeleno)</translation>
+    </message>
+    <message>
+        <source>Compare</source>
+        <translation>Primerjaj</translation>
+    </message>
+    <message>
+        <source>Align the models and measure their deviation</source>
+        <translation>Poravnaj modela in izmeri odstopanje</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Prekliči</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>Rezultat</translation>
+    </message>
+    <message>
+        <source>Overlay</source>
+        <translation>Prekrivanje</translation>
+    </message>
+    <message>
+        <source>A and B on top of each other in two colours</source>
+        <translation>A in B drug na drugem v dveh barvah</translation>
+    </message>
+    <message>
+        <source>Side by Side</source>
+        <translation>Vzporedno</translation>
+    </message>
+    <message>
+        <source>A and B next to each other</source>
+        <translation>A in B drug ob drugem</translation>
+    </message>
+    <message>
+        <source>Colour Map</source>
+        <translation>Barvna karta</translation>
+    </message>
+    <message>
+        <source>Deviation shown in colour</source>
+        <translation>Odstopanje prikazano z barvo</translation>
+    </message>
+    <message>
+        <source>Transparency</source>
+        <translation>Prosojnost</translation>
+    </message>
+    <message>
+        <source>On A</source>
+        <translation>Na A</translation>
+    </message>
+    <message>
+        <source>Colour map on model A</source>
+        <translation>Barvna karta na modelu A</translation>
+    </message>
+    <message>
+        <source>On B</source>
+        <translation>Na B</translation>
+    </message>
+    <message>
+        <source>Colour map on model B</source>
+        <translation>Barvna karta na modelu B</translation>
+    </message>
+    <message>
+        <source>Both</source>
+        <translation>Oba</translation>
+    </message>
+    <message>
+        <source>Colour maps of A and B side by side</source>
+        <translation>Barvni karti A in B drug ob drugem</translation>
+    </message>
+    <message>
+        <source>Areas that differ</source>
+        <translation>Območja razlik</translation>
+    </message>
+    <message>
+        <source>No differences</source>
+        <translation>Ni razlik</translation>
+    </message>
+    <message>
+        <source>Everything is within the tolerance.</source>
+        <translation>Vse je znotraj tolerance.</translation>
+    </message>
+    <message>
+        <source>Export HTML Report…</source>
+        <translation>Izvozi poročilo HTML…</translation>
+    </message>
+    <message>
+        <source>Export PDF Report…</source>
+        <translation>Izvozi poročilo PDF…</translation>
+    </message>
+    <message>
+        <source>Show Models Normally</source>
+        <translation>Prikaži modela običajno</translation>
+    </message>
+    <message>
+        <source>Clear Result</source>
+        <translation>Počisti rezultat</translation>
+    </message>
+    <message>
+        <source>Pick three matching point pairs first (Pick Points).</source>
+        <translation>Najprej izberite tri ujemajoče se pare točk (Izberi točke).</translation>
+    </message>
+    <message>
+        <source>Comparing…</source>
+        <translation>Primerjam…</translation>
+    </message>
+    <message>
+        <source>Similarity %1 %</source>
+        <translation>Podobnost %1 %</translation>
+    </message>
+    <message>
+        <source>The comparison failed: %1</source>
+        <translation>Primerjava ni uspela: %1</translation>
+    </message>
+    <message>
+        <source>Comparison cancelled.</source>
+        <translation>Primerjava preklicana.</translation>
+    </message>
+    <message>
+        <source>Open a model first.</source>
+        <translation>Najprej odprite model.</translation>
+    </message>
+    <message>
+        <source>Click point %1 on model A (blue).</source>
+        <translation>Kliknite točko %1 na modelu A (modro).</translation>
+    </message>
+    <message>
+        <source>Click the matching point %1 on model B (orange).</source>
+        <translation>Kliknite ujemajočo se točko %1 na modelu B (oranžno).</translation>
+    </message>
+    <message>
+        <source>Three point pairs picked. Click Compare.</source>
+        <translation>Izbrani so trije pari točk. Kliknite Primerjaj.</translation>
+    </message>
+    <message>
+        <source>Pick three points on A and the same three points on B.</source>
+        <translation>Izberite tri točke na A in iste tri točke na B.</translation>
+    </message>
+    <message>
+        <source>Only in A (removed in B)</source>
+        <translation>Samo v A (odstranjeno v B)</translation>
+    </message>
+    <message>
+        <source>Only in B (added in B)</source>
+        <translation>Samo v B (dodano v B)</translation>
+    </message>
+    <message>
+        <source>Shape differs</source>
+        <translation>Oblika se razlikuje</translation>
+    </message>
+    <message>
+        <source>of both surfaces within ±%1</source>
+        <translation>obeh površin znotraj ±%1</translation>
+    </message>
+    <message>
+        <source>Maximum (Hausdorff)</source>
+        <translation>Največ (Hausdorff)</translation>
+    </message>
+    <message>
+        <source>Mean deviation</source>
+        <translation>Povprečno odstopanje</translation>
+    </message>
+    <message>
+        <source>RMS deviation</source>
+        <translation>Odstopanje RMS</translation>
+    </message>
+    <message>
+        <source>A within tolerance</source>
+        <translation>A znotraj tolerance</translation>
+    </message>
+    <message>
+        <source>B within tolerance</source>
+        <translation>B znotraj tolerance</translation>
+    </message>
+    <message>
+        <source>Volume B − A</source>
+        <translation>Prostornina B − A</translation>
+    </message>
+    <message>
+        <source>Area B − A</source>
+        <translation>Površina B − A</translation>
+    </message>
+    <message>
+        <source>Size B − A</source>
+        <translation>Velikost B − A</translation>
+    </message>
+    <message>
+        <source>Faces</source>
+        <translation>Ploskve</translation>
+    </message>
+    <message>
+        <source>Edges</source>
+        <translation>Robovi</translation>
+    </message>
+    <message>
+        <source>Holes</source>
+        <translation>Luknje</translation>
+    </message>
+    <message>
+        <source>up to %1</source>
+        <translation>do %1</translation>
+    </message>
+    <message>
+        <source>Click to show</source>
+        <translation>Kliknite za prikaz</translation>
+    </message>
+    <message>
+        <source>Colour map on A (%1)</source>
+        <translation>Barvna karta na A (%1)</translation>
+    </message>
+    <message>
+        <source>Colour map on B (%1)</source>
+        <translation>Barvna karta na B (%1)</translation>
+    </message>
+    <message>
+        <source>Overlay: A blue, B orange</source>
+        <translation>Prekrivanje: A modro, B oranžno</translation>
+    </message>
+    <message>
+        <source>automatic (centre and main axes, refined with ICP)</source>
+        <translation>samodejna (središče in glavne osi, izboljšano z ICP)</translation>
+    </message>
+    <message>
+        <source>three matching point pairs</source>
+        <translation>trije ujemajoči se pari točk</translation>
+    </message>
+    <message>
+        <source>, refined with ICP</source>
+        <translation>, izboljšano z ICP</translation>
+    </message>
+    <message>
+        <source>none (both models in the same coordinate system)</source>
+        <translation>brez (oba modela v istem koordinatnem sistemu)</translation>
+    </message>
+    <message>
+        <source>Model Comparison</source>
+        <translation>Primerjava modelov</translation>
+    </message>
+    <message>
+        <source>Similarity: share of both surfaces within %1 of the other model.</source>
+        <translation>Podobnost: delež obeh površin, ki sta znotraj %1 od drugega modela.</translation>
+    </message>
+    <message>
+        <source>within %1</source>
+        <translation>znotraj %1</translation>
+    </message>
+    <message>
+        <source>just outside</source>
+        <translation>tik zunaj</translation>
+    </message>
+    <message>
+        <source>largest deviation (%1)</source>
+        <translation>največje odstopanje (%1)</translation>
+    </message>
+    <message>
+        <source>How the score is calculated: %1 points are spread evenly over the surface of each model. For every point the distance to the other model is measured. The score is the share of all points (of A and of B) whose distance is within the tolerance. Identical models score 100 %.</source>
+        <translation>Kako je izračunana vrednost: %1 točk je enakomerno razporejenih po površini vsakega modela. Za vsako točko se izmeri razdalja do drugega modela. Vrednost je delež vseh točk (A in B), katerih razdalja je znotraj tolerance. Enaka modela dosežeta 100 %.</translation>
+    </message>
+    <message>
+        <source>Alignment: %1. Remaining distance after alignment (RMS): %2.</source>
+        <translation>Poravnava: %1. Preostala razdalja po poravnavi (RMS): %2.</translation>
+    </message>
+    <message>
+        <source>One of the models is not closed, so added and removed material cannot be told apart.</source>
+        <translation>Eden od modelov ni zaprt, zato dodanega in odstranjenega materiala ni mogoče ločiti.</translation>
+    </message>
+    <message>
+        <source>Deviation</source>
+        <translation>Odstopanje</translation>
+    </message>
+    <message>
+        <source>Mean</source>
+        <translation>Povprečje</translation>
+    </message>
+    <message>
+        <source>RMS</source>
+        <translation>RMS</translation>
+    </message>
+    <message>
+        <source>Within tolerance</source>
+        <translation>Znotraj tolerance</translation>
+    </message>
+    <message>
+        <source>A → B</source>
+        <translation>A → B</translation>
+    </message>
+    <message>
+        <source>B → A</source>
+        <translation>B → A</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Prostornina</translation>
+    </message>
+    <message>
+        <source>Surface area</source>
+        <translation>Površina</translation>
+    </message>
+    <message>
+        <source>Size %1</source>
+        <translation>Velikost %1</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Velikost</translation>
+    </message>
+    <message>
+        <source>B − A</source>
+        <translation>B − A</translation>
+    </message>
+    <message>
+        <source>Bodies</source>
+        <translation>Telesa</translation>
+    </message>
+    <message>
+        <source>(mesh files have no topology)</source>
+        <translation>(mrežne datoteke nimajo topologije)</translation>
+    </message>
+    <message>
+        <source>Topology</source>
+        <translation>Topologija</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Vrsta</translation>
+    </message>
+    <message>
+        <source>Area</source>
+        <translation>Ploščina</translation>
+    </message>
+    <message>
+        <source>Centre (X Y Z)</source>
+        <translation>Središče (X Y Z)</translation>
+    </message>
+    <message>
+        <source>Max.</source>
+        <translation>Najv.</translation>
+    </message>
+    <message>
+        <source>Created with %1 %2. A: %3  B: %4</source>
+        <translation>Ustvarjeno s programom %1 %2. A: %3  B: %4</translation>
+    </message>
+    <message>
+        <source>PDF files (*.pdf)</source>
+        <translation>Datoteke PDF (*.pdf)</translation>
+    </message>
+    <message>
+        <source>HTML files (*.html)</source>
+        <translation>Datoteke HTML (*.html)</translation>
+    </message>
+    <message>
+        <source>Export Comparison Report</source>
+        <translation>Izvozi poročilo primerjave</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Izvoz</translation>
+    </message>
+    <message>
+        <source>Could not save the file:
+%1</source>
+        <translation>Datoteke ni bilo mogoče shraniti:
+%1</translation>
+    </message>
+    <message>
+        <source>Report saved: %1</source>
+        <translation>Poročilo shranjeno: %1</translation>
+    </message>
+</context>
+<context>
     <name>DocumentTab</name>
     <message>
         <source>Could not save annotations and views: %1</source>
@@ -1133,6 +1586,10 @@
         <translation>Oznake</translation>
     </message>
     <message>
+        <source>Compare</source>
+        <translation>Primerjaj</translation>
+    </message>
+    <message>
         <source>&amp;Bill of Materials</source>
         <translation>&amp;Kosovnica</translation>
     </message>
@@ -1331,6 +1788,14 @@
     <message>
         <source>Model coordinates under the cursor</source>
         <translation>Koordinate modela pod kazalcem</translation>
+    </message>
+    <message>
+        <source>&amp;Compare Models</source>
+        <translation>&amp;Primerjaj modela</translation>
+    </message>
+    <message>
+        <source>Similarity check of two models: alignment, colour map and report</source>
+        <translation>Preverjanje podobnosti dveh modelov: poravnava, barvna karta in poročilo</translation>
     </message>
     <message>
         <source>Select</source>
@@ -1768,6 +2233,18 @@ Podprti formati:
     <message>
         <source>Collapse panel</source>
         <translation>Strni ploščo</translation>
+    </message>
+</context>
+<context>
+    <name>PointPairTool</name>
+    <message>
+        <source>Click on model A (blue) first, then on the same point of model B (orange).</source>
+        <extracomment>Colours of model A and model B (the same in every theme and in reports). Colour steps of the deviation map above the tolerance.</extracomment>
+        <translation>Najprej kliknite model A (modro), nato isto točko na modelu B (oranžno).</translation>
+    </message>
+    <message>
+        <source>Now click the matching point on model B (orange).</source>
+        <translation>Zdaj kliknite ujemajočo se točko na modelu B (oranžno).</translation>
     </message>
 </context>
 <context>
@@ -2665,6 +3142,51 @@ Podrobnosti: {details}</translation>
     <message>
         <source>The operation stopped unexpectedly (exit code {code}).</source>
         <translation>Postopek se je nepričakovano ustavil (izhodna koda {code}).</translation>
+    </message>
+    <message>
+        <source>Aligning the models</source>
+        <extracomment>Default number of sample points per model. The colour map splits triangles to about 1/MAP_DIVISIONS of the model size. At most this many colour-map triangles get an exact distance; above it a subset is computed and the rest takes the value of the nearest computed triangle. Never make more colour-map triangles than this (very large meshes stay as they are).</extracomment>
+        <translation>Poravnavam modela</translation>
+    </message>
+    <message>
+        <source>One of the models has no surfaces to compare.</source>
+        <translation>Eden od modelov nima površin za primerjavo.</translation>
+    </message>
+    <message>
+        <source>Sampling the surfaces</source>
+        <translation>Vzorčim površini</translation>
+    </message>
+    <message>
+        <source>The picked points cannot be used for alignment: {reason}</source>
+        <translation>Izbranih točk ni mogoče uporabiti za poravnavo: {reason}</translation>
+    </message>
+    <message>
+        <source>Measuring distances from A to B</source>
+        <translation>Merim razdalje od A do B</translation>
+    </message>
+    <message>
+        <source>Measuring distances from B to A</source>
+        <translation>Merim razdalje od B do A</translation>
+    </message>
+    <message>
+        <source>Finding areas that differ</source>
+        <translation>Iščem območja razlik</translation>
+    </message>
+    <message>
+        <source>Colouring model A</source>
+        <translation>Barvam model A</translation>
+    </message>
+    <message>
+        <source>Colouring model B</source>
+        <translation>Barvam model B</translation>
+    </message>
+    <message>
+        <source>Comparing volume and topology</source>
+        <translation>Primerjam prostornino in topologijo</translation>
+    </message>
+    <message>
+        <source>Preparing the models</source>
+        <translation>Pripravljam modela</translation>
     </message>
 </context>
 <context>

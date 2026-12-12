@@ -304,6 +304,7 @@ class ViewerWidget(QWidget):
         self._overlays: dict[int, object] = {}  # hash -> AIS object
         self._pickable_overlays: dict[int, object] = {}
         self._clip_planes: list = []
+        self._suspended = False  # model objects hidden while another presentation is shown
         self._hover_timer = QTimer(self)
         self._hover_timer.setSingleShot(True)
         self._hover_timer.setInterval(25)
@@ -962,7 +963,8 @@ class ViewerWidget(QWidget):
             self._objects.append(obj)
             self._by_hash[hash(ais)] = obj
             self._apply_display_mode(obj)
-            ctx.Display(ais, False)
+            if not self._suspended:
+                ctx.Display(ais, False)
             if self._clip_planes:
                 self._set_object_clip_planes(ais)
             if self._subshape_picking:
@@ -1056,11 +1058,48 @@ class ViewerWidget(QWidget):
             if obj.visible == visible:
                 continue
             obj.visible = visible
+            if self._suspended:
+                continue
             if visible:
                 ctx.Display(obj.ais, False)
             else:
                 ctx.Erase(obj.ais, False)
         self._selection_keys = self._current_selection_keys()
+        self.redraw()
+
+    @property
+    def suspended(self) -> bool:
+        """True while the model objects are hidden by :meth:`suspend_objects`."""
+        return self._suspended
+
+    def suspend_objects(self) -> None:
+        """Hide all model objects (their visibility state is kept), e.g. for a colour map."""
+        if self._suspended:
+            return
+        self._suspended = True
+        if not self.initialized:
+            return
+        ctx = self._display.Context
+        ctx.ClearDetected(False)
+        for obj in self._objects:
+            if obj.visible:
+                ctx.Erase(obj.ais, False)
+        self.redraw()
+
+    def resume_objects(self) -> None:
+        """Show the model objects again after :meth:`suspend_objects`."""
+        if not self._suspended:
+            return
+        self._suspended = False
+        if not self.initialized:
+            return
+        ctx = self._display.Context
+        for obj in self._objects:
+            if obj.visible:
+                ctx.Display(obj.ais, False)
+                self._apply_display_mode(obj)
+                if self._subshape_picking:
+                    self._apply_picking(obj.ais)
         self.redraw()
 
     def set_color(self, objects: list[SceneObject], rgb: Optional[RGB]) -> None:
@@ -1091,7 +1130,7 @@ class ViewerWidget(QWidget):
             self._apply_face_colors(ais, obj.node)
         if self.initialized:
             self._apply_display_mode(obj)
-            if obj.visible:
+            if obj.visible and not self._suspended:
                 self._display.Context.Redisplay(ais, False, True)
 
     # ------------------------------------------------------------------ exploded view
@@ -1191,6 +1230,19 @@ class ViewerWidget(QWidget):
                 return
             view = self._display.View
             view.FitAll(box, 0.1, False)
+            view.ZFitAll()
+            self.redraw()
+
+        self._run_when_ready(do)
+
+    def fit_box(self, lo, hi, margin: float = 0.3) -> None:
+        """Zoom to an axis-aligned box (mm)."""
+
+        def do() -> None:
+            box = Bnd_Box()
+            box.Update(*map(float, lo), *map(float, hi))
+            view = self._display.View
+            view.FitAll(box, margin, False)
             view.ZFitAll()
             self.redraw()
 

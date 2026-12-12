@@ -108,6 +108,9 @@ ICONS: dict[str, str] = {
     "chevron-right": "chevron-right",
     "chevron-left": "chevron-left",
     "crosshair": "crosshair",
+    # comparison
+    "swap": "arrow-up-down",
+    "report": "file-text",
 }
 
 STROKE_WIDTH = "1.75"

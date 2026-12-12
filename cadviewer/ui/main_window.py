@@ -42,6 +42,7 @@ from cadviewer.core.units import format_number, to_unit
 from cadviewer.ui.annotation_panel import AnnotationsPanel
 from cadviewer.ui.annotations import MODES as ANNOTATION_MODES
 from cadviewer.ui.bom import BomDialog, BomPanel
+from cadviewer.ui.compare import ComparePanel
 from cadviewer.ui.document_tab import DocumentTab
 from cadviewer.ui.explode import ExplodePanel
 from cadviewer.ui.i18n import tr_core, translate
@@ -499,6 +500,7 @@ class MainWindow(QMainWindow):
         tools_menu.addAction(self.act_bom)
         tools_menu.addAction(self.act_bom_table)
         tools_menu.addAction(self.act_interference)
+        tools_menu.addAction(self.act_compare)
 
         help_menu = bar.addMenu(self.tr("&Help"))
         help_menu.addAction(self.act_shortcuts)
@@ -525,6 +527,7 @@ class MainWindow(QMainWindow):
             ("views", "views", self.act_views),
             ("bom", "bom", self.act_bom),
             ("interference", "interference", self.act_interference),
+            ("compare", "compare", self.act_compare),
         ]
         for key, role, act in rail_items:
             self.rail.add(key, role, act.toolTip())
@@ -595,6 +598,8 @@ class MainWindow(QMainWindow):
         self.settings.set("layout/panel", key)
         if key == "measure" and start_tool and self._measure_mode is None:
             self.set_measure_mode(self._last_measure_mode or MODES[0])
+        elif key == "compare":
+            self.compare_panel.enter()
 
     def close_panel(self) -> None:
         """Collapse the tool panel."""
@@ -612,6 +617,8 @@ class MainWindow(QMainWindow):
             self.set_measure_mode(None)
         elif key == "annotate" and self._annotation_mode is not None:
             self.set_measure_mode(None)
+        elif key == "compare":
+            self.compare_panel.leave()
         elif key == "section" and tab is not None and tab.face_tool in tab.viewer.tools:
             tab.face_tool.stop()
             self.section_panel.face_button.setChecked(False)
@@ -727,6 +734,10 @@ class MainWindow(QMainWindow):
         self.interference_panel.set_units(unit, decimals)
         self.interference_panel.statusMessage.connect(self.notify)
         self.interference_panel.resultShown.connect(self._on_interference_shown)
+        self.compare_panel = ComparePanel()
+        self.compare_panel.set_units(unit, decimals)
+        self.compare_panel.statusMessage.connect(self.notify)
+        self.compare_panel.addModelRequested.connect(self.add_dialog)
         self.bom_dialog: Optional[BomDialog] = None
         self.bom_panel = BomPanel()
         self.bom_panel.set_units(unit, decimals)
@@ -756,6 +767,8 @@ class MainWindow(QMainWindow):
             "interference", self.tr("Interference"), self.interference_panel, self.interference_panel.menu
         )
         self.interference_panel.menuAvailable.connect(lambda ok: host.set_menu_available("interference", ok))
+        host.add_page("compare", self.tr("Compare"), self.compare_panel, self.compare_panel.menu)
+        self.compare_panel.menuAvailable.connect(lambda ok: host.set_menu_available("compare", ok))
 
         self.act_model_panel = self._panel_action(
             "model",
@@ -808,6 +821,13 @@ class MainWindow(QMainWindow):
             "interference",
             "Ctrl+I",
             self.tr("Find parts that overlap, touch or are too close"),
+        )
+        self.act_compare = self._panel_action(
+            "compare",
+            self.tr("&Compare Models"),
+            "compare",
+            "Ctrl+Shift+C",
+            self.tr("Similarity check of two models: alignment, colour map and report"),
         )
 
     def _panel_action(self, key: str, text: str, role: str, shortcut: str, tip: str) -> QAction:
@@ -955,6 +975,7 @@ class MainWindow(QMainWindow):
                 self.loader.cancel(request)
         if isinstance(widget, DocumentTab):
             self.interference_panel.tab_closing(widget)
+            self.compare_panel.tab_closing(widget)
             if self.bom_panel.tab is widget:
                 self.bom_panel.set_tab(None)
             if self.bom_dialog is not None and self.bom_dialog.tab is widget:
@@ -980,6 +1001,7 @@ class MainWindow(QMainWindow):
         self.annotations_panel.set_annotations(tab.annotations if tab else None)
         self.views_panel.set_views(tab.views if tab else None)
         self.interference_panel.set_tab(tab)
+        self.compare_panel.set_tab(tab)
         self.bom_panel.set_tab(tab)
         if self.bom_dialog is not None:
             self.bom_dialog.set_tab(tab)
@@ -1252,6 +1274,7 @@ class MainWindow(QMainWindow):
             self.properties.refresh()
             self._update_actions()
             self.interference_panel.set_tab(tab)
+            self.compare_panel.documents_changed(tab)
             self.bom_panel.set_tab(tab)
             if self.bom_dialog is not None and self.bom_dialog.isVisible():
                 self.bom_dialog.set_tab(tab)
@@ -1454,6 +1477,7 @@ class MainWindow(QMainWindow):
         self.measure_panel.set_units(unit, decimals)
         self.section_panel.set_units(unit, decimals)
         self.interference_panel.set_units(unit, decimals)
+        self.compare_panel.set_units(unit, decimals)
         self.bom_panel.set_units(unit, decimals)
         if self.bom_dialog is not None:
             self.bom_dialog.set_units(unit, decimals)

@@ -504,6 +504,459 @@
     </message>
 </context>
 <context>
+    <name>ComparePanel</name>
+    <message>
+        <source>Two models needed</source>
+        <translation>Zwei Modelle nötig</translation>
+    </message>
+    <message>
+        <source>Open the first model, then add the second one to the same tab to compare them.</source>
+        <translation>Öffnen Sie das erste Modell und fügen Sie dann das zweite demselben Tab hinzu, um sie zu vergleichen.</translation>
+    </message>
+    <message>
+        <source>Add Model to Compare…</source>
+        <translation>Modell zum Vergleichen hinzufügen…</translation>
+    </message>
+    <message>
+        <source>Models</source>
+        <translation>Modelle</translation>
+    </message>
+    <message>
+        <source>Reference model (A)</source>
+        <translation>Referenzmodell (A)</translation>
+    </message>
+    <message>
+        <source>Model compared with the reference (B)</source>
+        <translation>Mit der Referenz verglichenes Modell (B)</translation>
+    </message>
+    <message>
+        <source>Swap A and B</source>
+        <translation>A und B tauschen</translation>
+    </message>
+    <message>
+        <source>Alignment</source>
+        <translation>Ausrichtung</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automatisch</translation>
+    </message>
+    <message>
+        <source>Align by centre and main axes, then refine (ICP)</source>
+        <translation>Nach Mittelpunkt und Hauptachsen ausrichten, dann verfeinern (ICP)</translation>
+    </message>
+    <message>
+        <source>3 Points</source>
+        <translation>3 Punkte</translation>
+    </message>
+    <message>
+        <source>Pick three matching points on A and B</source>
+        <translation>Drei passende Punkte auf A und B wählen</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Keine</translation>
+    </message>
+    <message>
+        <source>Both models already share one coordinate system</source>
+        <translation>Beide Modelle haben bereits dasselbe Koordinatensystem</translation>
+    </message>
+    <message>
+        <source>Pick Points</source>
+        <translation>Punkte wählen</translation>
+    </message>
+    <message>
+        <source>Click A1, B1, A2, B2, A3, B3 in the 3D view (Backspace: undo, Esc: stop)</source>
+        <translation>Klicken Sie A1, B1, A2, B2, A3, B3 in der 3D-Ansicht (Rücktaste: rückgängig, Esc: beenden)</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Leeren</translation>
+    </message>
+    <message>
+        <source>Refine with ICP</source>
+        <translation>Mit ICP verfeinern</translation>
+    </message>
+    <message>
+        <source>Improve the picked alignment with the whole surface</source>
+        <translation>Gewählte Ausrichtung mit der ganzen Oberfläche verbessern</translation>
+    </message>
+    <message>
+        <source>Tolerance ±</source>
+        <translation>Toleranz ±</translation>
+    </message>
+    <message>
+        <source>Deviations up to this value count as equal (green)</source>
+        <translation>Abweichungen bis zu diesem Wert gelten als gleich (grün)</translation>
+    </message>
+    <message>
+        <source>Compare</source>
+        <translation>Vergleichen</translation>
+    </message>
+    <message>
+        <source>Align the models and measure their deviation</source>
+        <translation>Modelle ausrichten und ihre Abweichung messen</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>Ergebnis</translation>
+    </message>
+    <message>
+        <source>Overlay</source>
+        <translation>Überlagerung</translation>
+    </message>
+    <message>
+        <source>A and B on top of each other in two colours</source>
+        <translation>A und B übereinander in zwei Farben</translation>
+    </message>
+    <message>
+        <source>Side by Side</source>
+        <translation>Nebeneinander</translation>
+    </message>
+    <message>
+        <source>A and B next to each other</source>
+        <translation>A und B nebeneinander</translation>
+    </message>
+    <message>
+        <source>Colour Map</source>
+        <translation>Farbkarte</translation>
+    </message>
+    <message>
+        <source>Deviation shown in colour</source>
+        <translation>Abweichung farbig dargestellt</translation>
+    </message>
+    <message>
+        <source>Transparency</source>
+        <translation>Transparenz</translation>
+    </message>
+    <message>
+        <source>On A</source>
+        <translation>Auf A</translation>
+    </message>
+    <message>
+        <source>Colour map on model A</source>
+        <translation>Farbkarte auf Modell A</translation>
+    </message>
+    <message>
+        <source>On B</source>
+        <translation>Auf B</translation>
+    </message>
+    <message>
+        <source>Colour map on model B</source>
+        <translation>Farbkarte auf Modell B</translation>
+    </message>
+    <message>
+        <source>Both</source>
+        <translation>Beide</translation>
+    </message>
+    <message>
+        <source>Colour maps of A and B side by side</source>
+        <translation>Farbkarten von A und B nebeneinander</translation>
+    </message>
+    <message>
+        <source>Areas that differ</source>
+        <translation>Abweichende Bereiche</translation>
+    </message>
+    <message>
+        <source>No differences</source>
+        <translation>Keine Unterschiede</translation>
+    </message>
+    <message>
+        <source>Everything is within the tolerance.</source>
+        <translation>Alles liegt innerhalb der Toleranz.</translation>
+    </message>
+    <message>
+        <source>Export HTML Report…</source>
+        <translation>HTML-Bericht exportieren…</translation>
+    </message>
+    <message>
+        <source>Export PDF Report…</source>
+        <translation>PDF-Bericht exportieren…</translation>
+    </message>
+    <message>
+        <source>Show Models Normally</source>
+        <translation>Modelle normal anzeigen</translation>
+    </message>
+    <message>
+        <source>Clear Result</source>
+        <translation>Ergebnis löschen</translation>
+    </message>
+    <message>
+        <source>Pick three matching point pairs first (Pick Points).</source>
+        <translation>Wählen Sie zuerst drei passende Punktpaare (Punkte wählen).</translation>
+    </message>
+    <message>
+        <source>Comparing…</source>
+        <translation>Vergleiche…</translation>
+    </message>
+    <message>
+        <source>Similarity %1 %</source>
+        <translation>Ähnlichkeit %1 %</translation>
+    </message>
+    <message>
+        <source>The comparison failed: %1</source>
+        <translation>Der Vergleich ist fehlgeschlagen: %1</translation>
+    </message>
+    <message>
+        <source>Comparison cancelled.</source>
+        <translation>Vergleich abgebrochen.</translation>
+    </message>
+    <message>
+        <source>Open a model first.</source>
+        <translation>Öffnen Sie zuerst ein Modell.</translation>
+    </message>
+    <message>
+        <source>Click point %1 on model A (blue).</source>
+        <translation>Klicken Sie Punkt %1 auf Modell A (blau).</translation>
+    </message>
+    <message>
+        <source>Click the matching point %1 on model B (orange).</source>
+        <translation>Klicken Sie den passenden Punkt %1 auf Modell B (orange).</translation>
+    </message>
+    <message>
+        <source>Three point pairs picked. Click Compare.</source>
+        <translation>Drei Punktpaare gewählt. Klicken Sie auf Vergleichen.</translation>
+    </message>
+    <message>
+        <source>Pick three points on A and the same three points on B.</source>
+        <translation>Wählen Sie drei Punkte auf A und dieselben drei Punkte auf B.</translation>
+    </message>
+    <message>
+        <source>Only in A (removed in B)</source>
+        <translation>Nur in A (in B entfernt)</translation>
+    </message>
+    <message>
+        <source>Only in B (added in B)</source>
+        <translation>Nur in B (in B hinzugefügt)</translation>
+    </message>
+    <message>
+        <source>Shape differs</source>
+        <translation>Form weicht ab</translation>
+    </message>
+    <message>
+        <source>of both surfaces within ±%1</source>
+        <translation>beider Oberflächen innerhalb ±%1</translation>
+    </message>
+    <message>
+        <source>Maximum (Hausdorff)</source>
+        <translation>Maximum (Hausdorff)</translation>
+    </message>
+    <message>
+        <source>Mean deviation</source>
+        <translation>Mittlere Abweichung</translation>
+    </message>
+    <message>
+        <source>RMS deviation</source>
+        <translation>RMS-Abweichung</translation>
+    </message>
+    <message>
+        <source>A within tolerance</source>
+        <translation>A innerhalb Toleranz</translation>
+    </message>
+    <message>
+        <source>B within tolerance</source>
+        <translation>B innerhalb Toleranz</translation>
+    </message>
+    <message>
+        <source>Volume B − A</source>
+        <translation>Volumen B − A</translation>
+    </message>
+    <message>
+        <source>Area B − A</source>
+        <translation>Fläche B − A</translation>
+    </message>
+    <message>
+        <source>Size B − A</source>
+        <translation>Größe B − A</translation>
+    </message>
+    <message>
+        <source>Faces</source>
+        <translation>Flächen</translation>
+    </message>
+    <message>
+        <source>Edges</source>
+        <translation>Kanten</translation>
+    </message>
+    <message>
+        <source>Holes</source>
+        <translation>Bohrungen</translation>
+    </message>
+    <message>
+        <source>up to %1</source>
+        <translation>bis %1</translation>
+    </message>
+    <message>
+        <source>Click to show</source>
+        <translation>Zum Anzeigen klicken</translation>
+    </message>
+    <message>
+        <source>Colour map on A (%1)</source>
+        <translation>Farbkarte auf A (%1)</translation>
+    </message>
+    <message>
+        <source>Colour map on B (%1)</source>
+        <translation>Farbkarte auf B (%1)</translation>
+    </message>
+    <message>
+        <source>Overlay: A blue, B orange</source>
+        <translation>Überlagerung: A blau, B orange</translation>
+    </message>
+    <message>
+        <source>automatic (centre and main axes, refined with ICP)</source>
+        <translation>automatisch (Mittelpunkt und Hauptachsen, mit ICP verfeinert)</translation>
+    </message>
+    <message>
+        <source>three matching point pairs</source>
+        <translation>drei passende Punktpaare</translation>
+    </message>
+    <message>
+        <source>, refined with ICP</source>
+        <translation>, mit ICP verfeinert</translation>
+    </message>
+    <message>
+        <source>none (both models in the same coordinate system)</source>
+        <translation>keine (beide Modelle im selben Koordinatensystem)</translation>
+    </message>
+    <message>
+        <source>Model Comparison</source>
+        <translation>Modellvergleich</translation>
+    </message>
+    <message>
+        <source>Similarity: share of both surfaces within %1 of the other model.</source>
+        <translation>Ähnlichkeit: Anteil beider Oberflächen innerhalb %1 vom anderen Modell.</translation>
+    </message>
+    <message>
+        <source>within %1</source>
+        <translation>innerhalb %1</translation>
+    </message>
+    <message>
+        <source>just outside</source>
+        <translation>knapp außerhalb</translation>
+    </message>
+    <message>
+        <source>largest deviation (%1)</source>
+        <translation>größte Abweichung (%1)</translation>
+    </message>
+    <message>
+        <source>How the score is calculated: %1 points are spread evenly over the surface of each model. For every point the distance to the other model is measured. The score is the share of all points (of A and of B) whose distance is within the tolerance. Identical models score 100 %.</source>
+        <translation>So wird der Wert berechnet: %1 Punkte werden gleichmäßig über die Oberfläche jedes Modells verteilt. Für jeden Punkt wird der Abstand zum anderen Modell gemessen. Der Wert ist der Anteil aller Punkte (von A und B), deren Abstand innerhalb der Toleranz liegt. Identische Modelle erreichen 100 %.</translation>
+    </message>
+    <message>
+        <source>Alignment: %1. Remaining distance after alignment (RMS): %2.</source>
+        <translation>Ausrichtung: %1. Verbleibender Abstand nach der Ausrichtung (RMS): %2.</translation>
+    </message>
+    <message>
+        <source>One of the models is not closed, so added and removed material cannot be told apart.</source>
+        <translation>Eines der Modelle ist nicht geschlossen, daher lässt sich hinzugefügtes und entferntes Material nicht unterscheiden.</translation>
+    </message>
+    <message>
+        <source>Deviation</source>
+        <translation>Abweichung</translation>
+    </message>
+    <message>
+        <source>Mean</source>
+        <translation>Mittelwert</translation>
+    </message>
+    <message>
+        <source>RMS</source>
+        <translation>RMS</translation>
+    </message>
+    <message>
+        <source>Within tolerance</source>
+        <translation>Innerhalb Toleranz</translation>
+    </message>
+    <message>
+        <source>A → B</source>
+        <translation>A → B</translation>
+    </message>
+    <message>
+        <source>B → A</source>
+        <translation>B → A</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Volumen</translation>
+    </message>
+    <message>
+        <source>Surface area</source>
+        <translation>Oberfläche</translation>
+    </message>
+    <message>
+        <source>Size %1</source>
+        <translation>Größe %1</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Größe</translation>
+    </message>
+    <message>
+        <source>B − A</source>
+        <translation>B − A</translation>
+    </message>
+    <message>
+        <source>Bodies</source>
+        <translation>Körper</translation>
+    </message>
+    <message>
+        <source>(mesh files have no topology)</source>
+        <translation>(Netzdateien haben keine Topologie)</translation>
+    </message>
+    <message>
+        <source>Topology</source>
+        <translation>Topologie</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Art</translation>
+    </message>
+    <message>
+        <source>Area</source>
+        <translation>Fläche</translation>
+    </message>
+    <message>
+        <source>Centre (X Y Z)</source>
+        <translation>Mittelpunkt (X Y Z)</translation>
+    </message>
+    <message>
+        <source>Max.</source>
+        <translation>Max.</translation>
+    </message>
+    <message>
+        <source>Created with %1 %2. A: %3  B: %4</source>
+        <translation>Erstellt mit %1 %2. A: %3  B: %4</translation>
+    </message>
+    <message>
+        <source>PDF files (*.pdf)</source>
+        <translation>PDF-Dateien (*.pdf)</translation>
+    </message>
+    <message>
+        <source>HTML files (*.html)</source>
+        <translation>HTML-Dateien (*.html)</translation>
+    </message>
+    <message>
+        <source>Export Comparison Report</source>
+        <translation>Vergleichsbericht exportieren</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Exportieren</translation>
+    </message>
+    <message>
+        <source>Could not save the file:
+%1</source>
+        <translation>Die Datei konnte nicht gespeichert werden:
+%1</translation>
+    </message>
+    <message>
+        <source>Report saved: %1</source>
+        <translation>Bericht gespeichert: %1</translation>
+    </message>
+</context>
+<context>
     <name>DocumentTab</name>
     <message>
         <source>Could not save annotations and views: %1</source>
@@ -1133,6 +1586,10 @@
         <translation>Anmerken</translation>
     </message>
     <message>
+        <source>Compare</source>
+        <translation>Vergleichen</translation>
+    </message>
+    <message>
         <source>&amp;Bill of Materials</source>
         <translation>&amp;Stückliste</translation>
     </message>
@@ -1331,6 +1788,14 @@
     <message>
         <source>Model coordinates under the cursor</source>
         <translation>Modellkoordinaten unter dem Mauszeiger</translation>
+    </message>
+    <message>
+        <source>&amp;Compare Models</source>
+        <translation>Modelle &amp;vergleichen</translation>
+    </message>
+    <message>
+        <source>Similarity check of two models: alignment, colour map and report</source>
+        <translation>Ähnlichkeitsprüfung zweier Modelle: Ausrichtung, Farbkarte und Bericht</translation>
     </message>
     <message>
         <source>Select</source>
@@ -1768,6 +2233,18 @@ Unterstützte Formate:
     <message>
         <source>Collapse panel</source>
         <translation>Bereich einklappen</translation>
+    </message>
+</context>
+<context>
+    <name>PointPairTool</name>
+    <message>
+        <source>Click on model A (blue) first, then on the same point of model B (orange).</source>
+        <extracomment>Colours of model A and model B (the same in every theme and in reports). Colour steps of the deviation map above the tolerance.</extracomment>
+        <translation>Klicken Sie zuerst auf Modell A (blau), dann auf denselben Punkt von Modell B (orange).</translation>
+    </message>
+    <message>
+        <source>Now click the matching point on model B (orange).</source>
+        <translation>Klicken Sie jetzt den passenden Punkt auf Modell B (orange).</translation>
     </message>
 </context>
 <context>
@@ -2665,6 +3142,51 @@ Details: {details}</translation>
     <message>
         <source>The operation stopped unexpectedly (exit code {code}).</source>
         <translation>Der Vorgang wurde unerwartet beendet (Exitcode {code}).</translation>
+    </message>
+    <message>
+        <source>Aligning the models</source>
+        <extracomment>Default number of sample points per model. The colour map splits triangles to about 1/MAP_DIVISIONS of the model size. At most this many colour-map triangles get an exact distance; above it a subset is computed and the rest takes the value of the nearest computed triangle. Never make more colour-map triangles than this (very large meshes stay as they are).</extracomment>
+        <translation>Modelle werden ausgerichtet</translation>
+    </message>
+    <message>
+        <source>One of the models has no surfaces to compare.</source>
+        <translation>Eines der Modelle hat keine Oberflächen zum Vergleichen.</translation>
+    </message>
+    <message>
+        <source>Sampling the surfaces</source>
+        <translation>Oberflächen werden abgetastet</translation>
+    </message>
+    <message>
+        <source>The picked points cannot be used for alignment: {reason}</source>
+        <translation>Die gewählten Punkte können nicht zur Ausrichtung verwendet werden: {reason}</translation>
+    </message>
+    <message>
+        <source>Measuring distances from A to B</source>
+        <translation>Abstände von A nach B werden gemessen</translation>
+    </message>
+    <message>
+        <source>Measuring distances from B to A</source>
+        <translation>Abstände von B nach A werden gemessen</translation>
+    </message>
+    <message>
+        <source>Finding areas that differ</source>
+        <translation>Abweichende Bereiche werden gesucht</translation>
+    </message>
+    <message>
+        <source>Colouring model A</source>
+        <translation>Modell A wird eingefärbt</translation>
+    </message>
+    <message>
+        <source>Colouring model B</source>
+        <translation>Modell B wird eingefärbt</translation>
+    </message>
+    <message>
+        <source>Comparing volume and topology</source>
+        <translation>Volumen und Topologie werden verglichen</translation>
+    </message>
+    <message>
+        <source>Preparing the models</source>
+        <translation>Modelle werden vorbereitet</translation>
     </message>
 </context>
 <context>

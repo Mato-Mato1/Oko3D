@@ -271,6 +271,48 @@ density and weight:
   other are checked exactly. Mesh models are checked with triangle meshes (they must be
   closed for an overlap volume).
 
+### Comparing two models (similarity check)
+Comparing needs two models in the **same tab**: open the first model, then use
+**File > Add to Current Tab…** (or the button in the Compare panel) for the second one.
+They may be different formats, for example a STEP file against an STL file.
+**Compare** on the rail (Ctrl+Shift+C) opens the comparison panel.
+
+1. **Models:** A is the reference, B is compared with it. ⇅ swaps them.
+2. **Alignment:**
+   * **Automatic:** the models are first lined up by their centres and main axes,
+     then fine-tuned with ICP (Iterative Closest Point), which moves B in small steps
+     until its surface lies as close as possible to A.
+   * **3 Points:** click **Pick Points**, then click a point on A (blue) and the same
+     point on B (orange), three times. Backspace undoes the last point, Esc stops.
+     **Refine with ICP** fine-tunes the result with the whole surface.
+   * **None:** use this when both models were made in the same coordinate system.
+3. **Tolerance:** deviations up to this value count as equal (green).
+4. **Compare** runs in the background and can be cancelled. On the test parts it takes
+   a few seconds.
+
+**Result:**
+* **Similarity in %**: 20 000 points are spread evenly over each surface. For every point
+  the distance to the other model is measured. The score is the share of all points
+  (of A and of B) that are within the tolerance. Identical models score 100 %.
+* **Colour map** on A, on B or on both: green = within the tolerance, yellow = just
+  outside, red = the largest deviation. The legend shows the values. Changing the
+  tolerance recolours the map immediately, without comparing again.
+* **Overlay** shows A in blue and B in orange on top of each other (with a transparency
+  slider); **Side by Side** shows them next to each other.
+* Numbers: maximum deviation (Hausdorff), mean and RMS deviation, the share within the
+  tolerance for each model, differences in volume, surface area and size, and for exact
+  models the number of bodies, faces, edges and holes.
+* **Areas that differ:** places with material only in A (removed in B), only in B
+  (added in B) or with a different shape. Clicking a card zooms to it and marks it
+  with a red box.
+* **… > Export HTML Report… / Export PDF Report…** saves a report with all numbers, the
+  explanation of the score and pictures of the colour map and the overlay.
+
+Notes: distances are measured exactly to the triangles of the other model (curved
+surfaces of exact models are divided finely for this). Added and removed material can
+only be told apart for closed models; for open meshes the areas are shown as
+"Shape differs". Holes are counted as inner cylindrical faces.
+
 ### Export and batch conversion
 **File > Export…** (Ctrl+E) saves the model, or only the selected parts, in another format.
 The original file is never changed.
@@ -393,6 +435,8 @@ cadviewer/            the program (Python package)
     jobs.py           background jobs in a separate process (progress, cancel)
     bom.py            bill of materials: materials, weights, CSV and Excel export
     interference.py   overlapping, touching and close parts
+    compare.py        similarity check: alignment (ICP), deviations, colour map
+    report.py         comparison report as HTML
     io/               one importer per format behind a common interface
       base.py         Importer / Exporter interface and registry
       xcaf.py         STEP and IGES (assembly, names, colours, units)
@@ -418,6 +462,7 @@ cadviewer/            the program (Python package)
     saved_views.py    saved views panel
     bom.py            bill of materials panel and full table
     interference.py   interference check panel and red overlap display
+    compare.py        Compare panel: colour map, point picking, PDF/HTML report
     jobs.py           runs background jobs and shows their progress
     i18n.py           languages (loads the translation files)
     dialogs/          settings, keyboard shortcuts, about, export, batch conversion
