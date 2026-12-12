@@ -7,7 +7,7 @@
 # Needs a Mac (macOS 12 or newer) with the oko3d conda environment (environment.yml).
 # The app is built for the processor of the Mac it is built on (Apple silicon or Intel).
 # Without an Apple developer certificate the app is only "ad-hoc" signed: macOS shows
-# a security warning on the first start (see README, "Installing on macOS").
+# a security warning on the first start (see "Download" in the README).
 set -euo pipefail
 cd "$(dirname "$0")"
 

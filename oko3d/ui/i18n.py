@@ -1,7 +1,7 @@
 """Language support: loads the Qt translation files and translates core messages.
 
 Translations live in ``oko3d/resources/translations`` as Qt ``.ts`` sources and
-compiled ``.qm`` files (see the README for how to update them). Qt's own texts
+compiled ``.qm`` files (see docs/BUILDING.md for how to update them). Qt's own texts
 (standard buttons, colour and file dialogs) come from Qt's translation files.
 """
 
