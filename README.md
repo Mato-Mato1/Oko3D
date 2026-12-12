@@ -15,7 +15,7 @@
 
 </div>
 
-<img src="docs/images/main-window.png" alt="Oko3D main window with a bearing block assembly, the model tree and a distance measurement">
+<img src="docs/images/main-window.png" alt="Oko3D main window with a bearing block assembly, the selected housing and a distance measurement">
 
 Oko3D is a free desktop program for engineers and technicians who need to look at,
 measure and check 3D CAD models without a full CAD system. It opens STEP, IGES, STL
