@@ -130,6 +130,10 @@ class Scene(QObject):
         """Reverse lookup from a viewer object."""
         return self._refs_by_object.get(id(obj))
 
+    def object_for_ref(self, ref: NodeRef) -> Optional[SceneObject]:
+        """The viewer object of a part (None for assemblies and unknown references)."""
+        return self._objects.get(ref)
+
     def objects(self, refs: Iterable[NodeRef]) -> list[SceneObject]:
         """Viewer objects of all geometry below ``refs``."""
         return [self._objects[r] for r in self.leaves(refs) if r in self._objects]
@@ -157,6 +161,17 @@ class Scene(QObject):
                 while p is not None:
                     self._own_visible[p] = True
                     p = self._parents.get(p)
+        self._apply_visibility()
+
+    def hidden_refs(self) -> list[NodeRef]:
+        """Nodes whose own checkbox is off (for saved views)."""
+        return [r for r, v in self._own_visible.items() if not v]
+
+    def restore_visibility(self, hidden: Iterable[NodeRef]) -> None:
+        """Show everything except ``hidden`` (and their children)."""
+        hidden = set(hidden)
+        for ref in self._own_visible:
+            self._own_visible[ref] = ref not in hidden
         self._apply_visibility()
 
     def show_all(self) -> None:

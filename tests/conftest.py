@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 import sys
 from pathlib import Path
 
@@ -29,11 +30,25 @@ REQUIRED = [
 
 
 @pytest.fixture(scope="session")
-def data_dir() -> Path:
+def source_data_dir() -> Path:
     """Folder with the generated test models (created if missing)."""
     if not all((DATA / name).exists() for name in REQUIRED):
         make_test_models.main(DATA)
     return DATA
+
+
+@pytest.fixture
+def data_dir(source_data_dir, tmp_path) -> Path:
+    """A private copy of the test models for each test.
+
+    The program writes ``.cadview.json`` files next to opened models; with a copy
+    the tests neither leave files in tests/data nor see each other's annotations.
+    """
+    target = tmp_path / "data"
+    target.mkdir()
+    for name in REQUIRED:
+        shutil.copy2(source_data_dir / name, target / name)
+    return target
 
 
 @pytest.fixture(scope="session")

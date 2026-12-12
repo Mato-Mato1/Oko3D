@@ -30,10 +30,12 @@ from cadviewer.core.io.base import (
     open_file_filters,
     supported_formats_text,
 )
-from cadviewer.core.io.mesh import set_mesh_units
 from cadviewer.core.model import ModelDocument
 from cadviewer.core.units import format_number, to_unit
+from cadviewer.ui.annotations import MODES as ANNOTATION_MODES
+from cadviewer.ui.annotations import AnnotationsPanel
 from cadviewer.ui.document_tab import DocumentTab
+from cadviewer.ui.explode import ExplodePanel
 from cadviewer.ui.i18n import tr_core, translate
 from cadviewer.ui.icons import app_icon, app_pixmap, tool_icon
 from cadviewer.ui.loading import LoadController, LoadProgressWidget, LoadRequest
@@ -41,11 +43,12 @@ from cadviewer.ui.measure.panel import MeasurementsPanel
 from cadviewer.ui.measure.tool import MODES
 from cadviewer.ui.model_tree import ModelTreePanel
 from cadviewer.ui.properties_panel import PropertiesPanel
+from cadviewer.ui.saved_views import SavedViewsPanel
 from cadviewer.ui.scene import NodeRef
 from cadviewer.ui.section import SectionPanel
 from cadviewer.ui.theme import apply_theme, resolve_dark
 from cadviewer.ui.viewer import DISPLAY_MODES, STANDARD_VIEWS
-from cadviewer.utils.paths import log_dir
+from cadviewer.utils.paths import app_data_dir, log_dir
 from cadviewer.utils.settings import Settings
 
 log = logging.getLogger(__name__)
@@ -388,6 +391,35 @@ class MainWindow(QMainWindow):
             "table-export",
             self.tr("Save the measurement list as a CSV file"),
         )
+        annotation_specs = {
+            "note": (
+                self.tr("&Note"),
+                "Shift+N",
+                "message-plus",
+                self.tr("Text note with a leader line to a point on the model"),
+            ),
+            "arrow": (self.tr("A&rrow"), "Shift+A", "arrow-up-right", self.tr("Arrow pointing at the model")),
+            "circle": (self.tr("&Circle"), "Shift+C", "circle", self.tr("Circle around an area")),
+            "highlight": (
+                self.tr("&Highlight"),
+                "Shift+L",
+                "highlight",
+                self.tr("Coloured, see-through marking of an area"),
+            ),
+        }
+        self.annotation_actions: dict[str, QAction] = {}
+        for mode in ANNOTATION_MODES:
+            text, shortcut, icon, tip = annotation_specs[mode]
+            act = self._action(
+                text,
+                lambda checked=False, m=mode: self.set_annotation_mode(m),
+                shortcut,
+                icon,
+                tip,
+                checkable=True,
+            )
+            self.tool_group.addAction(act)
+            self.annotation_actions[mode] = act
 
     def _create_menus(self) -> None:
         bar = self.menuBar()
@@ -424,6 +456,12 @@ class MainWindow(QMainWindow):
         panels.addAction(self.props_dock.toggleViewAction())
         panels.addAction(self.measure_dock.toggleViewAction())
         panels.addAction(self.section_dock.toggleViewAction())
+        panels.addAction(self.explode_dock.toggleViewAction())
+        panels.addAction(self.annotations_dock.toggleViewAction())
+        panels.addAction(self.views_dock.toggleViewAction())
+        view_menu.addSeparator()
+        view_menu.addAction(self.act_explode)
+        view_menu.addAction(self.act_views)
 
         measure_menu = bar.addMenu(self.tr("&Measure"))
         measure_menu.addAction(self.act_navigate)
@@ -434,6 +472,14 @@ class MainWindow(QMainWindow):
         measure_menu.addAction(self.act_export_measurements)
         measure_menu.addSeparator()
         measure_menu.addAction(self.act_section)
+
+        annotate_menu = bar.addMenu(self.tr("&Annotate"))
+        annotate_menu.addAction(self.act_navigate)
+        annotate_menu.addSeparator()
+        for act in self.annotation_actions.values():
+            annotate_menu.addAction(act)
+        annotate_menu.addSeparator()
+        annotate_menu.addAction(self.act_annotations)
 
         help_menu = bar.addMenu(self.tr("&Help"))
         help_menu.addAction(self.act_shortcuts)
@@ -463,6 +509,11 @@ class MainWindow(QMainWindow):
         for act in self.measure_actions.values():
             tb.addAction(act)
         tb.addAction(self.act_section)
+        tb.addAction(self.act_explode)
+        tb.addSeparator()
+        for act in self.annotation_actions.values():
+            tb.addAction(act)
+        tb.addAction(self.act_views)
         self.toolbar = tb
 
     def _add_selection_actions(self, menu: QMenu) -> None:
@@ -517,6 +568,58 @@ class MainWindow(QMainWindow):
         self.act_section.setToolTip(self.tr("Show the section planes panel (S)"))
         self.act_section.setStatusTip(self.tr("Cut the model with up to three planes"))
         self.addAction(self.act_section)
+
+        self.explode_panel = ExplodePanel()
+        self.explode_panel.statusMessage.connect(lambda text: self.statusBar().showMessage(text, 8000))
+        self.explode_dock = self._add_tool_dock(self.explode_panel, self.tr("Exploded View"), "explode_dock")
+        self.act_explode = self._dock_action(
+            self.explode_dock,
+            self.tr("E&xploded View"),
+            "arrows-maximize",
+            "X",
+            self.tr("Move the parts of an assembly apart"),
+        )
+        self.annotations_panel = AnnotationsPanel([self.act_navigate, *self.annotation_actions.values()])
+        self.annotations_dock = self._add_tool_dock(
+            self.annotations_panel, self.tr("Annotations"), "annotations_dock"
+        )
+        self.act_annotations = self._dock_action(
+            self.annotations_dock,
+            self.tr("Annotations &Panel"),
+            "list-details",
+            "Shift+P",
+            self.tr("List of notes, arrows and markings"),
+        )
+        self.views_panel = SavedViewsPanel()
+        self.views_panel.statusMessage.connect(lambda text: self.statusBar().showMessage(text, 8000))
+        self.views_dock = self._add_tool_dock(self.views_panel, self.tr("Saved Views"), "views_dock")
+        self.act_views = self._dock_action(
+            self.views_dock,
+            self.tr("Saved &Views"),
+            "bookmark",
+            "W",
+            self.tr("Store and restore camera, visibility, colours, sections and explode state"),
+        )
+        self.measure_dock.raise_()
+
+    def _add_tool_dock(self, widget: QWidget, title: str, name: str) -> QDockWidget:
+        dock = QDockWidget(title, self)
+        dock.setObjectName(name)
+        dock.setWidget(widget)
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
+        self.tabifyDockWidget(self.measure_dock, dock)
+        return dock
+
+    def _dock_action(self, dock: QDockWidget, text: str, icon: str, shortcut: str, tip: str) -> QAction:
+        act = dock.toggleViewAction()
+        act.setText(text)
+        act.setIcon(tool_icon(icon))
+        act.setProperty("icon_name", icon)
+        act.setShortcut(QKeySequence(shortcut))
+        act.setToolTip(f"{text.replace('&', '')} ({shortcut})")
+        act.setStatusTip(tip)
+        self.addAction(act)
+        return act
 
     def _create_statusbar(self) -> None:
         sb = self.statusBar()
@@ -577,7 +680,7 @@ class MainWindow(QMainWindow):
         return widget if isinstance(widget, DocumentTab) else None
 
     def _new_tab(self) -> DocumentTab:
-        tab = DocumentTab()
+        tab = DocumentTab(fallback_dir=app_data_dir() / "sidecars")
         tab.viewer.set_mouse_preset(self.settings.get("view/mouse_preset"))
         tab.viewer.set_projection("perspective" if self.act_perspective.isChecked() else "orthographic")
         mode = next((m for m, a in self.display_actions.items() if a.isChecked()), "shaded_edges")
@@ -592,6 +695,10 @@ class MainWindow(QMainWindow):
         tab.scene.visibilityChanged.connect(self._update_actions)
         tab.scene.visibilityChanged.connect(lambda *_, t=tab: t.section.update_outlines())
         tab.measure_tool.hint.connect(lambda text, t=tab: self._on_tool_hint(t, text))
+        tab.annotation_tool.hint.connect(lambda text, t=tab: self._on_tool_hint(t, text))
+        tab.message.connect(lambda text, t=tab: self._on_tab_message(t, text))
+        tab.viewRestored.connect(lambda view, t=tab: self._on_view_restored(t, view))
+        tab.measurements.changed.connect(self._update_actions)
         tab.measure_tool.min_distance_target = self.measure_panel.target.currentData()
         tab.measurements.set_units(
             self.settings.get("units/length"), int(self.settings.get("units/decimals"))
@@ -633,10 +740,17 @@ class MainWindow(QMainWindow):
         for other in self._all_tabs():
             if other is not tab:
                 other.measure_tool.deactivate()
+                other.annotation_tool.deactivate()
         self.measure_panel.set_measurements(tab.measurements if tab else None, tab.title() if tab else "")
         self.section_panel.set_manager(tab.section if tab else None, tab.face_tool if tab else None)
+        self.explode_panel.set_manager(tab.explode if tab else None)
+        self.annotations_panel.set_annotations(tab.annotations if tab else None)
+        self.views_panel.set_views(tab.views if tab else None)
         if tab is not None:
-            self.set_measure_mode(self._measure_mode)
+            if self._annotation_mode:
+                self.set_annotation_mode(self._annotation_mode)
+            else:
+                self.set_measure_mode(self._measure_mode)
         self.tree_panel.set_scene(tab.scene if tab else None)
         self.properties.show_refs(tab.scene if tab else None, tab.scene.selected if tab else [])
         self._update_window_title()
@@ -661,6 +775,7 @@ class MainWindow(QMainWindow):
             self.act_show_all,
             self.act_invert,
             *self.measure_actions.values(),
+            *self.annotation_actions.values(),
         ]:
             act.setEnabled(has_tab)
         self.act_export_measurements.setEnabled(
@@ -958,6 +1073,13 @@ class MainWindow(QMainWindow):
             tab.face_tool.stop()
             self.section_panel.face_button.setChecked(False)
             return
+        if tab is not None and tab.annotation_tool.active:
+            if tab.annotation_tool.pending:
+                tab.annotation_tool.reset()
+                self._on_tool_hint(tab, tab.annotation_tool.step_hint())
+            else:
+                self.set_measure_mode(None)
+            return
         if tab is not None and tab.measure_tool.active:
             if tab.measure_tool.picks:
                 tab.measure_tool.reset()
@@ -981,9 +1103,7 @@ class MainWindow(QMainWindow):
         tab = self.current_tab()
         if tab is None or doc_index >= len(tab.documents):
             return
-        set_mesh_units(tab.documents[doc_index], unit)
-        tab.scene.geometry_changed(doc_index)
-        tab.section.invalidate_bbox()
+        tab.set_mesh_units(doc_index, unit)
         self.properties.refresh()
         self.statusBar().showMessage(self.tr("File units set to %1").replace("%1", unit), 5000)
 
@@ -993,8 +1113,11 @@ class MainWindow(QMainWindow):
     def set_measure_mode(self, mode: Optional[str]) -> None:
         """Start a measuring tool (one of :data:`MODES`), or go back to navigating (None)."""
         self._measure_mode = mode
+        self._annotation_mode = None
         (self.measure_actions[mode] if mode else self.act_navigate).setChecked(True)
         tab = self.current_tab()
+        if tab is not None:
+            tab.annotation_tool.deactivate()
         if mode is None:
             if tab is not None:
                 tab.measure_tool.deactivate()
@@ -1009,6 +1132,40 @@ class MainWindow(QMainWindow):
         if self.measure_dock.isHidden():
             self.measure_dock.show()
         self.measure_dock.raise_()
+
+    # ------------------------------------------------------------------ annotations and views
+    _annotation_mode: Optional[str] = None
+
+    def set_annotation_mode(self, mode: str) -> None:
+        """Start creating annotations of a kind (one of the annotation ``MODES``)."""
+        self._annotation_mode = mode
+        self._measure_mode = None
+        self.annotation_actions[mode].setChecked(True)
+        self.tool_label.setText(self.annotation_actions[mode].text().replace("&", ""))
+        tab = self.current_tab()
+        if tab is None:
+            return
+        tab.measure_tool.deactivate()
+        tab.scene.select([])
+        tab.annotation_tool.activate(mode)
+        if self.annotations_dock.isHidden():
+            self.annotations_dock.show()
+        self.annotations_dock.raise_()
+
+    def _on_tab_message(self, tab: DocumentTab, text: str) -> None:
+        if tab is self.current_tab():
+            self.statusBar().showMessage(text, 10000)
+
+    def _on_view_restored(self, tab: DocumentTab, view) -> None:
+        if tab is not self.current_tab():
+            return
+        projection = view.camera.get("projection") if view.camera else None
+        if projection:
+            self.act_perspective.setChecked(projection == "perspective")
+        if view.display_mode in self.display_actions:
+            self.display_actions[view.display_mode].setChecked(True)
+        self.properties.show_refs(tab.scene, tab.scene.selected)
+        self._update_actions()
 
     def _on_tool_hint(self, tab: DocumentTab, text: str) -> None:
         if tab is self.current_tab():

@@ -41,10 +41,202 @@
     </message>
 </context>
 <context>
+    <name>AnnotationTool</name>
+    <message>
+        <source>Note: click the point on the model the note refers to</source>
+        <extracomment>Annotation creation modes (and the kinds they create).</extracomment>
+        <translation>Notiz: Klicken Sie auf den Punkt des Modells, auf den sich die Notiz bezieht</translation>
+    </message>
+    <message>
+        <source>Arrow: click the point on the model the arrow points to</source>
+        <translation>Pfeil: Klicken Sie auf den Punkt des Modells, auf den der Pfeil zeigt</translation>
+    </message>
+    <message>
+        <source>Arrow: click where the arrow starts</source>
+        <translation>Pfeil: Klicken Sie dort, wo der Pfeil beginnt</translation>
+    </message>
+    <message>
+        <source>Circle</source>
+        <translation>Kreis</translation>
+    </message>
+    <message>
+        <source>Highlight</source>
+        <translation>Hervorhebung</translation>
+    </message>
+    <message>
+        <source>%1: click the centre of the area</source>
+        <translation>%1: Klicken Sie auf die Mitte des Bereichs</translation>
+    </message>
+    <message>
+        <source>%1: click to set the size</source>
+        <translation>%1: Klicken Sie, um die Größe festzulegen</translation>
+    </message>
+    <message>
+        <source>Text:</source>
+        <translation>Text:</translation>
+    </message>
+    <message>
+        <source>Please click on the model. %1</source>
+        <translation>Bitte klicken Sie auf das Modell. %1</translation>
+    </message>
+    <message>
+        <source>Annotation added. %1</source>
+        <translation>Anmerkung hinzugefügt. %1</translation>
+    </message>
+    <message>
+        <source>New Note</source>
+        <translation>Neue Notiz</translation>
+    </message>
+    <message>
+        <source>Note added. Drag its text to move it. %1</source>
+        <translation>Notiz hinzugefügt. Ziehen Sie den Text, um ihn zu verschieben. %1</translation>
+    </message>
+</context>
+<context>
+    <name>AnnotationsPanel</name>
+    <message>
+        <source>Text</source>
+        <translation>Text</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Art</translation>
+    </message>
+    <message>
+        <source>Edit Text…</source>
+        <translation>Text bearbeiten…</translation>
+    </message>
+    <message>
+        <source>Colour…</source>
+        <translation>Farbe…</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Delete All</source>
+        <translation>Alle löschen</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Notiz</translation>
+    </message>
+    <message>
+        <source>Arrow</source>
+        <translation>Pfeil</translation>
+    </message>
+    <message>
+        <source>Circle</source>
+        <translation>Kreis</translation>
+    </message>
+    <message>
+        <source>Highlight</source>
+        <translation>Hervorhebung</translation>
+    </message>
+    <message>
+        <source>Edit Text</source>
+        <translation>Text bearbeiten</translation>
+    </message>
+    <message>
+        <source>Text:</source>
+        <translation>Text:</translation>
+    </message>
+    <message>
+        <source>Annotation Colour</source>
+        <translation>Farbe der Anmerkung</translation>
+    </message>
+    <message>
+        <source>Delete all annotations of this tab?</source>
+        <translation>Alle Anmerkungen dieses Tabs löschen?</translation>
+    </message>
+</context>
+<context>
     <name>DocumentTab</name>
+    <message>
+        <source>Could not save annotations and views: %1</source>
+        <extracomment>Wait this long after the last change before writing the sidecar file (ms).</extracomment>
+        <translation>Anmerkungen und Ansichten konnten nicht gespeichert werden: %1</translation>
+    </message>
+    <message>
+        <source>The saved annotations of this model could not be read: %1</source>
+        <translation>Die gespeicherten Anmerkungen dieses Modells konnten nicht gelesen werden: %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n annotation(s)</source>
+        <translation><numerusform>%n Anmerkung</numerusform><numerusform>%n Anmerkungen</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n measurement(s)</source>
+        <translation><numerusform>%n Messung</numerusform><numerusform>%n Messungen</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n saved view(s)</source>
+        <translation><numerusform>%n gespeicherte Ansicht</numerusform><numerusform>%n gespeicherte Ansichten</numerusform></translation>
+    </message>
+    <message>
+        <source>Loaded from the last session: %1</source>
+        <translation>Aus der letzten Sitzung geladen: %1</translation>
+    </message>
     <message>
         <source>Loading…</source>
         <translation>Wird geladen…</translation>
+    </message>
+</context>
+<context>
+    <name>ExplodePanel</name>
+    <message>
+        <source>0 % = assembled, 100 % = fully exploded</source>
+        <extracomment>Axes for dragging parts by hand.</extracomment>
+        <translation>0 % = zusammengebaut, 100 % = vollständig auseinandergezogen</translation>
+    </message>
+    <message>
+        <source>Explode:</source>
+        <translation>Explosion:</translation>
+    </message>
+    <message>
+        <source>Parts move away from the centre of their assembly, sub-assemblies from the centre of the whole model.</source>
+        <translation>Teile bewegen sich von der Mitte ihrer Baugruppe weg, Unterbaugruppen von der Mitte des ganzen Modells.</translation>
+    </message>
+    <message>
+        <source>Move parts by dragging</source>
+        <translation>Teile durch Ziehen verschieben</translation>
+    </message>
+    <message>
+        <source>Drag a part in the 3D view to move it along the chosen direction</source>
+        <translation>Ziehen Sie ein Teil in der 3D-Ansicht, um es in der gewählten Richtung zu verschieben</translation>
+    </message>
+    <message>
+        <source>Explode direction</source>
+        <translation>Explosionsrichtung</translation>
+    </message>
+    <message>
+        <source>X axis</source>
+        <translation>X-Achse</translation>
+    </message>
+    <message>
+        <source>Y axis</source>
+        <translation>Y-Achse</translation>
+    </message>
+    <message>
+        <source>Z axis</source>
+        <translation>Z-Achse</translation>
+    </message>
+    <message>
+        <source>Direction:</source>
+        <translation>Richtung:</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Put all parts back together</source>
+        <translation>Alle Teile wieder zusammensetzen</translation>
+    </message>
+    <message>
+        <source>Drag a part to move it. Drag empty space to rotate the view.</source>
+        <translation>Ziehen Sie ein Teil, um es zu verschieben. Ziehen Sie im leeren Bereich, um die Ansicht zu drehen.</translation>
     </message>
 </context>
 <context>
@@ -364,6 +556,38 @@
         <translation>Messliste als CSV-Datei speichern</translation>
     </message>
     <message>
+        <source>&amp;Note</source>
+        <translation>&amp;Notiz</translation>
+    </message>
+    <message>
+        <source>Text note with a leader line to a point on the model</source>
+        <translation>Textnotiz mit Hinweislinie zu einem Punkt des Modells</translation>
+    </message>
+    <message>
+        <source>A&amp;rrow</source>
+        <translation>&amp;Pfeil</translation>
+    </message>
+    <message>
+        <source>Arrow pointing at the model</source>
+        <translation>Pfeil, der auf das Modell zeigt</translation>
+    </message>
+    <message>
+        <source>&amp;Circle</source>
+        <translation>&amp;Kreis</translation>
+    </message>
+    <message>
+        <source>Circle around an area</source>
+        <translation>Kreis um einen Bereich</translation>
+    </message>
+    <message>
+        <source>&amp;Highlight</source>
+        <translation>&amp;Hervorhebung</translation>
+    </message>
+    <message>
+        <source>Coloured, see-through marking of an area</source>
+        <translation>Farbige, durchsichtige Markierung eines Bereichs</translation>
+    </message>
+    <message>
         <source>&amp;File</source>
         <translation>&amp;Datei</translation>
     </message>
@@ -390,6 +614,10 @@
     <message>
         <source>&amp;Measure</source>
         <translation>&amp;Messen</translation>
+    </message>
+    <message>
+        <source>&amp;Annotate</source>
+        <translation>A&amp;nmerken</translation>
     </message>
     <message>
         <source>&amp;Help</source>
@@ -426,6 +654,42 @@
     <message>
         <source>Cut the model with up to three planes</source>
         <translation>Modell mit bis zu drei Ebenen schneiden</translation>
+    </message>
+    <message>
+        <source>Exploded View</source>
+        <translation>Explosionsansicht</translation>
+    </message>
+    <message>
+        <source>E&amp;xploded View</source>
+        <translation>E&amp;xplosionsansicht</translation>
+    </message>
+    <message>
+        <source>Move the parts of an assembly apart</source>
+        <translation>Die Teile einer Baugruppe auseinanderziehen</translation>
+    </message>
+    <message>
+        <source>Annotations</source>
+        <translation>Anmerkungen</translation>
+    </message>
+    <message>
+        <source>Annotations &amp;Panel</source>
+        <translation>Anmerkungs&amp;bereich</translation>
+    </message>
+    <message>
+        <source>List of notes, arrows and markings</source>
+        <translation>Liste der Notizen, Pfeile und Markierungen</translation>
+    </message>
+    <message>
+        <source>Saved Views</source>
+        <translation>Gespeicherte Ansichten</translation>
+    </message>
+    <message>
+        <source>Saved &amp;Views</source>
+        <translation>Gespeicherte &amp;Ansichten</translation>
+    </message>
+    <message>
+        <source>Store and restore camera, visibility, colours, sections and explode state</source>
+        <translation>Kamera, Sichtbarkeit, Farben, Schnitte und Explosionszustand speichern und wiederherstellen</translation>
     </message>
     <message>
         <source>Navigate</source>
@@ -714,7 +978,7 @@ Unterstützte Formate:
     </message>
     <message>
         <source>Type</source>
-        <translation>Typ</translation>
+        <translation>Art</translation>
     </message>
     <message>
         <source>Unit</source>
@@ -843,7 +1107,7 @@ Unterstützte Formate:
     </message>
     <message>
         <source>Type</source>
-        <translation>Typ</translation>
+        <translation>Art</translation>
     </message>
     <message numerus="yes">
         <source>&lt;b&gt;%n items selected&lt;/b&gt;</source>
@@ -939,7 +1203,69 @@ Unterstützte Formate:
     </message>
     <message>
         <source>Note</source>
-        <translation>Hinweis</translation>
+        <translation>Notiz</translation>
+    </message>
+</context>
+<context>
+    <name>SavedViewList</name>
+    <message>
+        <source>View %1</source>
+        <translation>Ansicht %1</translation>
+    </message>
+</context>
+<context>
+    <name>SavedViewsPanel</name>
+    <message>
+        <source>Save Current View…</source>
+        <translation>Aktuelle Ansicht speichern…</translation>
+    </message>
+    <message>
+        <source>Store camera, visible parts, colours, section planes and exploded state</source>
+        <translation>Kamera, sichtbare Teile, Farben, Schnittebenen und Explosionszustand speichern</translation>
+    </message>
+    <message>
+        <source>Click a view to restore it. Double-click to rename.</source>
+        <translation>Klicken Sie auf eine Ansicht, um sie wiederherzustellen. Doppelklick zum Umbenennen.</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <source>Replace the selected view with the current view</source>
+        <translation>Die gewählte Ansicht durch die aktuelle ersetzen</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Save View</source>
+        <translation>Ansicht speichern</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>Name:</translation>
+    </message>
+    <message>
+        <source>View “%1” saved.</source>
+        <translation>Ansicht „%1“ gespeichert.</translation>
+    </message>
+    <message>
+        <source>View “%1” restored.</source>
+        <translation>Ansicht „%1“ wiederhergestellt.</translation>
+    </message>
+    <message>
+        <source>View updated.</source>
+        <translation>Ansicht aktualisiert.</translation>
+    </message>
+    <message>
+        <source>Delete View</source>
+        <translation>Ansicht löschen</translation>
+    </message>
+    <message>
+        <source>Delete the view “%1”?</source>
+        <translation>Die Ansicht „%1“ löschen?</translation>
     </message>
 </context>
 <context>
@@ -1374,6 +1700,7 @@ Details: {details}</translation>
     <name>main</name>
     <message>
         <source>Version %1</source>
+        <extracomment>Objects that must live until the program exits (the crash log file).</extracomment>
         <translation>Version %1</translation>
     </message>
     <message>

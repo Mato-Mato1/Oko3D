@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Optional
 
 from PySide6.QtCore import QObject, Signal
@@ -41,6 +42,30 @@ class MeasurementSet(QObject):
         pres = MeasurementPresentation(self.viewer, m)
         self._presentations[m.uid] = pres
         pres.build(self.unit, self.decimals)
+        self.changed.emit()
+
+    def restore(self, items: list[Measurement]) -> None:
+        """Show measurements read from a sidecar file (replaces the current list).
+
+        Name counters continue after the highest restored number, so a new
+        distance after "D3" is called "D4".
+        """
+        for pres in self._presentations.values():
+            pres.remove()
+        self._presentations.clear()
+        self.items = []
+        self._counter.clear()
+        for m in items:
+            self.items.append(m)
+            pres = MeasurementPresentation(self.viewer, m)
+            self._presentations[m.uid] = pres
+            pres.build(self.unit, self.decimals)
+            if not m.visible:
+                pres.set_visible(False)
+            match = re.fullmatch(r"(\D+)(\d+)", m.name)
+            if match:
+                prefix, n = match.group(1), int(match.group(2))
+                self._counter[prefix] = max(self._counter.get(prefix, 0), n)
         self.changed.emit()
 
     def get(self, uid: str) -> Optional[Measurement]:

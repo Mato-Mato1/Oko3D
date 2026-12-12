@@ -41,10 +41,202 @@
     </message>
 </context>
 <context>
+    <name>AnnotationTool</name>
+    <message>
+        <source>Note: click the point on the model the note refers to</source>
+        <extracomment>Annotation creation modes (and the kinds they create).</extracomment>
+        <translation>Opomba: kliknite točko na modelu, na katero se opomba nanaša</translation>
+    </message>
+    <message>
+        <source>Arrow: click the point on the model the arrow points to</source>
+        <translation>Puščica: kliknite točko na modelu, na katero kaže puščica</translation>
+    </message>
+    <message>
+        <source>Arrow: click where the arrow starts</source>
+        <translation>Puščica: kliknite, kje se puščica začne</translation>
+    </message>
+    <message>
+        <source>Circle</source>
+        <translation>Krog</translation>
+    </message>
+    <message>
+        <source>Highlight</source>
+        <translation>Poudarek</translation>
+    </message>
+    <message>
+        <source>%1: click the centre of the area</source>
+        <translation>%1: kliknite središče območja</translation>
+    </message>
+    <message>
+        <source>%1: click to set the size</source>
+        <translation>%1: kliknite, da določite velikost</translation>
+    </message>
+    <message>
+        <source>Text:</source>
+        <translation>Besedilo:</translation>
+    </message>
+    <message>
+        <source>Please click on the model. %1</source>
+        <translation>Kliknite na model. %1</translation>
+    </message>
+    <message>
+        <source>Annotation added. %1</source>
+        <translation>Oznaka dodana. %1</translation>
+    </message>
+    <message>
+        <source>New Note</source>
+        <translation>Nova opomba</translation>
+    </message>
+    <message>
+        <source>Note added. Drag its text to move it. %1</source>
+        <translation>Opomba dodana. Povlecite besedilo, da ga premaknete. %1</translation>
+    </message>
+</context>
+<context>
+    <name>AnnotationsPanel</name>
+    <message>
+        <source>Text</source>
+        <translation>Besedilo</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Vrsta</translation>
+    </message>
+    <message>
+        <source>Edit Text…</source>
+        <translation>Uredi besedilo…</translation>
+    </message>
+    <message>
+        <source>Colour…</source>
+        <translation>Barva…</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Izbriši</translation>
+    </message>
+    <message>
+        <source>Delete All</source>
+        <translation>Izbriši vse</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Opomba</translation>
+    </message>
+    <message>
+        <source>Arrow</source>
+        <translation>Puščica</translation>
+    </message>
+    <message>
+        <source>Circle</source>
+        <translation>Krog</translation>
+    </message>
+    <message>
+        <source>Highlight</source>
+        <translation>Poudarek</translation>
+    </message>
+    <message>
+        <source>Edit Text</source>
+        <translation>Uredi besedilo</translation>
+    </message>
+    <message>
+        <source>Text:</source>
+        <translation>Besedilo:</translation>
+    </message>
+    <message>
+        <source>Annotation Colour</source>
+        <translation>Barva oznake</translation>
+    </message>
+    <message>
+        <source>Delete all annotations of this tab?</source>
+        <translation>Izbrišem vse oznake v tem zavihku?</translation>
+    </message>
+</context>
+<context>
     <name>DocumentTab</name>
+    <message>
+        <source>Could not save annotations and views: %1</source>
+        <extracomment>Wait this long after the last change before writing the sidecar file (ms).</extracomment>
+        <translation>Oznak in pogledov ni bilo mogoče shraniti: %1</translation>
+    </message>
+    <message>
+        <source>The saved annotations of this model could not be read: %1</source>
+        <translation>Shranjenih oznak tega modela ni bilo mogoče prebrati: %1</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n annotation(s)</source>
+        <translation><numerusform>%n oznaka</numerusform><numerusform>%n oznaki</numerusform><numerusform>%n oznake</numerusform><numerusform>%n oznak</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n measurement(s)</source>
+        <translation><numerusform>%n meritev</numerusform><numerusform>%n meritvi</numerusform><numerusform>%n meritve</numerusform><numerusform>%n meritev</numerusform></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n saved view(s)</source>
+        <translation><numerusform>%n shranjen pogled</numerusform><numerusform>%n shranjena pogleda</numerusform><numerusform>%n shranjeni pogledi</numerusform><numerusform>%n shranjenih pogledov</numerusform></translation>
+    </message>
+    <message>
+        <source>Loaded from the last session: %1</source>
+        <translation>Naloženo iz zadnje seje: %1</translation>
+    </message>
     <message>
         <source>Loading…</source>
         <translation>Nalaganje…</translation>
+    </message>
+</context>
+<context>
+    <name>ExplodePanel</name>
+    <message>
+        <source>0 % = assembled, 100 % = fully exploded</source>
+        <extracomment>Axes for dragging parts by hand.</extracomment>
+        <translation>0 % = sestavljeno, 100 % = popolnoma razstavljeno</translation>
+    </message>
+    <message>
+        <source>Explode:</source>
+        <translation>Razstavi:</translation>
+    </message>
+    <message>
+        <source>Parts move away from the centre of their assembly, sub-assemblies from the centre of the whole model.</source>
+        <translation>Deli se odmikajo od središča svojega sklopa, podsklopi od središča celotnega modela.</translation>
+    </message>
+    <message>
+        <source>Move parts by dragging</source>
+        <translation>Premikaj dele z vlečenjem</translation>
+    </message>
+    <message>
+        <source>Drag a part in the 3D view to move it along the chosen direction</source>
+        <translation>Povlecite del v 3D-pogledu, da ga premaknete v izbrani smeri</translation>
+    </message>
+    <message>
+        <source>Explode direction</source>
+        <translation>Smer razstavljanja</translation>
+    </message>
+    <message>
+        <source>X axis</source>
+        <translation>Os X</translation>
+    </message>
+    <message>
+        <source>Y axis</source>
+        <translation>Os Y</translation>
+    </message>
+    <message>
+        <source>Z axis</source>
+        <translation>Os Z</translation>
+    </message>
+    <message>
+        <source>Direction:</source>
+        <translation>Smer:</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Ponastavi</translation>
+    </message>
+    <message>
+        <source>Put all parts back together</source>
+        <translation>Sestavi vse dele nazaj</translation>
+    </message>
+    <message>
+        <source>Drag a part to move it. Drag empty space to rotate the view.</source>
+        <translation>Povlecite del, da ga premaknete. Povlecite v praznem prostoru, da zavrtite pogled.</translation>
     </message>
 </context>
 <context>
@@ -364,6 +556,38 @@
         <translation>Shrani seznam meritev kot datoteko CSV</translation>
     </message>
     <message>
+        <source>&amp;Note</source>
+        <translation>&amp;Opomba</translation>
+    </message>
+    <message>
+        <source>Text note with a leader line to a point on the model</source>
+        <translation>Besedilna opomba s kazalno črto do točke na modelu</translation>
+    </message>
+    <message>
+        <source>A&amp;rrow</source>
+        <translation>&amp;Puščica</translation>
+    </message>
+    <message>
+        <source>Arrow pointing at the model</source>
+        <translation>Puščica, ki kaže na model</translation>
+    </message>
+    <message>
+        <source>&amp;Circle</source>
+        <translation>&amp;Krog</translation>
+    </message>
+    <message>
+        <source>Circle around an area</source>
+        <translation>Krog okoli območja</translation>
+    </message>
+    <message>
+        <source>&amp;Highlight</source>
+        <translation>Po&amp;udarek</translation>
+    </message>
+    <message>
+        <source>Coloured, see-through marking of an area</source>
+        <translation>Barvna, prosojna oznaka območja</translation>
+    </message>
+    <message>
         <source>&amp;File</source>
         <translation>&amp;Datoteka</translation>
     </message>
@@ -390,6 +614,10 @@
     <message>
         <source>&amp;Measure</source>
         <translation>&amp;Merjenje</translation>
+    </message>
+    <message>
+        <source>&amp;Annotate</source>
+        <translation>O&amp;znake</translation>
     </message>
     <message>
         <source>&amp;Help</source>
@@ -426,6 +654,42 @@
     <message>
         <source>Cut the model with up to three planes</source>
         <translation>Prereži model z do tremi ravninami</translation>
+    </message>
+    <message>
+        <source>Exploded View</source>
+        <translation>Razstavljeni pogled</translation>
+    </message>
+    <message>
+        <source>E&amp;xploded View</source>
+        <translation>Ra&amp;zstavljeni pogled</translation>
+    </message>
+    <message>
+        <source>Move the parts of an assembly apart</source>
+        <translation>Razmakni dele sklopa</translation>
+    </message>
+    <message>
+        <source>Annotations</source>
+        <translation>Oznake</translation>
+    </message>
+    <message>
+        <source>Annotations &amp;Panel</source>
+        <translation>Plošča &amp;oznak</translation>
+    </message>
+    <message>
+        <source>List of notes, arrows and markings</source>
+        <translation>Seznam opomb, puščic in oznak</translation>
+    </message>
+    <message>
+        <source>Saved Views</source>
+        <translation>Shranjeni pogledi</translation>
+    </message>
+    <message>
+        <source>Saved &amp;Views</source>
+        <translation>Shranjeni &amp;pogledi</translation>
+    </message>
+    <message>
+        <source>Store and restore camera, visibility, colours, sections and explode state</source>
+        <translation>Shrani in obnovi kamero, vidnost, barve, prereze in razstavljenost</translation>
     </message>
     <message>
         <source>Navigate</source>
@@ -943,6 +1207,68 @@ Podprti formati:
     </message>
 </context>
 <context>
+    <name>SavedViewList</name>
+    <message>
+        <source>View %1</source>
+        <translation>Pogled %1</translation>
+    </message>
+</context>
+<context>
+    <name>SavedViewsPanel</name>
+    <message>
+        <source>Save Current View…</source>
+        <translation>Shrani trenutni pogled…</translation>
+    </message>
+    <message>
+        <source>Store camera, visible parts, colours, section planes and exploded state</source>
+        <translation>Shrani kamero, vidne dele, barve, prerezne ravnine in razstavljenost</translation>
+    </message>
+    <message>
+        <source>Click a view to restore it. Double-click to rename.</source>
+        <translation>Kliknite pogled, da ga obnovite. Dvoklik za preimenovanje.</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Posodobi</translation>
+    </message>
+    <message>
+        <source>Replace the selected view with the current view</source>
+        <translation>Zamenjaj izbrani pogled s trenutnim</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Izbriši</translation>
+    </message>
+    <message>
+        <source>Save View</source>
+        <translation>Shrani pogled</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>Ime:</translation>
+    </message>
+    <message>
+        <source>View “%1” saved.</source>
+        <translation>Pogled »%1« shranjen.</translation>
+    </message>
+    <message>
+        <source>View “%1” restored.</source>
+        <translation>Pogled »%1« obnovljen.</translation>
+    </message>
+    <message>
+        <source>View updated.</source>
+        <translation>Pogled posodobljen.</translation>
+    </message>
+    <message>
+        <source>Delete View</source>
+        <translation>Izbriši pogled</translation>
+    </message>
+    <message>
+        <source>Delete the view “%1”?</source>
+        <translation>Izbrišem pogled »%1«?</translation>
+    </message>
+</context>
+<context>
     <name>SectionPanel</name>
     <message>
         <source>Switch this plane on or off</source>
@@ -1374,6 +1700,7 @@ Podrobnosti: {details}</translation>
     <name>main</name>
     <message>
         <source>Version %1</source>
+        <extracomment>Objects that must live until the program exits (the crash log file).</extracomment>
         <translation>Različica %1</translation>
     </message>
     <message>

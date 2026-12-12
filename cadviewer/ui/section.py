@@ -92,7 +92,7 @@ class SectionManager(QObject):
     def model_bbox(self) -> Optional[BBox]:
         """Bounding box of all models in the tab (cached until planes are rebuilt)."""
         if self._bbox is None:
-            shapes = [o.node.shape for o in self.viewer.objects if o.node.shape is not None]
+            shapes = [self.viewer.placed_shape(o) for o in self.viewer.objects if o.node.shape is not None]
             self._bbox = bounding_box(shapes) if shapes else None
         return self._bbox
 
@@ -334,9 +334,10 @@ class SectionManager(QObject):
     def _add_outline(self, plane: SectionPlane, obj: SceneObject, others: list) -> None:
         try:
             if obj.node.mesh is not None:
-                edges = cut_outline(plane, mesh=(obj.node.mesh.vertices, obj.node.mesh.faces))
+                vertices = obj.node.mesh.vertices + np.asarray(obj.offset, float)
+                edges = cut_outline(plane, mesh=(vertices, obj.node.mesh.faces))
             else:
-                edges = cut_outline(plane, shape=obj.node.shape)
+                edges = cut_outline(plane, shape=self.viewer.placed_shape(obj))
         except Exception:  # noqa: BLE001 - a failed outline must not stop the program
             log.exception("Section outline failed for %s", obj.node.name)
             return
@@ -358,8 +359,8 @@ class SectionManager(QObject):
             return False
         key = id(obj)
         cached = self._object_boxes.get(key)
-        if cached is None or cached[0] is not shape:
-            cached = (shape, bounding_box([shape]))
+        if cached is None or cached[0] is not shape or cached[2] != tuple(obj.offset):
+            cached = (shape, bounding_box([self.viewer.placed_shape(obj)]), tuple(obj.offset))
             self._object_boxes[key] = cached
         box = cached[1]
         if box is None:
@@ -392,7 +393,7 @@ class SectionManager(QObject):
             for obj in self.viewer.objects:
                 if not obj.visible or obj.node.mesh is not None or obj.document.kind != ModelKind.BREP:
                     continue
-                if M.point_inside(obj.node.shape, hit, 1e-4):
+                if M.point_inside(self.viewer.placed_shape(obj), hit, 1e-4):
                     best = (depth, Pick(point=tuple(hit), snap="point", obj=obj))
                     break
         return best[1] if best else None
@@ -500,7 +501,7 @@ class FacePickTool(QObject, ViewerTool):
         direction = None
         if det.obj is not None and det.obj.node.mesh is not None:
             mesh = det.obj.node.mesh
-            query = M.MeshQuery(mesh.vertices, mesh.faces)
+            query = M.MeshQuery(mesh.vertices + np.asarray(det.obj.offset, float), mesh.faces)
             direction = query.as_direction(query.nearest_face(det.point))
             normal = direction.vector if direction is not None and direction.kind == "plane" else None
         elif det.sub is not None and det.sub.ShapeType() == TopAbs_FACE:

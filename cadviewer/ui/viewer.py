@@ -39,7 +39,7 @@ from OCC.Core.Aspect import (
 )
 from OCC.Core.Bnd import Bnd_Box
 from OCC.Core.BRepBndLib import brepbndlib
-from OCC.Core.gp import gp_Pnt, gp_Vec
+from OCC.Core.gp import gp_Pnt, gp_Trsf, gp_Vec
 from OCC.Core.Graphic3d import (
     Graphic3d_Camera,
     Graphic3d_MaterialAspect,
@@ -61,6 +61,7 @@ from OCC.Core.Prs3d import (
 from OCC.Core.Quantity import Quantity_Color, Quantity_TOC_sRGB
 from OCC.Core.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_VERTEX
 from OCC.Core.TopExp import topexp
+from OCC.Core.TopLoc import TopLoc_Location
 from OCC.Core.TopTools import TopTools_IndexedMapOfShape
 from OCC.Core.V3d import (
     V3d_TypeOfOrientation,
@@ -168,6 +169,7 @@ class SceneObject:
         visible: Whether the object is currently shown.
         color_override: Colour chosen by the user, or None.
         transparent: Drawn transparent regardless of the display mode.
+        offset: Displacement (mm) of the exploded view; the model data is not moved.
     """
 
     node: ModelNode
@@ -177,6 +179,14 @@ class SceneObject:
     visible: bool = True
     color_override: Optional[RGB] = None
     transparent: bool = False
+    offset: tuple[float, float, float] = (0.0, 0.0, 0.0)
+
+
+def _location(offset) -> TopLoc_Location:
+    """Placement that moves by ``offset`` (mm)."""
+    trsf = gp_Trsf()
+    trsf.SetTranslation(gp_Vec(*map(float, offset)))
+    return TopLoc_Location(trsf)
 
 
 class ViewerTool:
@@ -379,6 +389,10 @@ class ViewerWidget(QWidget):
                 pass
         self._view_cube = cube
         self._display.Context.Display(cube, 0, 0, False)
+
+    def run_when_ready(self, fn: Callable[[], None]) -> None:
+        """Run ``fn`` now, or as soon as the 3D view exists."""
+        self._run_when_ready(fn)
 
     def _run_when_ready(self, fn: Callable[[], None]) -> None:
         if self.initialized:
@@ -671,6 +685,8 @@ class ViewerWidget(QWidget):
         if obj is None and overlay is None:
             return None
         sub = ctx.DetectedShape() if ctx.HasDetectedShape() else None
+        if sub is not None and obj is not None and any(obj.offset):
+            sub = sub.Moved(_location(obj.offset))  # detected shapes ignore the object's placement
         pnt = gp_Pnt()
         point = None
         if self._vc.PickPoint(pnt, ctx, view, Graphic3d_Vec2i(x, y), False):
@@ -1042,6 +1058,75 @@ class ViewerWidget(QWidget):
             self._apply_display_mode(obj)
             if obj.visible:
                 self._display.Context.Redisplay(ais, False, True)
+
+    # ------------------------------------------------------------------ exploded view
+    def set_object_offsets(self, offsets: dict[int, tuple[float, float, float]]) -> None:
+        """Move objects for the exploded view: ``id(SceneObject)`` -> displacement (mm).
+
+        Objects not in the dictionary go back to their original place.
+        """
+        changed = False
+        if self.initialized:
+            # the hover highlight would stay behind at the old place
+            self._display.Context.ClearDetected(False)
+        for obj in self._objects:
+            new = tuple(float(v) for v in offsets.get(id(obj), (0.0, 0.0, 0.0)))
+            if new == obj.offset:
+                continue
+            obj.offset = new
+            changed = True
+            if self.initialized:
+                ctx = self._display.Context
+                if any(new):
+                    ctx.SetLocation(obj.ais, _location(new))
+                else:
+                    ctx.ResetLocation(obj.ais)
+        if changed:
+            self.redraw()
+
+    def placed_shape(self, obj: SceneObject):
+        """The object's shape where it is shown (moved by the exploded view)."""
+        shape = obj.node.shape
+        if shape is None or not any(obj.offset):
+            return shape
+        return shape.Moved(_location(obj.offset))
+
+    # ------------------------------------------------------------------ camera
+    def camera_state(self) -> dict:
+        """Camera position as plain values (for saved views)."""
+        if not self.initialized:
+            return {}
+        cam = self._display.View.Camera()
+        eye, centre, up = cam.Eye(), cam.Center(), cam.Up()
+        return {
+            "eye": [eye.X(), eye.Y(), eye.Z()],
+            "center": [centre.X(), centre.Y(), centre.Z()],
+            "up": [up.X(), up.Y(), up.Z()],
+            "scale": cam.Scale(),
+            "projection": self.projection(),
+        }
+
+    def set_camera_state(self, state: dict) -> None:
+        """Restore a camera saved with :meth:`camera_state`."""
+        if not state:
+            return
+
+        def do() -> None:
+            from OCC.Core.gp import gp_Dir
+
+            cam = self._display.View.Camera()
+            cam.SetProjectionType(
+                Graphic3d_Camera.Projection_Perspective
+                if state.get("projection") == "perspective"
+                else Graphic3d_Camera.Projection_Orthographic
+            )
+            cam.SetEyeAndCenter(gp_Pnt(*state["eye"]), gp_Pnt(*state["center"]))
+            cam.SetUp(gp_Dir(*state["up"]))
+            cam.SetScale(float(state["scale"]))
+            self._display.View.Invalidate()
+            self.update()
+
+        self._run_when_ready(do)
 
     # ------------------------------------------------------------------ view commands
     def fit_all(self) -> None:

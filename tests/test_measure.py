@@ -28,18 +28,18 @@ def _part(doc: ModelDocument, name: str):
 
 
 @pytest.fixture(scope="module")
-def cylinder(data_dir):
-    return load_model(data_dir / "cylinder_hole.step").leaf_nodes()[0].shape
+def cylinder(source_data_dir):
+    return load_model(source_data_dir / "cylinder_hole.step").leaf_nodes()[0].shape
 
 
 @pytest.fixture(scope="module")
-def cube(data_dir):
-    return load_model(data_dir / "cube.step").leaf_nodes()[0].shape
+def cube(source_data_dir):
+    return load_model(source_data_dir / "cube.step").leaf_nodes()[0].shape
 
 
 @pytest.fixture(scope="module")
-def assembly(data_dir):
-    return load_model(data_dir / "assembly.step")
+def assembly(source_data_dir):
+    return load_model(source_data_dir / "assembly.step")
 
 
 def test_cylinder_faces_give_hole_and_outer_diameter(cylinder):

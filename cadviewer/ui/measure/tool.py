@@ -223,9 +223,11 @@ class MeasureTool(QObject, ViewerTool):
     def _mesh_query(self, obj: SceneObject) -> M.MeshQuery:
         key = id(obj.node)
         mesh = obj.node.mesh
+        stamp = (id(mesh.vertices), tuple(obj.offset))
         cached = self._mesh_queries.get(key)
-        if cached is None or cached[0] != id(mesh.vertices):
-            cached = (id(mesh.vertices), M.MeshQuery(mesh.vertices, mesh.faces))
+        if cached is None or cached[0] != stamp:
+            vertices = mesh.vertices + np.asarray(obj.offset, float) if any(obj.offset) else mesh.vertices
+            cached = (stamp, M.MeshQuery(vertices, mesh.faces))
             self._mesh_queries[key] = cached
         return cached[1]
 
@@ -355,12 +357,14 @@ class MeasureTool(QObject, ViewerTool):
         values: dict[str, float] = {"area": props.area}
         if props.volume is not None:
             values["volume"] = props.volume
-        if props.center_of_mass is not None:
-            values.update(cx=props.center_of_mass[0], cy=props.center_of_mass[1], cz=props.center_of_mass[2])
+        com = props.center_of_mass
+        if com is not None:
+            com = tuple(float(c + o) for c, o in zip(com, obj.offset))  # where the part is shown
+            values.update(cx=com[0], cy=com[1], cz=com[2])
         if props.size is not None:
             values.update(size_x=props.size[0], size_y=props.size[1], size_z=props.size[2])
-        anchor = props.center_of_mass or pick.point
-        points = [tuple(props.center_of_mass)] if props.center_of_mass is not None else []
+        anchor = com or pick.point
+        points = [com] if com is not None else []
         return Measurement(MeasureKind.PART, obj.node.name, values, points, tuple(anchor))
 
     def _direction(self, pick: Pick) -> Optional[M.Direction]:
@@ -390,7 +394,7 @@ class MeasureTool(QObject, ViewerTool):
             faces = query.region(tri)
             return (mesh.vertices, mesh.faces[faces])
         if target == "part":
-            return pick.obj.node.shape if pick.obj is not None else None
+            return self.viewer.placed_shape(pick.obj) if pick.obj is not None else None
         sub = pick.sub
         wanted = TopAbs_FACE if target == "face" else TopAbs_EDGE
         if sub is None or sub.ShapeType() != wanted:

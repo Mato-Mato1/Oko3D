@@ -13,10 +13,10 @@ files you open.
 Built only with free, open-source software: Python, Qt (PySide6), OpenCASCADE
 (pythonocc-core), trimesh, numpy, scipy and ezdxf. Toolbar icons: Tabler Icons (MIT).
 
-> **Status:** milestones 1 to 3 of 7 are finished (main window, 3D view, opening
-> files, model tree, show/hide, properties, themes, measuring, section view). The
-> remaining features (exploded view, annotations, BOM, comparison, installer) are added
-> milestone by milestone. See [PROMPT.md](PROMPT.md) for the full plan.
+> **Status:** milestones 1 to 4 of 7 are finished (main window, 3D view, opening
+> files, model tree, show/hide, properties, themes, measuring, section view, exploded
+> view, annotations, saved views). The remaining features (BOM, interference check,
+> conversion, comparison, installer) are added milestone by milestone. See [PROMPT.md](PROMPT.md) for the full plan.
 
 ---
 
@@ -161,6 +161,58 @@ Open the **Section View** panel (**S** or the scissors button).
 * All measuring tools work on the cut: click the outline circles for diameters, or
   points on the red surface for distances.
 
+### Exploded view
+Open the **Exploded View** panel (**X**).
+
+* Move the **slider** from 0 % (assembled) to 100 % (fully exploded). Parts move away
+  from the centre of their own assembly, sub-assemblies from the centre of the whole
+  model; the bodies of one part stay together.
+* **Move parts by dragging:** tick it, choose a **Direction** (the part's explode
+  direction or the X, Y or Z axis) and drag a part in the 3D view. Dragging empty space
+  still rotates the view.
+* **Reset** puts everything back together.
+* Measuring and section planes work on the parts where they are shown. Measurements
+  made in the exploded state stay where they were made.
+
+### Annotations
+Use the **Annotate** menu or the toolbar buttons:
+
+| Tool | Key | How |
+|---|---|---|
+| Note | Shift+N | click a point on the model, type the text |
+| Arrow | Shift+A | click the point the arrow points to, then where it starts |
+| Circle | Shift+C | click the centre, then click to set the size |
+| Highlight | Shift+L | like the circle, filled with a see-through colour |
+
+* Annotations stick to the part they were placed on: they stay in place when you turn
+  the view and move with the part in the exploded view.
+* **Drag** a note's text, an arrow's ends or a circle's centre to move them.
+* The **Annotations** panel lists them: untick to hide, double-click or **Edit Text…**
+  to change the text, **Colour…**, **Delete**, **Delete All**.
+* **Esc** cancels a half-drawn arrow or circle, a second **Esc** goes back to navigating.
+
+### Saved views
+Open the **Saved Views** panel (**W**).
+
+* **Save Current View…** stores the camera, which parts are hidden, colours and
+  transparency, the display mode, the section planes and the exploded state.
+* **One click** on a view restores it. Double-click renames it, **Update** replaces it
+  with the current view, **Delete** removes it.
+
+### Saved with the model: the `.cadview.json` file
+Annotations, measurements, saved views and the unit chosen for a mesh file are saved
+automatically in a small file next to the model, named after the full file name, for
+example `bracket.step.cadview.json`. (The full name is used so that `bracket.step` and
+`bracket.stl` in the same folder each keep their own notes.) When you open the model
+again, everything is back. **The model file itself is never changed.**
+
+* If the model's folder is read-only, the file is kept in the app-data folder instead
+  (`sidecars` sub-folder, see section 8).
+* Deleting all annotations, measurements and views also deletes the file.
+* Copy the `.cadview.json` file together with the model to share your notes.
+* The file belongs to the first model of a tab; models added with
+  **Add to Current Tab** keep no notes of their own.
+
 ### Language
 CAD Viewer is available in **English, German (Deutsch) and Slovenian (Slovenščina)**.
 By default it follows the language of the operating system (English if that language
@@ -227,6 +279,9 @@ Settings, the recent files list and the window layout are stored in the operatin
 system's standard place (Windows: the registry under `HKEY_CURRENT_USER\Software\CADViewer`).
 Log files are in the user's app-data folder (Windows:
 `%LOCALAPPDATA%\CADViewer\CAD Viewer\logs`); **Help > Open Log Folder** opens it.
+Annotations of models in read-only folders are kept in the `sidecars` folder next to
+`logs`. Everything else you add to a model is stored next to the model (see
+*Saved with the model* above).
 
 ## 9. Project layout
 
@@ -240,6 +295,8 @@ cadviewer/            the program (Python package)
     properties.py     volume, area, centre of mass, bounding box of parts
     measure.py        snapping, distances, angles, radii, mesh fitting, CSV export
     section.py        section planes and cut outlines
+    explode.py        exploded view: directions and offsets of the parts
+    sidecar.py        the .cadview.json file: annotations, measurements, saved views
     io/               one importer per format behind a common interface
       base.py         Importer / Exporter interface and registry
       xcaf.py         STEP and IGES (assembly, names, colours, units)
@@ -254,6 +311,9 @@ cadviewer/            the program (Python package)
     properties_panel.py  properties of the selection
     measure/          measuring tool, labels in the 3D view, Measurements panel
     section.py        section planes: clipping with caps, dragging, panel
+    explode.py        exploded view: moving parts, dragging, panel
+    annotations.py    notes, arrows, circles, highlights and their panel
+    saved_views.py    saved views panel
     theme.py          light and dark theme
     i18n.py           languages (loads the translation files)
     dialogs/          settings, keyboard shortcuts, about
@@ -282,3 +342,8 @@ assets/icon/          application icons
 * **Section view.** Planes are OpenGL clipping planes with capping, so moving a plane is
   instant even for large models. The cut outlines are computed with a boolean section
   shortly after the plane stops moving.
+* **Exploded view.** Parts are moved with OpenCASCADE object locations, so the geometry
+  is not copied and the slider is fast. Picking, measuring and section outlines use the
+  moved positions.
+* **Annotations** are stored in the coordinates of the part they belong to (by its
+  position in the model tree), so they follow the part in the exploded view.
