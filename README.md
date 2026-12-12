@@ -1,7 +1,12 @@
-# CAD Viewer
+# Oko3D
+
+**Oko3D – 3D CAD viewer for measuring, inspecting and comparing models**
+
+*Oko* is the Slovenian word for *eye*. Oko3D was called **CAD Viewer** before version
+0.7.1; see [Renamed from CAD Viewer](#renamed-from-cad-viewer) below.
 
 A fast, easy-to-use desktop program for opening, inspecting, measuring and comparing
-3D CAD models in open file formats. CAD Viewer is a **viewer**: it never changes the
+3D CAD models in open file formats. Oko3D is a **viewer**: it never changes the
 files you open.
 
 | Type | Formats | Open | Export |
@@ -23,7 +28,7 @@ Built only with free, open-source software: Python, Qt (PySide6), OpenCASCADE
 
 ## 1. Install the tools (once)
 
-You need **Miniconda**, a small installer for Python and the libraries CAD Viewer uses.
+You need **Miniconda**, a small installer for Python and the libraries Oko3D uses.
 OpenCASCADE (the CAD geometry engine) installs reliably only this way.
 
 1. Download Miniconda for your system from
@@ -32,7 +37,7 @@ OpenCASCADE (the CAD geometry engine) installs reliably only this way.
 3. Open **Anaconda Prompt (Miniconda3)** from the Start menu. All commands below are
    typed in this window. (On macOS/Linux, use a normal terminal.)
 
-## 2. Create the CAD Viewer environment (once)
+## 2. Create the Oko3D environment (once)
 
 In Anaconda Prompt, go to the project folder and create the environment. This
 downloads about 1 GB and takes 5–15 minutes:
@@ -51,17 +56,17 @@ Every time you open a new Anaconda Prompt:
 
 ```bat
 cd "%USERPROFILE%\Documents\Oko3D"
-conda activate cadviewer
-python -m cadviewer
+conda activate oko3d
+python -m oko3d
 ```
 
 You can also pass files to open directly:
 
 ```bat
-python -m cadviewer tests\data\assembly.step tests\data\cube.stl
+python -m oko3d tests\data\assembly.step tests\data\cube.stl
 ```
 
-## 4. Using CAD Viewer
+## 4. Using Oko3D
 
 ### The window at a glance
 ```
@@ -333,22 +338,25 @@ a line per file and a summary of successes and failures. If two input files woul
 the same output name (for example `part.step` and `part.stl` to STL), the second one is
 named `part_stl.stl`. Input files are never overwritten.
 
-### Saved with the model: the `.cadview.json` file
+### Saved with the model: the `.oko3d.json` file
 Annotations, measurements, saved views, BOM materials and the unit chosen for a mesh file are saved
 automatically in a small file next to the model, named after the full file name, for
-example `bracket.step.cadview.json`. (The full name is used so that `bracket.step` and
+example `bracket.step.oko3d.json`. (The full name is used so that `bracket.step` and
 `bracket.stl` in the same folder each keep their own notes.) When you open the model
 again, everything is back. **The model file itself is never changed.**
 
 * If the model's folder is read-only, the file is kept in the app-data folder instead
   (`sidecars` sub-folder, see section 8).
 * Deleting all annotations, measurements and views also deletes the file.
-* Copy the `.cadview.json` file together with the model to share your notes.
+* Files from before the rename (`bracket.step.cadview.json`) are still read. The next
+  time something is saved, a new `bracket.step.oko3d.json` is written; the old file is
+  left as it was.
+* Copy the `.oko3d.json` file together with the model to share your notes.
 * The file belongs to the first model of a tab; models added with
   **Add to Current Tab** keep no notes of their own.
 
 ### Language
-CAD Viewer is available in **English, German (Deutsch) and Slovenian (Slovenščina)**.
+Oko3D is available in **English, German (Deutsch) and Slovenian (Slovenščina)**.
 By default it follows the language of the operating system (English if that language
 is not available). Choose another one in **Settings > General > Language** and restart
 the program.
@@ -367,11 +375,11 @@ The texts are translated with Qt's translation tools (they come with the environ
 After changing texts in the program, collect the new texts into the translation files:
 
 ```bat
-conda activate cadviewer
+conda activate oko3d
 python tools\update_translations.py
 ```
 
-Open `cadviewer\resources\translations\cadviewer_de.ts` and `cadviewer_sl.ts` with
+Open `oko3d\resources\translations\oko3d_de.ts` and `oko3d_sl.ts` with
 **Qt Linguist** (`linguist` in the activated environment), translate the new texts and
 save. Then compile them (the program reads the compiled `.qm` files):
 
@@ -379,17 +387,17 @@ save. Then compile them (the program reads the compiled `.qm` files):
 python tools\update_translations.py --compile
 ```
 
-A new language needs a new `cadviewer_<code>.ts` file and an entry in `LANGUAGES` in
-`cadviewer/ui/i18n.py`.
+A new language needs a new `oko3d_<code>.ts` file and an entry in `LANGUAGES` in
+`oko3d/ui/i18n.py`.
 
 ## 6. Licences
 
-CAD Viewer itself is free software under the **MIT licence** (see `LICENSE`): anyone
+Oko3D itself is free software under the **MIT licence** (see `LICENSE`): anyone
 may use, change and share it, also commercially, as long as the licence text is kept.
 
 
-CAD Viewer only uses free, open-source components. **Help > About > Licences** shows the
-list of components (`cadviewer/resources/licenses/THIRD_PARTY_NOTICES.md`), every
+Oko3D only uses free, open-source components. **Help > About > Licences** shows the
+list of components (`oko3d/resources/licenses/THIRD_PARTY_NOTICES.md`), every
 licence text and the full package list of the build environment. Before a release,
 `python tools\collect_licenses.py` refreshes the package list and licence files (the
 build scripts do this automatically).
@@ -401,7 +409,7 @@ The tests use small models with exactly known dimensions. They are generated by
 them: `python tests\make_test_models.py`.
 
 ```bat
-conda activate cadviewer
+conda activate oko3d
 python -m pytest
 ```
 
@@ -411,17 +419,30 @@ On Linux without a screen, run `xvfb-run -a python -m pytest`.
 ## 8. Where the program stores its data
 
 Settings, the recent files list and the window layout are stored in the operating
-system's standard place (Windows: the registry under `HKEY_CURRENT_USER\Software\CADViewer`).
+system's standard place (Windows: the registry under `HKEY_CURRENT_USER\Software\Oko3D`).
 Log files are in the user's app-data folder (Windows:
-`%LOCALAPPDATA%\CADViewer\CAD Viewer\logs`); **Help > Open Log Folder** opens it.
+`%LOCALAPPDATA%\Oko3D\Oko3D\logs`); **Help > Open Log Folder** opens it.
 Annotations of models in read-only folders are kept in the `sidecars` folder next to
 `logs`. Everything else you add to a model is stored next to the model (see
 *Saved with the model* above).
 
+### Renamed from CAD Viewer
+Up to version 0.7.0 the program was called **CAD Viewer**. On the first start of Oko3D,
+everything from CAD Viewer is copied over once: window size and layout, theme,
+language, recent files and all other settings, plus the `sidecars` and `thumbnails`
+folders. The old settings and folders (`HKEY_CURRENT_USER\Software\CADViewer`,
+`%LOCALAPPDATA%\CADViewer`) are not changed or deleted; you can delete them yourself
+once Oko3D works. Notes saved next to models as `.cadview.json` keep working (see
+*Saved with the model*).
+
+The icon files in `assets\icon` are renamed from `cadviewer.*` to `oko3d.*` with
+`python tools\rename_icons.py` (the build scripts do this automatically). Only the
+file names change, not the pictures.
+
 ## 9. Project layout
 
 ```
-cadviewer/            the program (Python package)
+oko3d/                the program (Python package)
   main.py             start-up: splash screen, main window, files from the command line
   core/               geometry and file formats, no user interface code
     model.py          model tree (assembly > part > body) in millimetres
@@ -431,7 +452,7 @@ cadviewer/            the program (Python package)
     measure.py        snapping, distances, angles, radii, mesh fitting, CSV export
     section.py        section planes and cut outlines
     explode.py        exploded view: directions and offsets of the parts
-    sidecar.py        the .cadview.json file: annotations, measurements, saved views
+    sidecar.py        the .oko3d.json file: annotations, measurements, saved views
     jobs.py           background jobs in a separate process (progress, cancel)
     bom.py            bill of materials: materials, weights, CSV and Excel export
     interference.py   overlapping, touching and close parts

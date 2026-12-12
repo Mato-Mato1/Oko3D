@@ -22,3 +22,5 @@ SOFTWARE.
 
 Third-party components (Qt, OpenCASCADE, ...) keep their own licences, see
 oko3d/resources/licenses/THIRD_PARTY_NOTICES.md.
+
+Oko3D was called CAD Viewer before version 0.7.1 (renamed from CAD Viewer to Oko3D).

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oko3d"
-version = "0.7.0"
+version = "0.7.1"
 license = "MIT"
 license-files = ["LICENSE"]
 description = "Oko3D – 3D CAD viewer for measuring, inspecting and comparing models"
