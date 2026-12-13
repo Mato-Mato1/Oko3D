@@ -1,0 +1,10 @@
+{
+  "name": "oko3d-viewer",
+  "private": true,
+  "description": "Libraries for the Oko3D online viewer. vendor.sh copies the files the viewer needs into vendor/.",
+  "license": "MIT",
+  "dependencies": {
+    "occt-import-js": "0.0.23",
+    "three": "0.187.0"
+  }
+}

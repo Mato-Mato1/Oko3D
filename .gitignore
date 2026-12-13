@@ -11,3 +11,5 @@ dist/
 .vscode/
 *.oko3d.json.bak
 _site/
+site/viewer/node_modules/
+site/viewer/vendor/

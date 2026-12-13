@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oko3D Online: open STEP, IGES and STL files in your browser</title>
+  <meta name="description" content="Open STEP, IGES, STL and other 3D CAD files in your browser. Look at the model tree, measure, cut and explode. Your file stays on your computer.">
+  <link rel="canonical" href="https://oko3d.com/viewer/">
+  <link rel="icon" type="image/png" href="../img/oko3d.png">
+  <link rel="stylesheet" href="viewer.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <!-- Top bar: logo, the open file as a tab, open button; desktop app link on the right -->
+  <header class="topbar">
+    <a class="logo" href="../" title="oko3d.com"><img src="../img/oko3d.png" alt="Oko3D" width="22" height="22"></a>
+    <span class="divider"></span>
+    <div class="file-tab" id="file-tab" hidden>
+      <span id="file-tab-name"></span>
+      <button class="icon-btn small" id="btn-close" title="Close the file"><i class="ic" style="--i:url(vendor/icons/x.svg)"></i></button>
+    </div>
+    <label class="icon-btn" title="Open a file  (Ctrl+O)">
+      <i class="ic" style="--i:url(vendor/icons/plus.svg)"></i>
+      <input id="file-input" type="file" hidden
+        accept=".step,.stp,.iges,.igs,.brep,.brp,.stl,.obj,.ply,.3mf,.gltf,.glb">
+    </label>
+    <span class="grow"></span>
+    <a class="desktop-btn" href="https://github.com/Mato-Mato1/Oko3D/releases" title="Oko3D for Windows, macOS and Linux has all the tools">
+      <i class="ic" style="--i:url(vendor/icons/monitor.svg)"></i>Get the desktop app
+    </a>
+  </header>
+
+  <div class="body">
+    <!-- Tool rail: one icon per tool, one panel open at a time -->
+    <nav class="rail" id="rail">
+      <button data-panel="model" title="Model tree"><i class="ic" style="--i:url(vendor/icons/list-tree.svg)"></i></button>
+      <button data-panel="measure" title="Measure  (M)"><i class="ic" style="--i:url(vendor/icons/ruler.svg)"></i></button>
+      <button data-panel="section" title="Section view"><i class="ic" style="--i:url(vendor/icons/scissors.svg)"></i></button>
+      <button data-panel="explode" title="Exploded view"><i class="ic" style="--i:url(vendor/icons/expand.svg)"></i></button>
+      <button data-panel="annotate" class="desktop-only" title="Notes and markups (desktop app)"><i class="ic" style="--i:url(vendor/icons/message-square-plus.svg)"></i></button>
+      <button data-panel="views" class="desktop-only" title="Saved views (desktop app)"><i class="ic" style="--i:url(vendor/icons/bookmark.svg)"></i></button>
+      <button data-panel="bom" class="desktop-only" title="Bill of materials (desktop app)"><i class="ic" style="--i:url(vendor/icons/list-ordered.svg)"></i></button>
+      <button data-panel="interference" class="desktop-only" title="Interference check (desktop app)"><i class="ic" style="--i:url(vendor/icons/squares-intersect.svg)"></i></button>
+      <button data-panel="compare" class="desktop-only" title="Compare two models (desktop app)"><i class="ic" style="--i:url(vendor/icons/git-compare-arrows.svg)"></i></button>
+      <span class="grow"></span>
+      <button data-panel="help" title="Keyboard and mouse"><i class="ic" style="--i:url(vendor/icons/keyboard.svg)"></i></button>
+    </nav>
+
+    <!-- Panel host: shows the panel of the active rail tool -->
+    <aside class="panel-host" id="panel-host">
+      <section class="panel" data-panel="model">
+        <div class="panel-head"><h2>Model</h2><span class="grow"></span>
+          <button class="icon-btn small" data-action="show-all" title="Show all parts"><i class="ic" style="--i:url(vendor/icons/eye.svg)"></i></button>
+          <button class="icon-btn small" data-action="close-panel" title="Close the panel"><i class="ic" style="--i:url(vendor/icons/chevron-left.svg)"></i></button></div>
+        <label class="search"><i class="ic" style="--i:url(vendor/icons/search.svg)"></i><input id="tree-search" type="search" placeholder="Search part name..." disabled></label>
+        <div id="tree" class="tree"><p class="hint">No model open.</p></div>
+      </section>
+
+      <section class="panel" data-panel="measure">
+        <div class="panel-head"><h2>Measure</h2><span class="chip">mm</span><span class="grow"></span>
+          <button class="icon-btn small" data-action="close-panel" title="Close the panel"><i class="ic" style="--i:url(vendor/icons/chevron-left.svg)"></i></button></div>
+        <div class="segment-bar">
+          <button class="segment active" title="Distance between two points"><i class="ic" style="--i:url(vendor/icons/ruler-dimension-line.svg)"></i></button>
+          <button class="segment" disabled title="Radius and diameter (desktop app)"><i class="ic" style="--i:url(vendor/icons/diameter.svg)"></i></button>
+          <button class="segment" disabled title="Angle (desktop app)"><i class="ic" style="--i:url(vendor/icons/triangle-right.svg)"></i></button>
+          <button class="segment" disabled title="Minimum distance (desktop app)"><i class="ic" style="--i:url(vendor/icons/move-horizontal.svg)"></i></button>
+          <button class="segment" disabled title="Area and volume of a part: see the inspector on the right"><i class="ic" style="--i:url(vendor/icons/sigma.svg)"></i></button>
+        </div>
+        <p class="hint">Click two points. Snaps to corners. Radius, angle and minimum distance are in the desktop app.</p>
+        <div class="section-label">Results <button class="link" id="btn-measure-clear" hidden>Clear</button></div>
+        <div id="measure-list" class="cards"><p class="hint">No measurements yet.</p></div>
+      </section>
+
+      <section class="panel" data-panel="section">
+        <div class="panel-head"><h2>Section</h2><span class="grow"></span>
+          <button class="icon-btn small" data-action="close-panel" title="Close the panel"><i class="ic" style="--i:url(vendor/icons/chevron-left.svg)"></i></button></div>
+        <p class="hint tight">Add a plane</p>
+        <div class="segment-bar text" id="section-axis">
+          <button class="segment" data-axis="x">X</button>
+          <button class="segment" data-axis="y">Y</button>
+          <button class="segment" data-axis="z">Z</button>
+        </div>
+        <div class="card" id="section-card" hidden>
+          <div class="card-row">
+            <strong id="section-name">Z plane</strong><span class="grow"></span>
+            <button class="icon-btn small checked" id="section-show" title="Show the plane outline"><i class="ic" style="--i:url(vendor/icons/eye.svg)"></i></button>
+            <button class="icon-btn small" id="section-flip" title="Flip: keep the other side"><i class="ic" style="--i:url(vendor/icons/flip-horizontal-2.svg)"></i></button>
+            <button class="icon-btn small" id="section-remove" title="Remove the plane"><i class="ic" style="--i:url(vendor/icons/trash-2.svg)"></i></button>
+          </div>
+          <div class="card-row">
+            <input type="range" id="section-pos" min="0" max="1000" value="500">
+            <output id="section-value"></output>
+          </div>
+        </div>
+        <p class="hint">One plane in the browser. The desktop app has up to three, and planes on a face.</p>
+      </section>
+
+      <section class="panel" data-panel="explode">
+        <div class="panel-head"><h2>Exploded view</h2><span class="grow"></span>
+          <button class="icon-btn small" data-action="close-panel" title="Close the panel"><i class="ic" style="--i:url(vendor/icons/chevron-left.svg)"></i></button></div>
+        <div class="card">
+          <div class="card-row"><span>Distance</span><span class="grow"></span><output id="explode-value">0 %</output></div>
+          <div class="card-row"><input type="range" id="explode" min="0" max="100" value="0"></div>
+        </div>
+        <button class="btn" id="explode-reset">Reset</button>
+        <p class="hint">Each part moves away from the middle of the assembly. Dragging single parts is in the desktop app.</p>
+      </section>
+
+      <section class="panel" data-panel="help">
+        <div class="panel-head"><h2>Keyboard and mouse</h2><span class="grow"></span>
+          <button class="icon-btn small" data-action="close-panel" title="Close the panel"><i class="ic" style="--i:url(vendor/icons/chevron-left.svg)"></i></button></div>
+        <dl class="props keys">
+          <dt>Left drag</dt><dd>Rotate</dd>
+          <dt>Middle or right drag</dt><dd>Pan</dd>
+          <dt>Wheel</dt><dd>Zoom to the cursor</dd>
+          <dt>Click</dt><dd>Select a part</dd>
+          <dt>Ctrl+click</dt><dd>Add to the selection</dd>
+          <dt>Double-click</dt><dd>Set the rotation centre</dd>
+          <dt>F</dt><dd>Fit all</dd>
+          <dt>M</dt><dd>Measure</dd>
+          <dt>Esc</dt><dd>Cancel, clear the selection</dd>
+          <dt>Ctrl+O</dt><dd>Open a file</dd>
+        </dl>
+      </section>
+
+      <!-- Panels of tools that are only in the desktop app -->
+      <section class="panel desktop-panel" data-panel="annotate" data-title="Notes and markups"
+        data-text="Put notes, arrows and markups on the model and save them in a small file next to it."></section>
+      <section class="panel desktop-panel" data-panel="views" data-title="Saved views"
+        data-text="Save camera positions, section planes and visibility, and go back to them with one click."></section>
+      <section class="panel desktop-panel" data-panel="bom" data-title="Bill of materials"
+        data-text="A parts list with quantities, materials and weights, exported to Excel or CSV."></section>
+      <section class="panel desktop-panel" data-panel="interference" data-title="Interference check"
+        data-text="Finds parts that overlap or touch, with the overlapping volume of each pair."></section>
+      <section class="panel desktop-panel" data-panel="compare" data-title="Compare two models"
+        data-text="Shows what changed between two versions as a colour map, also STEP against STL, with a PDF or HTML report."></section>
+    </aside>
+
+    <main class="viewport" id="viewport">
+      <canvas id="canvas"></canvas>
+      <div id="labels" class="labels"></div>
+
+      <div id="welcome" class="welcome">
+        <img src="../img/oko3d.png" alt="" width="72" height="72">
+        <div class="welcome-name">Oko3D <span>Online</span></div>
+        <p class="secondary">Open, inspect and measure 3D CAD models in your browser.</p>
+        <label class="drop-zone" id="drop-zone">
+          <i class="ic big" style="--i:url(vendor/icons/folder-open.svg)"></i>
+          <strong>Drop a CAD file here or click to open</strong>
+          <span class="caption">STEP · IGES · BREP · STL · OBJ · PLY · 3MF · glTF/GLB</span>
+          <input type="file" id="file-input-2" hidden
+            accept=".step,.stp,.iges,.igs,.brep,.brp,.stl,.obj,.ply,.3mf,.gltf,.glb">
+        </label>
+        <p class="caption accent">The file is opened on your computer. It is never uploaded.</p>
+        <button class="btn flat" id="btn-sample">Try a sample model</button>
+      </div>
+
+      <div id="busy" class="busy" hidden><div class="spinner"></div><p id="busy-text">Reading the file…</p></div>
+
+      <!-- Floating toolbar at the bottom centre, as in the desktop app -->
+      <div class="floating" id="floating" hidden>
+        <button class="icon-btn checked" id="tb-select" title="Select  (Esc)"><i class="ic" style="--i:url(vendor/icons/mouse-pointer-2.svg)"></i></button>
+        <button class="icon-btn" id="tb-fit" title="Fit all  (F)"><i class="ic" style="--i:url(vendor/icons/scan.svg)"></i></button>
+        <button class="icon-btn" id="tb-measure" title="Measure  (M)"><i class="ic" style="--i:url(vendor/icons/ruler.svg)"></i></button>
+        <button class="icon-btn" id="tb-section" title="Section view"><i class="ic" style="--i:url(vendor/icons/scissors.svg)"></i></button>
+        <button class="icon-btn" id="tb-display" title="Display: shaded with edges"><i class="ic" id="tb-display-icon" style="--i:url(vendor/icons/cuboid.svg)"></i></button>
+        <div class="menu-wrap">
+          <button class="icon-btn" id="tb-views" title="Standard views"><i class="ic" style="--i:url(vendor/icons/rotate-3d.svg)"></i></button>
+          <div class="menu" id="views-menu" hidden>
+            <button data-view="iso">Isometric</button>
+            <button data-view="front">Front</button>
+            <button data-view="back">Back</button>
+            <button data-view="left">Left</button>
+            <button data-view="right">Right</button>
+            <button data-view="top">Top</button>
+            <button data-view="bottom">Bottom</button>
+          </div>
+        </div>
+        <button class="icon-btn" id="tb-zoom" title="Zoom to the selection"><i class="ic" style="--i:url(vendor/icons/scan-eye.svg)"></i></button>
+        <span class="divider"></span>
+        <button class="icon-btn" id="tb-screenshot" title="Save a screenshot (PNG). Shift+click: transparent background."><i class="ic" style="--i:url(vendor/icons/camera.svg)"></i></button>
+      </div>
+
+      <div id="toast" class="toast" hidden></div>
+      <div id="drop" class="drop-overlay"><div>Drop the file to open it</div></div>
+    </main>
+
+    <!-- Inspector: what is selected, or the whole model -->
+    <aside class="inspector" id="inspector">
+      <div class="insp-head">
+        <div class="insp-title" id="insp-title">Nothing open</div>
+        <div class="caption" id="insp-sub"></div>
+      </div>
+      <div id="insp-body"></div>
+      <div class="insp-actions" id="insp-actions" hidden>
+        <button class="icon-btn small" id="btn-isolate" title="Isolate"><i class="ic" style="--i:url(vendor/icons/focus.svg)"></i></button>
+        <button class="icon-btn small" id="btn-hide" title="Hide"><i class="ic" style="--i:url(vendor/icons/eye-off.svg)"></i></button>
+        <button class="icon-btn small" id="btn-zoom" title="Zoom to"><i class="ic" style="--i:url(vendor/icons/scan-eye.svg)"></i></button>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="statusbar">
+    <span id="status-left"></span>
+    <span class="grow"></span>
+    <span id="status-right">Left: rotate · Middle: pan · Wheel: zoom · Double-click: set rotation centre</span>
+  </footer>
+</body>
+</html>

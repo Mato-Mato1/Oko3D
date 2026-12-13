@@ -5,6 +5,9 @@
 # One-time setup: Settings > Pages > Source: "GitHub Actions".
 # The screenshots, logo and font are copied in from docs/images and assets,
 # so they are kept in only one place.
+# The online viewer (site/viewer, served at https://oko3d.com/viewer/) gets its
+# libraries (three.js and OpenCascade for the browser) from npm, at the exact
+# versions in site/viewer/package-lock.json.
 name: Publish website
 
 on:
@@ -15,6 +18,8 @@ on:
       - "site/**"
       - "docs/images/**"
       - "assets/icon/oko3d.png"
+      - "tests/data/assembly.step"
+      - "assets/ui-icons/**"
       - ".github/workflows/pages.yml"
 
 permissions:
@@ -31,10 +36,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get the viewer's libraries
+        run: |
+          npm ci --prefix site/viewer --no-audit --no-fund
+          sh site/viewer/vendor.sh
       - name: Put the website together
         run: |
           mkdir -p _site/img _site/fonts
           cp -r site/. _site/
+          rm -rf _site/viewer/node_modules
           cp docs/images/*.png _site/img/
           cp assets/icon/oko3d.png _site/img/
           cp assets/fonts/Inter-Regular.ttf assets/fonts/Inter-SemiBold.ttf assets/fonts/Inter-LICENSE.txt _site/fonts/
