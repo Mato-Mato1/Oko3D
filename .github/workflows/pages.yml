@@ -19,6 +19,7 @@ on:
       - "docs/images/**"
       - "assets/icon/oko3d.png"
       - "tests/data/assembly.step"
+      - "assets/ui-icons/**"
       - ".github/workflows/pages.yml"
 
 permissions:

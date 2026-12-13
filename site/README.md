@@ -27,19 +27,25 @@ BREP with [occt-import-js](https://github.com/kovacsv/occt-import-js)
 [three.js](https://threejs.org), which also draws the model. The file is read
 on the user's computer and never uploaded or changed.
 
+It looks like the desktop app: the same dark theme colours
+(`oko3d/ui/theme/tokens.py`), icons (`assets/ui-icons`), top bar, tool rail
+with one panel at a time, floating toolbar, inspector and status bar.
+
 It has the model tree (show, hide, isolate, search), orbit, pan and zoom,
 standard views, part size, area and volume, point-to-point distance with
 snapping to corners, one section plane, an exploded view and PNG screenshots.
 The heavy features (compare, interference check, bill of materials, more
-measurement types, notes, export, PDF and printing) stay in the desktop app,
-and the viewer says so.
+measurement types, notes, export, PDF and printing) stay in the desktop app.
+Their rail icons are still there, dimmed, and open a panel that points to the
+download.
 
 - `index.html`, `viewer.css`: the page.
 - `js/main.js`: everything the viewer does.
 - `js/occt-worker.js`: reads STEP, IGES and BREP in the background.
 - `package.json`, `package-lock.json`: the library versions.
-- `vendor.sh`: copies the library files and the sample model
-  (`tests/data/assembly.step`) into `vendor/`, which is not kept in git.
+- `vendor.sh`: copies the library files, the desktop app's icons and the
+  sample model (`tests/data/assembly.step`) into `vendor/`, which is not kept
+  in git.
 
 To update a library, change its version in `package.json`, run
 `npm install --prefix site/viewer` and commit the new `package-lock.json`.
