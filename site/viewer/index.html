@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oko3D Online Viewer: open STEP, IGES and STL files in your browser</title>
+  <meta name="description" content="Open STEP, IGES, STL and other 3D CAD files in your browser. Look at the model tree, measure, cut and explode. Your file stays on your computer.">
+  <link rel="canonical" href="https://oko3d.com/viewer/">
+  <link rel="icon" type="image/png" href="../img/oko3d.png">
+  <link rel="stylesheet" href="viewer.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../" title="Back to oko3d.com"><img src="../img/oko3d.png" alt="" width="28" height="28">Oko3D <span>Online</span></a>
+
+    <div class="tools">
+      <label class="btn btn-primary" title="Open a 3D file (or drop it on the page)">
+        Open file
+        <input id="file-input" type="file" hidden
+          accept=".step,.stp,.iges,.igs,.brep,.brp,.stl,.obj,.ply,.3mf,.gltf,.glb">
+      </label>
+      <span class="sep"></span>
+      <button class="btn" data-view="fit" title="Fit the model in the window (F)">Fit</button>
+      <button class="btn" data-view="iso" title="Isometric view">Iso</button>
+      <button class="btn" data-view="front" title="View from the front">Front</button>
+      <button class="btn" data-view="top" title="View from the top">Top</button>
+      <button class="btn" data-view="right" title="View from the right">Right</button>
+      <span class="sep"></span>
+      <button class="btn" id="btn-edges" aria-pressed="true" title="Show or hide edge lines">Edges</button>
+      <button class="btn" id="btn-screenshot" title="Save the view as a PNG picture">Screenshot</button>
+    </div>
+
+    <a class="btn btn-ghost desktop-link" href="https://github.com/Mato-Mato1/Oko3D/releases">Get the desktop app</a>
+  </header>
+
+  <div class="layout">
+    <aside class="panel left">
+      <div class="panel-head">
+        <h2>Model tree</h2>
+        <button class="link" id="btn-show-all" title="Show all parts">Show all</button>
+      </div>
+      <input id="tree-search" class="search" type="search" placeholder="Search parts" disabled>
+      <div id="tree" class="tree"><p class="hint">Open a file to see its parts.</p></div>
+    </aside>
+
+    <main class="viewport" id="viewport">
+      <canvas id="canvas"></canvas>
+      <div id="labels" class="labels"></div>
+
+      <div id="empty" class="empty">
+        <img src="../img/oko3d.png" alt="" width="96" height="96">
+        <h1>Open a 3D model in your browser</h1>
+        <p>Drop a file here or click <strong>Open file</strong>.<br>
+          STEP, IGES, BREP, STL, OBJ, PLY, 3MF and glTF.</p>
+        <p class="privacy">Your file is opened on your own computer. It is never uploaded.</p>
+        <button class="btn btn-primary" id="btn-sample">Try a sample model</button>
+      </div>
+
+      <div id="drop" class="drop"><div>Drop the file to open it</div></div>
+      <div id="busy" class="busy" hidden><div class="spinner"></div><p id="busy-text">Reading the file…</p></div>
+      <div id="toast" class="toast" hidden></div>
+      <div id="mode-hint" class="mode-hint" hidden></div>
+    </main>
+
+    <aside class="panel right">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="info" role="tab">Info</button>
+        <button class="tab" data-tab="measure" role="tab">Measure</button>
+        <button class="tab" data-tab="section" role="tab">Section</button>
+        <button class="tab" data-tab="explode" role="tab">Explode</button>
+      </nav>
+
+      <section class="tab-page active" data-page="info">
+        <h3>Model</h3>
+        <dl id="model-info" class="props"><dt>File</dt><dd>none</dd></dl>
+        <h3>Selected</h3>
+        <dl id="part-info" class="props"><dd class="hint">Click a part in the window or in the tree.</dd></dl>
+        <div class="row">
+          <button class="btn small" id="btn-isolate" disabled>Isolate</button>
+          <button class="btn small" id="btn-hide" disabled>Hide</button>
+          <button class="btn small" id="btn-zoom" disabled>Zoom to</button>
+        </div>
+      </section>
+
+      <section class="tab-page" data-page="measure">
+        <p class="hint">Click two points on the model to measure the distance between them.
+          Points snap to corners when you are close. Press Esc to cancel.</p>
+        <button class="btn btn-primary" id="btn-measure" aria-pressed="false">Start measuring</button>
+        <ol id="measure-list" class="measure-list"></ol>
+        <button class="link" id="btn-measure-clear" hidden>Remove all measurements</button>
+      </section>
+
+      <section class="tab-page" data-page="section">
+        <label class="check"><input type="checkbox" id="section-on"> Cut the model</label>
+        <div class="field">
+          <span>Cut across</span>
+          <div class="seg" id="section-axis">
+            <button data-axis="x">X</button><button data-axis="y">Y</button><button data-axis="z" class="active">Z</button>
+          </div>
+        </div>
+        <div class="field">
+          <span>Position <output id="section-value"></output></span>
+          <input type="range" id="section-pos" min="0" max="1000" value="500">
+        </div>
+        <button class="btn small" id="section-flip">Flip side</button>
+        <p class="hint">The red faces show where the cut goes through material.</p>
+      </section>
+
+      <section class="tab-page" data-page="explode">
+        <div class="field">
+          <span>Pull the parts apart</span>
+          <input type="range" id="explode" min="0" max="100" value="0">
+        </div>
+        <p class="hint">Each part moves away from the middle of the assembly.</p>
+      </section>
+
+      <div class="desktop-only">
+        <h3>Only in the desktop app</h3>
+        <p>These need more computing power than a browser tab has, so they are in the free desktop app:</p>
+        <ul>
+          <li>Compare two models with a colour map</li>
+          <li>Interference check</li>
+          <li>Bill of materials with weights</li>
+          <li>Radius, angle and area measurements</li>
+          <li>Notes, markups and saved views</li>
+          <li>Export and batch conversion</li>
+          <li>PDF with a title block, printing</li>
+        </ul>
+        <a class="btn btn-ghost small" href="https://github.com/Mato-Mato1/Oko3D/releases">Download Oko3D for free</a>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>
