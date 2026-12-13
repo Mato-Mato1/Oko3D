@@ -1,0 +1,54 @@
+# Publishes the website in site/ to GitHub Pages (https://oko3d.com).
+#
+# Runs when something in site/, the screenshots or the logo changes on main,
+# or by hand (Actions > Publish website > Run workflow).
+# One-time setup: Settings > Pages > Source: "GitHub Actions".
+# The screenshots, logo and font are copied in from docs/images and assets,
+# so they are kept in only one place.
+name: Publish website
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "docs/images/**"
+      - "assets/icon/oko3d.png"
+      - ".github/workflows/pages.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put the website together
+        run: |
+          mkdir -p _site/img _site/fonts
+          cp -r site/. _site/
+          cp docs/images/*.png _site/img/
+          cp assets/icon/oko3d.png _site/img/
+          cp assets/fonts/Inter-Regular.ttf assets/fonts/Inter-SemiBold.ttf assets/fonts/Inter-LICENSE.txt _site/fonts/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
