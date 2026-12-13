@@ -90,6 +90,37 @@ section { padding: 88px 0; }
 .card h3 { font-size: 1.1rem; }
 .card p { color: var(--muted); margin: 0; font-size: .97rem; }
 
+/* Online viewer */
+.online { background: var(--bg-2); }
+.online-inner { display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; align-items: center; }
+.online h2 { text-align: left; }
+.online-text p { color: var(--muted); }
+.online-text strong { color: var(--text); }
+.tag {
+  display: inline-block; background: rgba(243, 154, 30, .15); color: var(--accent-2);
+  font-size: .8rem; font-weight: 600; padding: 2px 10px; border-radius: 20px; margin-bottom: 12px;
+}
+.checks { list-style: none; padding: 0; margin: 0 0 18px; }
+.checks li { padding-left: 26px; position: relative; margin-bottom: 6px; }
+.checks li::before { content: "\2713"; position: absolute; left: 0; color: var(--accent); font-weight: 600; }
+.online .privacy { color: var(--accent); font-size: .95rem; margin-bottom: 24px; }
+.online-shot img {
+  border-radius: var(--radius); border: 1px solid var(--line);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .5); transition: transform .2s;
+}
+.online-shot:hover img { transform: scale(1.01); }
+
+/* Desktop app benefits and comparison */
+.desktop { background: var(--bg); }
+.desktop .card { border-top-color: var(--accent-2); }
+.compare-table { max-width: 760px; margin: 48px auto 36px; overflow-x: auto; }
+.compare-table table { width: 100%; border-collapse: collapse; font-size: .97rem; }
+.compare-table th, .compare-table td { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: center; }
+.compare-table th { color: var(--muted); font-weight: 600; }
+.compare-table td:first-child, .compare-table th:first-child { text-align: left; }
+.compare-table td:not(:first-child) { color: var(--accent); }
+.compare-table td:last-child { font-weight: 600; }
+
 /* Screenshots */
 .shots { background: var(--bg-2); }
 .shot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; }
@@ -115,5 +146,5 @@ figcaption { color: var(--muted); text-align: center; margin-top: 10px; font-siz
 @media (max-width: 720px) {
   section { padding: 64px 0; }
   .nav nav a:not(:last-child) { display: none; }
-  .shot-grid, .platforms { grid-template-columns: 1fr; }
+  .shot-grid, .platforms, .online-inner { grid-template-columns: 1fr; }
 }
