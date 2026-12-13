@@ -4,6 +4,9 @@
 // (occt-import-js, in a worker). STL, OBJ, PLY, 3MF and glTF are read by
 // three.js loaders. three.js draws the model. Everything runs in the browser,
 // so the file never leaves the user's computer and is never changed.
+//
+// The layout follows the desktop app: top bar, tool rail with one panel at a
+// time, 3D view with a floating toolbar, inspector and status bar.
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -14,11 +17,26 @@ const viewport = $('viewport');
 
 const CAD_FORMATS = { step: 'step', stp: 'step', iges: 'iges', igs: 'iges', brep: 'brep', brp: 'brep' };
 const MESH_FORMATS = ['stl', 'obj', 'ply', '3mf', 'gltf', 'glb'];
-const DEFAULT_COLOR = new THREE.Color().setRGB(0.72, 0.76, 0.84, THREE.SRGBColorSpace);
-const SELECT_COLOR = new THREE.Color(0x2db4d8);
-const MEASURE_COLOR = 0xf39a1e;
+const srgb = (hex) => new THREE.Color(hex);
+const DEFAULT_COLOR = srgb(0x9a9ea6);
+const SELECT_COLOR = srgb(0x2db4d8); // palette "selection"
+const MEASURE_COLOR = srgb(0xffa62b); // palette "measure"
+const CAP_COLOR = srgb(0x9b2a24); // filled cut faces, as in the desktop app
 const MAX_TRIANGLES_FOR_EDGES = 3_000_000;
 const SNAP_PIXELS = 14;
+const icon = (name, cls = '') => `<i class="ic ${cls}" style="--i:url(vendor/icons/${name}.svg)"></i>`;
+
+// ---------------------------------------------------------------- state
+
+/** The open model, or null. */
+let model = null;
+const selected = new Set();
+let edgesOn = true;
+let measuring = false;
+let firstPoint = null;
+const measurements = [];
+let measureCount = 0;
+const section = { on: false, axis: 'z', t: 0.5, flip: false, outline: true, plane: new THREE.Plane() };
 
 // ---------------------------------------------------------------- scene
 
@@ -33,28 +51,35 @@ camera.up.set(0, 0, 1); // CAD models usually have Z pointing up
 camera.position.set(100, -100, 100);
 scene.add(camera);
 
-const hemi = new THREE.HemisphereLight(0xffffff, 0x3a4560, 1.6);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x50586a, 1.7);
 hemi.position.set(0, 0, 1);
 scene.add(hemi);
 // A light that moves with the camera, so the side you look at is always lit.
-const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
-keyLight.position.set(0.6, 0.9, 0);
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
+keyLight.position.set(0.5, 0.8, 0);
 keyLight.target.position.set(0, 0, -1);
 camera.add(keyLight, keyLight.target);
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
-controls.dampingFactor = 0.18;
+controls.dampingFactor = 0.2;
 controls.zoomToCursor = true;
 controls.screenSpacePanning = true;
+// Same mouse as the desktop app: left rotates, middle (and right) pans.
+controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };
 
 const modelRoot = new THREE.Group();
 const overlay = new THREE.Group(); // measurement lines and points, drawn on top
-overlay.renderOrder = 999;
 scene.add(modelRoot, overlay);
 
-const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x0a1226, transparent: true, opacity: 0.7 });
-const capMaterial = new THREE.MeshBasicMaterial({ color: 0xd8343a, side: THREE.BackSide });
+const edgeMaterial = new THREE.LineBasicMaterial({ color: 0xe8eaf0, transparent: true, opacity: 0.5 });
+const capMaterial = new THREE.MeshBasicMaterial({ color: CAP_COLOR, side: THREE.BackSide });
+const planeOutline = new THREE.LineLoop(
+  new THREE.BufferGeometry().setFromPoints([0, 1, 2, 3].map(() => new THREE.Vector3())),
+  new THREE.LineBasicMaterial({ color: MEASURE_COLOR }),
+);
+planeOutline.visible = false;
+scene.add(planeOutline);
 
 let needsRender = true;
 const requestRender = () => { needsRender = true; };
@@ -89,25 +114,15 @@ function loop() {
   updateLabels();
 }
 
-// ---------------------------------------------------------------- model state
+// ---------------------------------------------------------------- parts
 
-/** @type {null | {name: string, format: string, unit: string, parts: any[], tree: any, box: THREE.Box3, center: THREE.Vector3, radius: number, triangles: number}} */
-let model = null;
-const selected = new Set();
-let edgesOn = true;
-
-function makePart(geometry, color, name) {
+function makePart(geometry, color, name, faces = 0) {
   if (!geometry.attributes.normal) geometry.computeVertexNormals();
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
-  const material = new THREE.MeshStandardMaterial({
-    color, metalness: 0.05, roughness: 0.55,
-    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
-  });
-  const backMaterial = new THREE.MeshStandardMaterial({
-    color, metalness: 0.05, roughness: 0.7, side: THREE.BackSide,
-    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
-  });
+  const common = { metalness: 0.05, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
+  const material = new THREE.MeshStandardMaterial({ color, roughness: 0.6, ...common });
+  const backMaterial = new THREE.MeshStandardMaterial({ color, roughness: 0.7, side: THREE.BackSide, ...common });
   const group = new THREE.Group();
   const face = new THREE.Mesh(geometry, material);
   const back = new THREE.Mesh(geometry, backMaterial);
@@ -115,9 +130,9 @@ function makePart(geometry, color, name) {
   const triangles = (geometry.index ? geometry.index.count : geometry.attributes.position.count) / 3;
   const part = {
     name: name || 'Part', color: color.clone(), group, face, back, backMaterial,
-    edges: null, geometry, triangles,
+    edges: null, geometry, triangles, faces,
     center: geometry.boundingBox.getCenter(new THREE.Vector3()),
-    visible: true, rows: [], stats: null,
+    visible: true, nodes: [], stats: null,
   };
   face.userData.part = part;
   back.userData.part = part;
@@ -165,7 +180,7 @@ function readWithOcct(format, buffer) {
         if (m.normal) g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3));
         g.setIndex(new THREE.BufferAttribute(m.index, 1));
         const name = n.meshes.length === 1 && n.name ? n.name : (m.name || n.name);
-        const part = makePart(g, colorFromArray(m.color), name);
+        const part = makePart(g, colorFromArray(m.color), name, m.faces);
         parts.push(part);
         return part;
       });
@@ -189,8 +204,7 @@ async function readWithThree(ext, buffer, fileName) {
   let object;
   if (ext === 'stl') {
     const { STLLoader } = await import('three/addons/loaders/STLLoader.js');
-    const g = new STLLoader().parse(buffer);
-    object = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: DEFAULT_COLOR }));
+    object = new THREE.Mesh(new STLLoader().parse(buffer), new THREE.MeshStandardMaterial({ color: DEFAULT_COLOR }));
     object.name = baseName;
   } else if (ext === 'ply') {
     const { PLYLoader } = await import('three/addons/loaders/PLYLoader.js');
@@ -242,7 +256,7 @@ async function readWithThree(ext, buffer, fileName) {
   return { tree, parts };
 }
 
-// ---------------------------------------------------------------- opening files
+// ---------------------------------------------------------------- opening and closing files
 
 async function openBuffer(fileName, buffer) {
   const ext = fileName.split('.').pop().toLowerCase();
@@ -256,7 +270,7 @@ async function openBuffer(fileName, buffer) {
     : 'Reading the file…');
   try {
     const result = isCad ? await readWithOcct(CAD_FORMATS[ext], buffer) : await readWithThree(ext, buffer, fileName);
-    if (!result.parts.length) throw new Error('The file has no surfaces to show.');
+    if (!result.parts.length) throw new Error('the file has no surfaces to show.');
     setModel(fileName, ext.toUpperCase(), isCad, result);
   } catch (err) {
     console.error(err);
@@ -272,18 +286,35 @@ async function openFile(file) {
 }
 
 function clearModel() {
-  clearMeasurements();
   setMeasuring(false);
+  clearMeasurements();
   selected.clear();
-  if (!model) return;
-  for (const p of model.parts) {
-    p.geometry.dispose();
-    p.face.material.dispose();
-    p.backMaterial.dispose();
-    if (p.edges) p.edges.geometry.dispose();
+  if (model) {
+    for (const p of model.parts) {
+      p.geometry.dispose();
+      p.face.material.dispose();
+      p.backMaterial.dispose();
+      if (p.edges) p.edges.geometry.dispose();
+    }
+    modelRoot.clear();
   }
-  modelRoot.clear();
   model = null;
+  edgeJob++;
+  section.on = false;
+  $('explode').value = 0;
+  $('explode-value').textContent = '0 %';
+  applySection();
+  $('tree').innerHTML = '<p class="hint">No model open.</p>';
+  $('tree-search').disabled = true;
+  $('welcome').hidden = false;
+  $('floating').hidden = true;
+  $('file-tab').hidden = true;
+  document.body.classList.remove('has-model');
+  document.title = 'Oko3D Online';
+  updateRailBadges();
+  showInspector();
+  updateStatus();
+  requestRender();
 }
 
 function setModel(fileName, format, isCad, { tree, parts }) {
@@ -305,14 +336,16 @@ function setModel(fileName, format, isCad, { tree, parts }) {
     center: box.getCenter(new THREE.Vector3()), radius: Math.max(sphere.radius, 1e-6),
   };
 
-  $('empty').hidden = true;
+  $('welcome').hidden = true;
+  $('floating').hidden = false;
+  $('file-tab').hidden = false;
+  $('file-tab-name').textContent = fileName;
   $('tree-search').disabled = false;
   $('tree-search').value = '';
-  $('explode').value = 0;
-  applySection();
+  document.body.classList.add('has-model');
   renderTree();
-  showModelInfo();
-  showSelection();
+  showInspector();
+  updateStatus();
   setView('iso');
   if (edgesOn) buildEdges();
   document.title = `${fileName} - Oko3D Online`;
@@ -371,18 +404,72 @@ function frame(box, direction) {
 const VIEWS = {
   iso: new THREE.Vector3(1, -1, 0.8),
   front: new THREE.Vector3(0, -1, 0),
-  top: new THREE.Vector3(0, -0.0001, 1),
+  back: new THREE.Vector3(0, 1, 0),
+  left: new THREE.Vector3(-1, 0, 0),
   right: new THREE.Vector3(1, 0, 0),
+  top: new THREE.Vector3(0, -0.0001, 1),
+  bottom: new THREE.Vector3(0, -0.0001, -1),
 };
 
-// setView(null) keeps the current direction and fits the whole model.
+// setView(null) keeps the direction and fits everything; 'zoom' fits the selection.
 function setView(name) {
   if (!model) return;
   const parts = name === 'zoom' && selected.size ? [...selected] : model.parts;
   frame(boxOf(parts), VIEWS[name]);
 }
 
+// ---------------------------------------------------------------- rail and panels
+
+let activePanel = 'model';
+
+function openPanel(key) {
+  activePanel = key;
+  for (const b of $('rail').querySelectorAll('button')) b.classList.toggle('active', b.dataset.panel === key);
+  for (const p of document.querySelectorAll('.panel')) p.classList.toggle('active', p.dataset.panel === key);
+  $('panel-host').classList.toggle('closed', !key);
+}
+
+function togglePanel(key) {
+  openPanel(activePanel === key ? null : key);
+}
+
+for (const b of $('rail').querySelectorAll('button')) {
+  b.addEventListener('click', () => togglePanel(b.dataset.panel));
+}
+for (const b of document.querySelectorAll('[data-action="close-panel"]')) b.addEventListener('click', () => openPanel(null));
+
+// Fill the panels of the tools that are only in the desktop app.
+for (const p of document.querySelectorAll('.desktop-panel')) {
+  const railIcon = $('rail').querySelector(`[data-panel="${p.dataset.panel}"] .ic`).getAttribute('style');
+  p.innerHTML = `
+    <div class="panel-head"><h2></h2><span class="grow"></span>
+      <button class="icon-btn small" data-action="close-panel" title="Close the panel">${icon('chevron-left')}</button></div>
+    <i class="ic big" style="${railIcon}"></i>
+    <p class="what"></p>
+    <p>This tool needs more computing power than a browser tab has, so it is only in the free desktop app for Windows, macOS and Linux.</p>
+    <a class="btn primary" href="https://github.com/Mato-Mato1/Oko3D/releases">Download Oko3D</a>`;
+  p.querySelector('h2').textContent = p.dataset.title;
+  p.querySelector('.what').textContent = p.dataset.text;
+  p.querySelector('[data-action="close-panel"]').addEventListener('click', () => openPanel(null));
+}
+
+function updateRailBadges() {
+  const badge = (key, on) => $('rail').querySelector(`[data-panel="${key}"]`).classList.toggle('badge', on);
+  badge('section', section.on);
+  badge('explode', Number($('explode').value) > 0);
+  badge('measure', measuring);
+  $('tb-section').classList.toggle('checked', section.on);
+}
+
 // ---------------------------------------------------------------- model tree
+
+function descendantParts(node) {
+  if (!node.allParts) {
+    node.allParts = [...node.parts];
+    for (const c of node.children) node.allParts.push(...descendantParts(c));
+  }
+  return node.allParts;
+}
 
 function renderTree() {
   const container = $('tree');
@@ -393,77 +480,57 @@ function renderTree() {
   updateTreeRows();
 }
 
-function descendantParts(node) {
-  if (!node.allParts) {
-    node.allParts = [...node.parts];
-    for (const c of node.children) node.allParts.push(...descendantParts(c));
-  }
-  return node.allParts;
-}
-
 function treeItem(node, depth) {
   const li = document.createElement('li');
-  node.li = li;
   const row = document.createElement('div');
   row.className = 'tree-row';
+  row.style.paddingLeft = `${4 + depth * 16}px`;
   const hasKids = node.children.length > 0;
-
-  const twist = document.createElement('span');
-  twist.className = 'twist';
-  twist.textContent = hasKids ? '▾' : '';
-  row.appendChild(twist);
-
-  if (node.parts.length === 1 && !hasKids) {
-    const sw = document.createElement('span');
-    sw.className = 'swatch';
-    sw.style.background = '#' + node.parts[0].color.getHexString(THREE.SRGBColorSpace);
-    row.appendChild(sw);
-  }
-  const name = document.createElement('span');
-  name.className = 'name';
-  name.textContent = node.name || 'Unnamed';
-  name.title = node.name;
-  row.appendChild(name);
-
-  const eye = document.createElement('button');
-  eye.className = 'eye';
-  eye.title = 'Show or hide';
-  row.appendChild(eye);
-  node.eye = eye;
+  const isPart = node.parts.length === 1 && !hasKids;
+  const collapsed = hasKids && depth >= 2;
+  row.innerHTML = `
+    <span class="twist">${hasKids ? icon(collapsed ? 'chevron-right' : 'chevron-down') : ''}</span>
+    ${icon(isPart ? 'box' : 'layers', 'kind ' + (isPart ? 'part' : 'assembly'))}
+    <span class="name"></span>
+    <button class="vis" title="Show or hide"><span class="dot"></span>${icon('eye', 'eye')}</button>`;
+  row.querySelector('.name').textContent = node.name || 'Unnamed';
+  row.querySelector('.name').title = node.name || '';
+  if (isPart) row.querySelector('.dot').style.background = '#' + node.parts[0].color.getHexString();
+  else row.querySelector('.dot').style.background = 'var(--text2)';
+  node.li = li;
   node.row = row;
-  for (const p of descendantParts(node)) p.rows.push(node);
+  for (const p of descendantParts(node)) p.nodes.push(node);
 
+  const twist = row.querySelector('.twist');
   twist.addEventListener('click', (e) => {
+    if (!hasKids) return;
     e.stopPropagation();
-    li.classList.toggle('collapsed');
-    twist.textContent = li.classList.contains('collapsed') ? '▸' : '▾';
+    setCollapsed(node, !li.classList.contains('collapsed'));
   });
-  eye.addEventListener('click', (e) => {
+  row.querySelector('.vis').addEventListener('click', (e) => {
     e.stopPropagation();
     const parts = descendantParts(node);
     const show = !parts.some((p) => p.visible);
     for (const p of parts) setPartVisible(p, show);
     afterVisibilityChange();
   });
-  row.addEventListener('click', (e) => {
-    select(descendantParts(node), e.ctrlKey || e.metaKey || e.shiftKey);
-  });
-  row.addEventListener('dblclick', () => {
-    select(descendantParts(node), false);
-    setView('zoom');
-  });
+  row.addEventListener('click', (e) => select(descendantParts(node), e.ctrlKey || e.metaKey || e.shiftKey));
+  row.addEventListener('dblclick', () => { select(descendantParts(node), false); setView('zoom'); });
 
   li.appendChild(row);
   if (hasKids) {
     const ul = document.createElement('ul');
     for (const c of node.children) ul.appendChild(treeItem(c, depth + 1));
     li.appendChild(ul);
-    if (depth >= 2) {
-      li.classList.add('collapsed');
-      twist.textContent = '▸';
-    }
+    if (collapsed) li.classList.add('collapsed');
   }
   return li;
+}
+
+function setCollapsed(node, collapsed) {
+  node.li.classList.toggle('collapsed', collapsed);
+  const t = node.row.querySelector('.twist');
+  if (node.children.length) t.innerHTML = icon(collapsed ? 'chevron-right' : 'chevron-down');
 }
 
 function forEachNode(node, fn) {
@@ -477,23 +544,19 @@ function updateTreeRows() {
     const parts = descendantParts(node);
     const anyVisible = parts.some((p) => p.visible);
     node.row.classList.toggle('hidden-part', !anyVisible);
-    node.eye.textContent = anyVisible ? '◉' : '○';
+    node.row.querySelector('.vis .ic').style.setProperty('--i', `url(vendor/icons/${anyVisible ? 'eye' : 'eye-off'}.svg)`);
     node.row.classList.toggle('selected', parts.length > 0 && parts.every((p) => selected.has(p)));
   });
 }
 
 function revealInTree(part) {
-  const node = part.rows[part.rows.length - 1];
+  const node = part.nodes[part.nodes.length - 1];
   if (!node) return;
-  let li = node.li.parentElement && node.li.parentElement.closest('li');
-  while (li) {
-    if (li.classList.contains('collapsed')) {
-      li.classList.remove('collapsed');
-      const t = li.querySelector(':scope > .tree-row .twist');
-      if (t) t.textContent = '▾';
+  forEachNode(model.tree, (n) => {
+    if (n !== node && n.children.length && descendantParts(n).includes(part) && n.li.classList.contains('collapsed')) {
+      setCollapsed(n, false);
     }
-    li = li.parentElement && li.parentElement.closest('li');
-  }
+  });
   node.row.scrollIntoView({ block: 'nearest' });
 }
 
@@ -504,7 +567,7 @@ $('tree-search').addEventListener('input', (e) => {
     let match = !q || (node.name || '').toLowerCase().includes(q);
     for (const c of node.children) if (visit(c)) match = true;
     node.li.classList.toggle('filtered-out', !match);
-    if (q && match && node.children.length) node.li.classList.remove('collapsed');
+    if (q && match && node.children.length) setCollapsed(node, false);
     return match;
   };
   visit(model.tree);
@@ -519,27 +582,33 @@ function setPartVisible(part, visible) {
 
 function afterVisibilityChange() {
   updateTreeRows();
+  updateStatus();
   requestRender();
 }
 
 function select(parts, add) {
   if (!add) selected.clear();
-  const all = parts.every((p) => selected.has(p));
+  const all = parts.length > 0 && parts.every((p) => selected.has(p));
   for (const p of parts) {
     if (add && all) selected.delete(p);
     else selected.add(p);
   }
   if (model) {
-    for (const p of model.parts) p.face.material.emissive.copy(selected.has(p) ? SELECT_COLOR : new THREE.Color(0));
-    for (const p of model.parts) p.face.material.emissiveIntensity = 0.3;
+    for (const p of model.parts) {
+      // Selected parts are painted in the selection colour, as in the desktop app.
+      const c = selected.has(p) ? SELECT_COLOR : p.color;
+      p.face.material.color.copy(c);
+      p.backMaterial.color.copy(c);
+    }
   }
   if (parts.length === 1 && selected.has(parts[0])) revealInTree(parts[0]);
   updateTreeRows();
-  showSelection();
+  showInspector();
+  updateStatus();
   requestRender();
 }
 
-$('btn-show-all').addEventListener('click', () => {
+document.querySelector('[data-action="show-all"]').addEventListener('click', () => {
   if (!model) return;
   for (const p of model.parts) setPartVisible(p, true);
   afterVisibilityChange();
@@ -557,18 +626,10 @@ $('btn-hide').addEventListener('click', () => {
 });
 $('btn-zoom').addEventListener('click', () => setView('zoom'));
 
-// ---------------------------------------------------------------- information panel
+// ---------------------------------------------------------------- inspector and status bar
 
-function fmt(v, unit) {
-  const a = Math.abs(v);
-  const digits = a >= 1000 ? 1 : a >= 1 ? 2 : 4;
-  return v.toFixed(digits) + (unit ? ' ' + unit : '');
-}
-
-function sizeText(box, unit) {
-  const s = box.getSize(new THREE.Vector3());
-  return `${fmt(s.x)} × ${fmt(s.y)} × ${fmt(s.z)} ${unit}`;
-}
+const fmt = (v) => v.toFixed(3);
+const vec = (v) => `${fmt(v.x)}, ${fmt(v.y)}, ${fmt(v.z)}`;
 
 function partStats(p) {
   if (p.stats) return p.stats;
@@ -576,74 +637,123 @@ function partStats(p) {
   const idx = p.geometry.index;
   const n = idx ? idx.count : pos.count;
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
-  const ab = new THREE.Vector3(), ac = new THREE.Vector3();
+  const ab = new THREE.Vector3(), ac = new THREE.Vector3(), bc = new THREE.Vector3();
+  const centroid = new THREE.Vector3();
   let area = 0, volume = 0;
   for (let i = 0; i < n; i += 3) {
-    const i0 = idx ? idx.getX(i) : i, i1 = idx ? idx.getX(i + 1) : i + 1, i2 = idx ? idx.getX(i + 2) : i + 2;
-    a.fromBufferAttribute(pos, i0); b.fromBufferAttribute(pos, i1); c.fromBufferAttribute(pos, i2);
+    a.fromBufferAttribute(pos, idx ? idx.getX(i) : i);
+    b.fromBufferAttribute(pos, idx ? idx.getX(i + 1) : i + 1);
+    c.fromBufferAttribute(pos, idx ? idx.getX(i + 2) : i + 2);
     ab.subVectors(b, a); ac.subVectors(c, a);
     area += ab.cross(ac).length() / 2;
-    volume += a.dot(b.clone().cross(c)) / 6;
+    const v = a.dot(bc.crossVectors(b, c)) / 6; // signed volume of the tetrahedron with the origin
+    volume += v;
+    centroid.x += v * (a.x + b.x + c.x) / 4;
+    centroid.y += v * (a.y + b.y + c.y) / 4;
+    centroid.z += v * (a.z + b.z + c.z) / 4;
   }
-  p.stats = { area, volume: Math.abs(volume) };
+  p.stats = { area, volume, centroid };
   return p.stats;
 }
 
-function dl(el, rows) {
-  el.textContent = '';
+function group(title, rows, note) {
+  const g = document.createElement('div');
+  g.className = 'group';
+  g.innerHTML = `<button class="group-head">${icon('chevron-down')}<span></span></button><dl class="props"></dl>`;
+  g.querySelector('span').textContent = title;
+  const dl = g.querySelector('dl');
   for (const [k, v] of rows) {
     const dt = document.createElement('dt');
     dt.textContent = k;
     const dd = document.createElement('dd');
     dd.textContent = v;
-    el.append(dt, dd);
+    dl.append(dt, dd);
   }
+  if (note) {
+    const p = document.createElement('p');
+    p.className = 'hint';
+    p.textContent = note;
+    g.appendChild(p);
+  }
+  g.querySelector('.group-head').addEventListener('click', () => {
+    g.classList.toggle('collapsed');
+    g.querySelector('.group-head .ic').style.setProperty('--i', `url(vendor/icons/${g.classList.contains('collapsed') ? 'chevron-right' : 'chevron-down'}.svg)`);
+  });
+  return g;
 }
 
-function showModelInfo() {
-  const u = model.unit;
-  const rows = [
-    ['File', model.name],
-    ['Format', model.format],
-    ['Parts', String(model.parts.length)],
-    ['Triangles', model.triangles.toLocaleString('en')],
-    ['Size', sizeText(model.box, u)],
-  ];
-  dl($('model-info'), rows);
-  if (!model.isCad) {
-    const dd = document.createElement('dd');
-    dd.className = 'hint';
-    dd.textContent = 'Mesh files do not store units, so millimetres are assumed.';
-    $('model-info').appendChild(dd);
-  }
+function sizeRows(box, u) {
+  const s = box.getSize(new THREE.Vector3());
+  return [['X', `${fmt(s.x)} ${u}`], ['Y', `${fmt(s.y)} ${u}`], ['Z', `${fmt(s.z)} ${u}`],
+    ['Min', `${vec(box.min)} ${u}`], ['Max', `${vec(box.max)} ${u}`]];
 }
 
-function showSelection() {
-  const has = selected.size > 0;
-  for (const id of ['btn-isolate', 'btn-hide', 'btn-zoom']) $(id).disabled = !has;
-  const el = $('part-info');
-  if (!has) {
-    el.innerHTML = '<dd class="hint">Click a part in the window or in the tree.</dd>';
+function showInspector() {
+  const body = $('insp-body');
+  body.textContent = '';
+  $('insp-actions').hidden = !selected.size;
+  if (!model) {
+    $('insp-title').textContent = 'Nothing open';
+    $('insp-sub').textContent = '';
+    body.innerHTML = '<p class="hint">Open a file to see its size and properties here.</p>';
     return;
   }
   const u = model.unit;
+  const general = [['Source file', model.name], ['Format', model.format], ['File units', model.isCad ? u : `${u} (assumed)`]];
+  if (!selected.size) {
+    $('insp-title').textContent = model.name;
+    $('insp-sub').textContent = `Model · ${model.parts.length} part(s)`;
+    body.append(
+      group('General', [...general, ['Parts', String(model.parts.length)], ['Triangles', model.triangles.toLocaleString('en')]],
+        model.isCad ? '' : 'Mesh files do not store units, so millimetres are assumed.'),
+      group('Size', sizeRows(model.box, u)),
+    );
+    return;
+  }
   const parts = [...selected];
+  const one = parts.length === 1;
+  $('insp-title').textContent = one ? parts[0].name : `${parts.length} parts`;
+  $('insp-sub').textContent = `${one ? 'Part' : 'Selection'} · ${model.name}`;
   const box = new THREE.Box3();
-  for (const p of parts) box.union(p.geometry.boundingBox);
-  let area = 0, volume = 0;
-  for (const p of parts) { const s = partStats(p); area += s.area; volume += s.volume; }
-  const c = box.getCenter(new THREE.Vector3());
-  dl(el, [
-    [parts.length === 1 ? 'Name' : 'Parts', parts.length === 1 ? parts[0].name : String(parts.length)],
-    ['Size', sizeText(box, u)],
-    ['Centre', `${fmt(c.x)}, ${fmt(c.y)}, ${fmt(c.z)}`],
-    ['Surface', `${fmt(area)} ${u}²`],
-    ['Volume', `${fmt(volume)} ${u}³`],
-  ]);
-  const note = document.createElement('dd');
-  note.className = 'hint';
-  note.textContent = 'Surface and volume are worked out from the displayed shape, so they are close but not exact. The volume is only right for closed parts.';
-  el.appendChild(note);
+  let area = 0, volume = 0, faces = 0, triangles = 0;
+  const centroid = new THREE.Vector3();
+  for (const p of parts) {
+    box.union(p.geometry.boundingBox);
+    const s = partStats(p);
+    area += s.area;
+    volume += s.volume;
+    centroid.add(s.centroid);
+    faces += p.faces;
+    triangles += p.triangles;
+  }
+  if (Math.abs(volume) > 1e-12) centroid.divideScalar(volume);
+  else box.getCenter(centroid);
+  const topology = [['Triangles', triangles.toLocaleString('en')]];
+  if (model.isCad) topology.unshift(['Faces', String(faces)]);
+  body.append(
+    group('General', general),
+    group('Size', sizeRows(box, u)),
+    group('Mass properties', [
+      ['Volume', `${fmt(Math.abs(volume))} ${u}³`],
+      ['Surface area', `${fmt(area)} ${u}²`],
+      ['Centre of mass', `${vec(centroid)} ${u}`],
+    ], 'Worked out from the displayed shape, so close but not exact. Volume is right only for closed parts.'),
+    group('Topology', topology),
+  );
+}
+
+const DEFAULT_HINT = 'Left: rotate · Middle: pan · Wheel: zoom · Double-click: set rotation centre';
+
+function updateStatus(hint) {
+  const left = [];
+  if (model) {
+    left.push(model.unit, `${model.parts.length} part(s)`);
+    const hidden = model.parts.filter((p) => !p.visible).length;
+    if (hidden) left.push(`${hidden} hidden`);
+    if (selected.size) left.push(`${selected.size} selected`);
+  }
+  $('status-left').textContent = left.join('  ·  ');
+  $('status-right').textContent = hint || (measuring ? measureHint() : DEFAULT_HINT);
 }
 
 // ---------------------------------------------------------------- picking
@@ -675,11 +785,11 @@ function pick(clientX, clientY) {
   return null;
 }
 
-const toScreen = (v) => {
+function toScreen(v) {
   const p = v.clone().project(camera);
   const rect = canvas.getBoundingClientRect();
   return { x: (p.x + 1) / 2 * rect.width, y: (1 - p.y) / 2 * rect.height, behind: p.z > 1 };
-};
+}
 
 // Move the point to a nearby corner of the triangle that was hit, if one is close on screen.
 function snap(hit, clientX, clientY) {
@@ -694,39 +804,55 @@ function snap(hit, clientX, clientY) {
     const d = Math.hypot(s.x - mx, s.y - my);
     if (d < bestD) { bestD = d; best = v; }
   }
-  if (best) return { ...hit, point: best, snapped: true };
-  return hit;
+  return best ? { ...hit, point: best, snapped: true } : hit;
 }
 
 // ---------------------------------------------------------------- measuring
 
-let measuring = false;
-let firstPoint = null;
-const measurements = [];
-
-const pointMaterial = new THREE.PointsMaterial({ color: MEASURE_COLOR, size: 9, sizeAttenuation: false, depthTest: false });
-const hoverMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 11, sizeAttenuation: false, depthTest: false });
+// Round markers like the desktop app's: an orange ring with a light centre.
+function ringTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.beginPath(); g.arc(32, 32, 24, 0, Math.PI * 2);
+  g.fillStyle = '#ffffff'; g.fill();
+  g.lineWidth = 12; g.strokeStyle = '#ffa62b'; g.stroke();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const ring = ringTexture();
+const pointMaterial = new THREE.PointsMaterial({ size: 12, sizeAttenuation: false, depthTest: false, map: ring, transparent: true });
+const hoverMaterial = new THREE.PointsMaterial({ size: 12, sizeAttenuation: false, depthTest: false, map: ring, transparent: true, opacity: 0.7 });
 const lineMaterial = new THREE.LineBasicMaterial({ color: MEASURE_COLOR, depthTest: false });
 
-const hoverMarker = new THREE.Points(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3()]), hoverMaterial);
-hoverMarker.visible = false;
-hoverMarker.renderOrder = 1000;
-overlay.add(hoverMarker);
-const firstMarker = new THREE.Points(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3()]), pointMaterial);
-firstMarker.visible = false;
-firstMarker.renderOrder = 1000;
-overlay.add(firstMarker);
+function marker(material) {
+  const m = new THREE.Points(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3()]), material);
+  m.visible = false;
+  m.renderOrder = 1000;
+  overlay.add(m);
+  return m;
+}
+const hoverMarker = marker(hoverMaterial);
+const firstMarker = marker(pointMaterial);
+
+function measureHint() {
+  return firstPoint
+    ? 'Distance: click the second point (snaps to corners) · Esc: cancel'
+    : 'Distance: click the first point (snaps to corners)';
+}
 
 function setMeasuring(on) {
   measuring = on;
   firstPoint = null;
   firstMarker.visible = false;
   hoverMarker.visible = false;
-  const b = $('btn-measure');
-  b.setAttribute('aria-pressed', String(on));
-  b.textContent = on ? 'Stop measuring' : 'Start measuring';
-  modeHint(on ? 'Click the first point' : null);
+  $('tb-measure').classList.toggle('checked', on);
+  $('tb-select').classList.toggle('checked', !on);
   canvas.style.cursor = on ? 'crosshair' : '';
+  if (on) openPanel('measure');
+  updateRailBadges();
+  updateStatus();
   requestRender();
 }
 
@@ -734,14 +860,18 @@ function addMeasurement(a, b) {
   const geometry = new THREE.BufferGeometry().setFromPoints([a, b]);
   const line = new THREE.Line(geometry, lineMaterial);
   const points = new THREE.Points(geometry, pointMaterial);
-  line.renderOrder = points.renderOrder = 999;
+  line.renderOrder = 999;
+  points.renderOrder = 1000;
   overlay.add(line, points);
+  const d = b.clone().sub(a);
+  const name = `Distance ${++measureCount}`;
   const label = document.createElement('div');
   label.className = 'label';
+  label.innerHTML = '<div></div><div></div>';
+  label.children[0].textContent = `${name}: ${fmt(d.length())} ${model.unit}`;
+  label.children[1].textContent = `dX ${fmt(d.x)} · dY ${fmt(d.y)} · dZ ${fmt(d.z)} ${model.unit}`;
   $('labels').appendChild(label);
-  const m = { a: a.clone(), b: b.clone(), line, points, label, n: measurements.length + 1 };
-  label.textContent = `${m.n}: ${fmt(a.distanceTo(b), model.unit)}`;
-  measurements.push(m);
+  measurements.push({ a: a.clone(), b: b.clone(), d, name, line, points, label });
   renderMeasureList();
   requestRender();
 }
@@ -757,27 +887,30 @@ function removeMeasurement(m) {
 
 function clearMeasurements() {
   while (measurements.length) removeMeasurement(measurements[0]);
+  measureCount = 0;
 }
 
 function renderMeasureList() {
-  const ol = $('measure-list');
-  ol.textContent = '';
+  const list = $('measure-list');
+  list.textContent = '';
+  if (!measurements.length) list.innerHTML = '<p class="hint">No measurements yet.</p>';
   for (const m of measurements) {
-    const d = m.b.clone().sub(m.a);
-    const li = document.createElement('li');
-    li.innerHTML = `<span class="dist"></span><button class="link">remove</button><div class="delta"></div>`;
-    li.querySelector('.dist').textContent = fmt(d.length(), model.unit);
-    li.querySelector('.delta').textContent = `ΔX ${fmt(d.x)}  ΔY ${fmt(d.y)}  ΔZ ${fmt(d.z)}`;
-    li.querySelector('button').addEventListener('click', () => removeMeasurement(m));
-    ol.appendChild(li);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<div class="name"><span></span><button class="icon-btn small" title="Remove">${icon('trash-2')}</button></div>
+      <div class="value"></div><div class="delta"></div>`;
+    card.querySelector('.name span').textContent = m.name;
+    card.querySelector('.value').textContent = `${fmt(m.d.length())} ${model.unit}`;
+    card.querySelector('.delta').textContent = `dX ${fmt(m.d.x)} · dY ${fmt(m.d.y)} · dZ ${fmt(m.d.z)} ${model.unit}`;
+    card.querySelector('button').addEventListener('click', () => removeMeasurement(m));
+    list.appendChild(card);
   }
   $('btn-measure-clear').hidden = measurements.length === 0;
 }
 
 function updateLabels() {
   for (const m of measurements) {
-    const mid = m.a.clone().add(m.b).multiplyScalar(0.5);
-    const s = toScreen(mid);
+    const s = toScreen(m.a.clone().add(m.b).multiplyScalar(0.5));
     m.label.style.display = s.behind ? 'none' : '';
     m.label.style.left = s.x + 'px';
     m.label.style.top = s.y + 'px';
@@ -791,129 +924,144 @@ function measureClick(clientX, clientY) {
     firstPoint = hit.point.clone();
     firstMarker.geometry.setFromPoints([firstPoint]);
     firstMarker.visible = true;
-    modeHint('Click the second point');
   } else {
     addMeasurement(firstPoint, hit.point);
     firstPoint = null;
     firstMarker.visible = false;
-    modeHint('Click the first point of the next measurement, or press Esc to stop');
   }
+  updateStatus();
   requestRender();
 }
 
 let hoverQueued = null;
 function measureHover(clientX, clientY) {
-  if (hoverQueued) { hoverQueued = [clientX, clientY]; return; }
+  const first = !hoverQueued;
   hoverQueued = [clientX, clientY];
+  if (!first) return;
   requestAnimationFrame(() => {
     const [x, y] = hoverQueued;
     hoverQueued = null;
     if (!measuring) return;
     const hit = snap(pick(x, y), x, y);
     hoverMarker.visible = !!hit;
-    if (hit) {
-      hoverMarker.geometry.setFromPoints([hit.point]);
-      hoverMaterial.color.set(hit.snapped ? 0x2db4d8 : 0xffffff);
-    }
+    if (hit) hoverMarker.geometry.setFromPoints([hit.point]);
     requestRender();
   });
 }
 
-$('btn-measure').addEventListener('click', () => {
-  if (!model) { toast('Open a model first.'); return; }
-  setMeasuring(!measuring);
-});
 $('btn-measure-clear').addEventListener('click', clearMeasurements);
 
 // ---------------------------------------------------------------- section view
 
-const section = { on: false, axis: 'z', t: 0.5, flip: false, plane: new THREE.Plane() };
-
 function applySection() {
-  section.on = $('section-on').checked && !!model;
-  const planes = section.on ? [section.plane] : null;
+  const on = section.on && !!model;
+  const planes = on ? [section.plane] : null;
+  planeOutline.visible = on && section.outline;
   if (model) {
-    const min = model.box.min, max = model.box.max;
     const i = { x: 0, y: 1, z: 2 }[section.axis];
+    const min = model.box.min, max = model.box.max;
     const lo = min.getComponent(i), hi = max.getComponent(i);
     const pad = (hi - lo) * 0.01;
     const value = lo - pad + (hi - lo + 2 * pad) * section.t;
     const n = new THREE.Vector3();
     n.setComponent(i, section.flip ? 1 : -1);
     section.plane.set(n, section.flip ? -value : value);
-    $('section-value').textContent = `${section.axis.toUpperCase()} = ${fmt(value, model.unit)}`;
+    $('section-value').textContent = `${fmt(value)} ${model.unit}`;
+    $('section-name').textContent = `${section.axis.toUpperCase()} plane`;
+    // Orange outline of the plane, a little larger than the model.
+    const m = model.radius * 0.15;
+    const [j, k] = [0, 1, 2].filter((x) => x !== i);
+    const corners = [[min, min], [max, min], [max, max], [min, max]].map(([u, v]) => {
+      const p = new THREE.Vector3();
+      p.setComponent(i, value);
+      p.setComponent(j, u.getComponent(j) + (u === min ? -m : m));
+      p.setComponent(k, v.getComponent(k) + (v === min ? -m : m));
+      return p;
+    });
+    planeOutline.geometry.setFromPoints(corners);
     for (const p of model.parts) {
       p.face.material.clippingPlanes = planes;
       p.backMaterial.clippingPlanes = planes;
-      p.back.material = section.on ? capMaterial : p.backMaterial;
+      p.back.material = on ? capMaterial : p.backMaterial;
     }
   }
   capMaterial.clippingPlanes = planes;
   edgeMaterial.clippingPlanes = planes;
+  $('section-card').hidden = !on;
+  for (const b of $('section-axis').querySelectorAll('button')) b.classList.toggle('active', on && b.dataset.axis === section.axis);
+  $('section-show').classList.toggle('checked', section.outline);
+  updateRailBadges();
   requestRender();
 }
 
-$('section-on').addEventListener('change', applySection);
-$('section-pos').addEventListener('input', (e) => {
-  section.t = e.target.value / 1000;
-  if (!$('section-on').checked) $('section-on').checked = true;
-  applySection();
-});
-$('section-flip').addEventListener('click', () => { section.flip = !section.flip; applySection(); });
 for (const b of $('section-axis').querySelectorAll('button')) {
   b.addEventListener('click', () => {
+    if (!model) { toast('Open a model first.'); return; }
     section.axis = b.dataset.axis;
-    for (const o of $('section-axis').querySelectorAll('button')) o.classList.toggle('active', o === b);
+    section.on = true;
+    section.t = 0.5;
+    // Keep the half away from the camera, so the cut faces you.
+    const i = { x: 0, y: 1, z: 2 }[section.axis];
+    section.flip = camera.position.getComponent(i) < model.center.getComponent(i);
+    $('section-pos').value = 500;
     applySection();
   });
 }
+$('section-pos').addEventListener('input', (e) => { section.t = e.target.value / 1000; applySection(); });
+$('section-flip').addEventListener('click', () => { section.flip = !section.flip; applySection(); });
+$('section-show').addEventListener('click', () => { section.outline = !section.outline; applySection(); });
+$('section-remove').addEventListener('click', () => { section.on = false; applySection(); });
 
 // ---------------------------------------------------------------- exploded view
 
-$('explode').addEventListener('input', (e) => {
-  if (!model) return;
-  const k = (e.target.value / 100) * 1.5;
-  for (const p of model.parts) p.group.position.copy(p.center).sub(model.center).multiplyScalar(k);
+function applyExplode() {
+  const value = Number($('explode').value);
+  $('explode-value').textContent = `${value} %`;
+  if (model) {
+    const k = (value / 100) * 1.5;
+    for (const p of model.parts) p.group.position.copy(p.center).sub(model.center).multiplyScalar(k);
+  }
+  updateRailBadges();
   requestRender();
-});
+}
+$('explode').addEventListener('input', applyExplode);
+$('explode-reset').addEventListener('click', () => { $('explode').value = 0; applyExplode(); });
 
 // ---------------------------------------------------------------- screenshot
 
 function screenshot(transparent) {
-  if (!model) { toast('Open a model first.'); return; }
+  if (!model) return;
+  const outline = planeOutline.visible;
+  planeOutline.visible = false;
   renderer.render(scene, camera);
+  planeOutline.visible = outline;
   const w = canvas.width, h = canvas.height;
   const out = document.createElement('canvas');
   out.width = w; out.height = h;
   const ctx = out.getContext('2d');
   if (!transparent) {
-    const g = ctx.createRadialGradient(w / 2, h * 0.3, 0, w / 2, h * 0.3, Math.max(w, h) * 0.8);
-    g.addColorStop(0, '#23365f');
-    g.addColorStop(1, '#101b36');
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#2A2F3A');
+    g.addColorStop(1, '#15171C');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
   }
   ctx.drawImage(canvas, 0, 0);
   // Measurement labels are HTML on the page, so draw them into the picture too.
   const ratio = w / canvas.clientWidth;
-  ctx.font = `600 ${12 * ratio}px Inter, system-ui, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
+  ctx.font = `${13 * ratio}px Inter, system-ui, sans-serif`;
+  ctx.textBaseline = 'top';
   for (const m of measurements) {
     const s = toScreen(m.a.clone().add(m.b).multiplyScalar(0.5));
     if (s.behind) continue;
-    const text = m.label.textContent;
-    const tw = ctx.measureText(text).width + 16 * ratio, th = 22 * ratio;
+    const lines = [...m.label.children].map((d) => d.textContent);
+    const lh = 16 * ratio, pad = 4 * ratio;
+    const tw = Math.max(...lines.map((t) => ctx.measureText(t).width)) + 2 * pad;
     const x = s.x * ratio, y = s.y * ratio;
-    ctx.fillStyle = 'rgba(12,22,48,0.9)';
-    ctx.strokeStyle = '#f39a1e';
-    ctx.lineWidth = ratio;
-    ctx.beginPath();
-    ctx.roundRect(x - tw / 2, y - th / 2, tw, th, 6 * ratio);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#e8eefb';
-    ctx.fillText(text, x, y);
+    ctx.fillStyle = 'rgba(37,41,51,0.9)';
+    ctx.fillRect(x, y, tw, lines.length * lh + ratio * 2);
+    ctx.fillStyle = '#FFA62B';
+    lines.forEach((t, i) => ctx.fillText(t, x + pad, y + ratio + i * lh));
   }
   out.toBlob((blob) => {
     const a = document.createElement('a');
@@ -921,13 +1069,11 @@ function screenshot(transparent) {
     a.download = model.name.replace(/\.[^.]+$/, '') + '.png';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast('Screenshot saved to your downloads.');
   }, 'image/png');
 }
 
-$('btn-screenshot').addEventListener('click', (e) => screenshot(e.shiftKey));
-$('btn-screenshot').title = 'Save the view as a PNG picture. Shift+click for a transparent background.';
-
-// ---------------------------------------------------------------- small UI helpers
+// ---------------------------------------------------------------- small helpers
 
 let toastTimer = 0;
 function toast(text, isError) {
@@ -936,37 +1082,47 @@ function toast(text, isError) {
   t.classList.toggle('error', !!isError);
   t.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.hidden = true; }, isError ? 8000 : 4000);
+  toastTimer = setTimeout(() => { t.hidden = true; }, isError ? 8000 : 3000);
 }
 function showBusy(text) { $('busy-text').textContent = text; $('busy').hidden = false; }
 function hideBusy() { $('busy').hidden = true; }
-function modeHint(text) { const m = $('mode-hint'); m.hidden = !text; m.textContent = text || ''; }
 
-for (const tab of document.querySelectorAll('.tab')) {
-  tab.addEventListener('click', () => {
-    for (const t of document.querySelectorAll('.tab')) t.classList.toggle('active', t === tab);
-    for (const p of document.querySelectorAll('.tab-page')) p.classList.toggle('active', p.dataset.page === tab.dataset.tab);
-  });
-}
+// ---------------------------------------------------------------- floating toolbar
 
-for (const b of document.querySelectorAll('[data-view]')) {
-  b.addEventListener('click', () => setView(b.dataset.view === 'fit' ? null : b.dataset.view));
-}
-
-$('btn-edges').addEventListener('click', (e) => {
+$('tb-select').addEventListener('click', () => setMeasuring(false));
+$('tb-fit').addEventListener('click', () => setView(null));
+$('tb-measure').addEventListener('click', () => setMeasuring(!measuring));
+$('tb-section').addEventListener('click', () => togglePanel('section'));
+$('tb-zoom').addEventListener('click', () => setView(selected.size ? 'zoom' : null));
+$('tb-screenshot').addEventListener('click', (e) => screenshot(e.shiftKey));
+$('tb-display').addEventListener('click', () => {
   edgesOn = !edgesOn;
-  e.currentTarget.setAttribute('aria-pressed', String(edgesOn));
+  $('tb-display-icon').style.setProperty('--i', `url(vendor/icons/${edgesOn ? 'cuboid' : 'box'}.svg)`);
+  $('tb-display').title = edgesOn ? 'Display: shaded with edges' : 'Display: shaded';
   if (model) {
     for (const p of model.parts) if (p.edges) p.edges.visible = edgesOn;
     if (edgesOn) buildEdges();
   }
   requestRender();
 });
-
-$('file-input').addEventListener('change', (e) => {
-  openFile(e.target.files[0]);
-  e.target.value = '';
+$('tb-views').addEventListener('click', (e) => {
+  e.stopPropagation();
+  $('views-menu').hidden = !$('views-menu').hidden;
 });
+for (const b of $('views-menu').querySelectorAll('button')) {
+  b.addEventListener('click', () => { setView(b.dataset.view); $('views-menu').hidden = true; });
+}
+window.addEventListener('click', () => { $('views-menu').hidden = true; });
+
+// ---------------------------------------------------------------- files
+
+for (const id of ['file-input', 'file-input-2']) {
+  $(id).addEventListener('change', (e) => {
+    openFile(e.target.files[0]);
+    e.target.value = '';
+  });
+}
+$('btn-close').addEventListener('click', clearModel);
 
 $('btn-sample').addEventListener('click', async () => {
   showBusy('Loading the sample…');
@@ -993,7 +1149,9 @@ window.addEventListener('drop', (e) => {
   if (file) openFile(file);
 });
 
-// Click (not drag) in the 3D window: select a part, or place a measuring point
+// ---------------------------------------------------------------- mouse and keyboard in the 3D view
+
+// Click (not drag): select a part, or place a measuring point.
 let down = null;
 canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, button: e.button }; });
 canvas.addEventListener('pointerup', (e) => {
@@ -1006,24 +1164,39 @@ canvas.addEventListener('pointerup', (e) => {
   select(hit ? [hit.part] : [], e.ctrlKey || e.metaKey || e.shiftKey);
 });
 canvas.addEventListener('pointermove', (e) => { if (measuring) measureHover(e.clientX, e.clientY); });
+// Double-click: rotate around the point under the cursor, as in the desktop app.
 canvas.addEventListener('dblclick', (e) => {
   if (measuring || !model) return;
   const hit = pick(e.clientX, e.clientY);
-  if (hit) { select([hit.part], false); setView('zoom'); }
+  if (hit) {
+    controls.target.copy(hit.point);
+    controls.update();
+    requestRender();
+  }
 });
 
 window.addEventListener('keydown', (e) => {
-  if (e.target instanceof HTMLInputElement && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') {
+    e.preventDefault();
+    $('file-input').click();
+    return;
+  }
+  if (e.target instanceof HTMLInputElement && !['range', 'checkbox'].includes(e.target.type)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Escape') {
-    if (measuring && firstPoint) { firstPoint = null; firstMarker.visible = false; modeHint('Click the first point'); requestRender(); }
+    if (measuring && firstPoint) { firstPoint = null; firstMarker.visible = false; updateStatus(); requestRender(); }
     else if (measuring) setMeasuring(false);
     else select([], false);
   } else if (e.key === 'f' || e.key === 'F') {
     setView(null);
-  } else if (e.key === 'm' || e.key === 'M') {
-    if (model) setMeasuring(!measuring);
+  } else if ((e.key === 'm' || e.key === 'M') && model) {
+    setMeasuring(!measuring);
   }
 });
 
-// Start drawing once everything above is set up.
+// ---------------------------------------------------------------- start
+
+openPanel('model');
+showInspector();
+updateStatus();
 loop();

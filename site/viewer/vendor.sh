@@ -18,6 +18,8 @@ done
 cp $T/examples/jsm/utils/BufferGeometryUtils.js $T/examples/jsm/utils/SkeletonUtils.js vendor/three/examples/jsm/utils/
 cp $T/examples/jsm/libs/fflate.module.js vendor/three/examples/jsm/libs/
 cp $O/occt-import-js.js $O/occt-import-js.wasm $O/license.occt-import-js.txt $O/license.occt.txt vendor/occt/
+# The interface icons of the desktop app (Lucide, ISC licence).
+cp -r ../../assets/ui-icons vendor/icons
 # The sample model is the small test assembly of the desktop app.
 mkdir -p vendor/sample
 cp ../../tests/data/assembly.step vendor/sample/

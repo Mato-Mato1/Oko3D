@@ -38,7 +38,7 @@ onmessage = async (ev) => {
       const index = new Uint32Array(m.index.array);
       transfer.push(position.buffer, index.buffer);
       if (normal) transfer.push(normal.buffer);
-      return { name: m.name, color: m.color || null, position, normal, index };
+      return { name: m.name, color: m.color || null, faces: m.brep_faces ? m.brep_faces.length : 0, position, normal, index };
     });
     const strip = (n) => ({
       name: n.name,
