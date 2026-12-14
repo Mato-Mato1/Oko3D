@@ -18,6 +18,8 @@ complete list of packages in the build environment is in `PACKAGES.txt`.
 | scipy | numerics | BSD-3-Clause | https://github.com/scipy/scipy |
 | ezdxf | DXF drawings | MIT | https://github.com/mozman/ezdxf |
 | openpyxl | Excel export | MIT | https://foss.heptapod.net/openpyxl/openpyxl |
+| manifold3d | mesh booleans (interference of mesh files) | Apache-2.0 | https://github.com/elalish/manifold |
+| PyInstaller (bootloader) | starts the program | GPL-2.0 with the bootloader exception | https://github.com/pyinstaller/pyinstaller |
 | networkx, rtree, lxml | helpers of trimesh | BSD / MIT / BSD | see `PACKAGES.txt` |
 | Lucide | interface icons (`assets/ui-icons`) | ISC, © Lucide Icons and Contributors | https://lucide.dev |
 | Inter | interface font (`assets/fonts`) | SIL Open Font License 1.1, © The Inter Project Authors | https://github.com/rsms/inter |
