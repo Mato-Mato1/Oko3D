@@ -46,6 +46,22 @@ section { padding: 88px 0; }
 .nav nav a { color: var(--muted); font-size: .95rem; }
 .nav nav a:hover { color: var(--text); text-decoration: none; }
 .nav-right { display: flex; align-items: center; gap: 24px; }
+.nav nav { align-items: center; }
+.nav nav a.nav-online {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 6px 5px 14px; border-radius: 999px;
+  border: 1px solid rgba(45, 180, 216, .55);
+  background: rgba(45, 180, 216, .12);
+  color: #bfeefa; font-weight: 600; white-space: nowrap;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.nav nav a.nav-online:hover { background: rgba(45, 180, 216, .22); border-color: var(--accent); color: #fff; }
+.label-short { display: none; }
+.nav-badge {
+  padding: 2px 8px; border-radius: 999px;
+  background: var(--accent-2); color: #2a1700;
+  font-size: .68rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+}
 .lang-switch { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
 .lang-switch a {
   padding: 2px 10px; border-radius: 999px; color: var(--muted);
@@ -85,6 +101,14 @@ section { padding: 88px 0; }
 .btn-primary:hover { background: #4cc5e5; }
 .btn-ghost { border: 1px solid var(--line); color: var(--text); background: rgba(255, 255, 255, .03); }
 .btn-ghost:hover { border-color: var(--accent); }
+.btn-online {
+  border: 1px solid var(--accent); color: #dff6fc;
+  background: linear-gradient(135deg, rgba(45, 180, 216, .38), rgba(45, 180, 216, .12));
+  box-shadow: 0 0 0 4px rgba(45, 180, 216, .12), 0 8px 24px rgba(45, 180, 216, .18);
+}
+.btn-online:hover { background: linear-gradient(135deg, rgba(45, 180, 216, .5), rgba(45, 180, 216, .2)); color: #fff; }
+.btn-arrow { display: inline-block; margin-left: 8px; transition: transform .15s; }
+.btn-online:hover .btn-arrow { transform: translateX(3px); }
 .btn-big { padding: 16px 36px; font-size: 1.1rem; }
 
 /* Features */
@@ -154,7 +178,14 @@ figcaption { color: var(--muted); text-align: center; margin-top: 10px; font-siz
 
 @media (max-width: 720px) {
   section { padding: 64px 0; }
-  .nav nav a:not(:last-child) { display: none; }
+  .nav nav a:not(.nav-online) { display: none; }
+  .nav nav a.nav-online { padding: 5px 12px; font-size: .85rem; }
+  .nav-badge { display: none; }
+  .label-full { display: none; }
+  .label-short { display: inline; }
   .nav-right { gap: 14px; }
   .shot-grid, .platforms, .online-inner { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  .brand { font-size: 0; gap: 0; }
 }
