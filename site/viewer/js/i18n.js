@@ -13,7 +13,7 @@
 export const LANGUAGES = [
   { code: 'en', label: 'EN', name: 'English', locale: 'en-GB' },
   { code: 'de', label: 'DE', name: 'Deutsch', locale: 'de-DE' },
-  { code: 'sl', label: 'SLO', name: 'Slovenščina', locale: 'sl-SI' },
+  { code: 'sl', label: 'SL', name: 'Slovenščina', locale: 'sl-SI' },
 ];
 const STORAGE_KEY = 'oko3d-lang';
 

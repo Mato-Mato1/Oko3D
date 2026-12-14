@@ -30,14 +30,14 @@ language has its own copy of each page, so search engines index all three; the
 `hreflang` links in each page's head and in `sitemap.xml` tie the copies
 together. When you change the text of a page, change it in all three.
 
-The EN / DE / SLO switch in the top bar opens the same page in the other
+The EN / DE / SL switch in the top bar opens the same page in the other
 language. `lang.js` remembers the choice (in the browser's localStorage, key
 `oko3d-lang`) and opens that language on the next visit. On a first visit to
 an English page, a browser set to German or Slovenian goes to its language.
 
 The online viewer is one page for all languages: `viewer/js/i18n.js` has the
 German and Slovenian text for everything it shows, keyed by the English text,
-and the viewer has its own EN / DE / SLO switch. It uses the same saved choice,
+and the viewer has its own EN / DE / SL switch. It uses the same saved choice,
 or `?lang=de` in the address (the German and Slovenian pages link it that way).
 New text in the viewer goes through `t('...')` and needs a line in `i18n.js`.
 

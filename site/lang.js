@@ -2,7 +2,7 @@
 //
 // Each language has its own pages, so search engines can find all three
 // (see the hreflang links in each page's head). This script only remembers
-// the language the visitor picks with the EN / DE / SLO switch and, on the
+// the language the visitor picks with the EN / DE / SL switch and, on the
 // next visit, opens the same page in that language. On a first visit to an
 // English page, a German or Slovenian browser is sent to its own language.
 // The online viewer (/viewer/) reads the same setting.
