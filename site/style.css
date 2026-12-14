@@ -40,7 +40,7 @@ section { padding: 88px 0; }
   border-bottom: 1px solid var(--line);
 }
 .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; font-size: 1.15rem; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; font-size: 1.15rem; flex-shrink: 0; white-space: nowrap; }
 .brand:hover { text-decoration: none; }
 .nav nav { display: flex; gap: 24px; }
 .nav nav a { color: var(--muted); font-size: .95rem; }
@@ -175,6 +175,12 @@ figcaption { color: var(--muted); text-align: center; margin-top: 10px; font-siz
 /* Footer */
 .footer { border-top: 1px solid var(--line); padding: 28px 0; color: var(--muted); font-size: .9rem; }
 .footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+/* Tablets: drop the first two section links so the bar fits on one line */
+@media (max-width: 980px) {
+  .nav nav a[href="#features"], .nav nav a[href="#screenshots"] { display: none; }
+  .nav nav, .nav-right { gap: 18px; }
+}
 
 @media (max-width: 720px) {
   section { padding: 64px 0; }
