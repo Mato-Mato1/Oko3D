@@ -3,6 +3,10 @@
 The page at https://oko3d.com. It is plain HTML and CSS, no build tools.
 
 - `index.html`, `style.css`: the page.
+- `licenses.html`: the licences page.
+- `de/`, `sl/`: the same pages in German and Slovenian (see Languages below).
+- `lang.js`: remembers the language the visitor picks.
+- `sitemap.xml`, `robots.txt`: for search engines.
 - `CNAME`: the custom domain.
 - `viewer/`: the online viewer at https://oko3d.com/viewer/ (see below).
 - Screenshots, logo and font are not stored here. The workflow
@@ -18,6 +22,24 @@ lines need [Node.js](https://nodejs.org) and are only for the viewer):
     python -m http.server -d _site
 
 and open http://localhost:8000.
+
+## Languages
+
+The site is in English (`/`), German (`/de/`) and Slovenian (`/sl/`). Each
+language has its own copy of each page, so search engines index all three; the
+`hreflang` links in each page's head and in `sitemap.xml` tie the copies
+together. When you change the text of a page, change it in all three.
+
+The EN / DE / SLO switch in the top bar opens the same page in the other
+language. `lang.js` remembers the choice (in the browser's localStorage, key
+`oko3d-lang`) and opens that language on the next visit. On a first visit to
+an English page, a browser set to German or Slovenian goes to its language.
+
+The online viewer is one page for all languages: `viewer/js/i18n.js` has the
+German and Slovenian text for everything it shows, keyed by the English text,
+and the viewer has its own EN / DE / SLO switch. It uses the same saved choice,
+or `?lang=de` in the address (the German and Slovenian pages link it that way).
+New text in the viewer goes through `t('...')` and needs a line in `i18n.js`.
 
 ## The online viewer
 
@@ -41,6 +63,7 @@ download.
 
 - `index.html`, `viewer.css`: the page.
 - `js/main.js`: everything the viewer does.
+- `js/i18n.js`: the viewer's German and Slovenian text.
 - `js/occt-worker.js`: reads STEP, IGES and BREP in the background.
 - `package.json`, `package-lock.json`: the library versions.
 - `vendor.sh`: copies the library files, the desktop app's icons and the

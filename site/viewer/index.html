@@ -21,7 +21,7 @@
 <body>
   <!-- Top bar: logo, the open file as a tab, open button; desktop app link on the right -->
   <header class="topbar">
-    <a class="logo" href="../" title="oko3d.com"><img src="../img/oko3d.png" alt="Oko3D" width="22" height="22"></a>
+    <a class="logo" id="home-link" href="../" title="oko3d.com"><img src="../img/oko3d.png" alt="Oko3D" width="22" height="22"></a>
     <span class="divider"></span>
     <div class="file-tab" id="file-tab" hidden>
       <span id="file-tab-name"></span>
@@ -33,6 +33,7 @@
         accept=".step,.stp,.iges,.igs,.brep,.brp,.stl,.obj,.ply,.3mf,.gltf,.glb">
     </label>
     <span class="grow"></span>
+    <div class="lang-switch" id="lang-switch" role="group" aria-label="Language"></div>
     <a class="desktop-btn" href="https://github.com/Mato-Mato1/Oko3D/releases" title="Oko3D for Windows, macOS and Linux has all the tools">
       <i class="ic" style="--i:url(vendor/icons/monitor.svg)"></i>Get the desktop app
     </a>
@@ -130,7 +131,7 @@
           <dt>Ctrl+O</dt><dd>Open a file</dd>
         </dl>
         <p class="caption">Oko3D Online uses three.js, occt-import-js (Open CASCADE), Inter and Lucide.
-          <a href="../licenses.html" target="_blank" rel="noopener">Licences</a></p>
+          <a id="licences-link" href="../licenses.html" target="_blank" rel="noopener">Licences</a></p>
       </section>
 
       <!-- Panels of tools that are only in the desktop app -->

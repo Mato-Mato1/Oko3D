@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Licence – Oko3D</title>
+  <meta name="description" content="Licence programa Oko3D in odprtokodnih komponent, ki jih uporabljata spletna stran in spletni pregledovalnik.">
+  <link rel="canonical" href="https://oko3d.com/sl/licenses.html">
+  <link rel="alternate" hreflang="en" href="https://oko3d.com/licenses.html">
+  <link rel="alternate" hreflang="de" href="https://oko3d.com/de/licenses.html">
+  <link rel="alternate" hreflang="sl" href="https://oko3d.com/sl/licenses.html">
+  <link rel="alternate" hreflang="x-default" href="https://oko3d.com/licenses.html">
+  <link rel="icon" type="image/png" href="../img/oko3d.png">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../lang.js"></script>
+  <style>
+    .licences { max-width: 820px; }
+    .licences h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+    .licences h2 { text-align: left; font-size: 1.3rem; margin-top: 2em; }
+    .licences p { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="./"><img src="../img/oko3d.png" alt="" width="32" height="32">Oko3D</a>
+      <div class="nav-right">
+        <nav>
+          <a href="./">Domov</a>
+          <a href="../viewer/?lang=sl">Spletni pregledovalnik</a>
+          <a href="https://github.com/Mato-Mato1/Oko3D">GitHub</a>
+        </nav>
+        <div class="lang-switch" aria-label="Jezik">
+          <a href="../licenses.html" hreflang="en" lang="en" data-lang="en" title="English">EN</a>
+          <a href="../de/licenses.html" hreflang="de" lang="de" data-lang="de" title="Deutsch">DE</a>
+          <a href="../sl/licenses.html" hreflang="sl" lang="sl" data-lang="sl" title="Slovenščina" aria-current="page">SLO</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="wrap licences">
+        <h1>Licence</h1>
+        <p>Oko3D je prosto programje z
+          <a href="https://github.com/Mato-Mato1/Oko3D/blob/main/LICENSE">licenco MIT</a>,
+          &copy; 2026 Matej Verk. Zgrajen je na spodaj naštetih odprtokodnih komponentah;
+          vsaka ohrani svojo licenco.</p>
+
+        <h2>Spletna stran in spletni pregledovalnik</h2>
+        <div class="compare-table">
+          <table>
+            <tr><th>Komponenta</th><th>Namen</th><th>Licenca</th></tr>
+            <tr><td><a href="https://threejs.org">three.js</a> 0.187.0 (s fflate)</td><td>3D pogled, mrežne datoteke</td>
+              <td><a href="../viewer/vendor/three/LICENSE">MIT</a></td></tr>
+            <tr><td><a href="https://github.com/kovacsv/occt-import-js">occt-import-js</a> 0.0.23</td><td>branje datotek STEP, IGES in BREP</td>
+              <td><a href="../viewer/vendor/occt/license.occt-import-js.txt">LGPL-2.1</a></td></tr>
+            <tr><td><a href="https://github.com/Open-Cascade-SAS/OCCT">Open CASCADE Technology</a> (znotraj occt-import-js)</td><td>CAD geometrija</td>
+              <td><a href="../viewer/vendor/occt/license.occt.txt">LGPL-2.1 z izjemo Open CASCADE</a></td></tr>
+            <tr><td><a href="https://rsms.me/inter/">Inter</a></td><td>pisava</td>
+              <td><a href="../fonts/Inter-LICENSE.txt">SIL Open Font License 1.1</a></td></tr>
+            <tr><td><a href="https://lucide.dev">Lucide</a></td><td>ikone</td>
+              <td><a href="../viewer/vendor/icons/LICENSE.txt">ISC</a></td></tr>
+          </table>
+        </div>
+        <p>occt-import-js in Open CASCADE sta uporabljena nespremenjena, kot ločena datoteka
+          (<code>viewer/vendor/occt/occt-import-js.wasm</code>). Njuna izvorna koda je na voljo
+          na zgornjih naslovih.</p>
+
+        <h2>Namizna aplikacija</h2>
+        <p>Seznam komponent namizne aplikacije z vsemi besedili licenc je v
+          <a href="https://github.com/Mato-Mato1/Oko3D/blob/main/oko3d/resources/licenses/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>
+          in v aplikaciji pod Pomoč &gt; O programu Oko3D &gt; Licence.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>&copy; 2026 Matej Verk &middot; Prosto programje z licenco MIT</span>
+      <span><a href="./">Domov</a> &middot; <a href="../viewer/?lang=sl">Spletni pregledovalnik</a></span>
+    </div>
+  </footer>
+</body>
+</html>
