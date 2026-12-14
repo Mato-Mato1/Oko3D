@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lizenzen – Oko3D</title>
+  <meta name="description" content="Lizenzen von Oko3D und der Open-Source-Komponenten, die die Website und der Online-Viewer verwenden.">
+  <link rel="canonical" href="https://oko3d.com/de/licenses.html">
+  <link rel="alternate" hreflang="en" href="https://oko3d.com/licenses.html">
+  <link rel="alternate" hreflang="de" href="https://oko3d.com/de/licenses.html">
+  <link rel="alternate" hreflang="sl" href="https://oko3d.com/sl/licenses.html">
+  <link rel="alternate" hreflang="x-default" href="https://oko3d.com/licenses.html">
+  <link rel="icon" type="image/png" href="../img/oko3d.png">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../lang.js"></script>
+  <style>
+    .licences { max-width: 820px; }
+    .licences h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+    .licences h2 { text-align: left; font-size: 1.3rem; margin-top: 2em; }
+    .licences p { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="./"><img src="../img/oko3d.png" alt="" width="32" height="32">Oko3D</a>
+      <div class="nav-right">
+        <nav>
+          <a href="./">Startseite</a>
+          <a href="../viewer/?lang=de">Online-Viewer</a>
+          <a href="https://github.com/Mato-Mato1/Oko3D">GitHub</a>
+        </nav>
+        <div class="lang-switch" aria-label="Sprache">
+          <a href="../licenses.html" hreflang="en" lang="en" data-lang="en" title="English">EN</a>
+          <a href="../de/licenses.html" hreflang="de" lang="de" data-lang="de" title="Deutsch" aria-current="page">DE</a>
+          <a href="../sl/licenses.html" hreflang="sl" lang="sl" data-lang="sl" title="Slovenščina">SL</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="wrap licences">
+        <h1>Lizenzen</h1>
+        <p>Oko3D ist freie Software unter der
+          <a href="https://github.com/Mato-Mato1/Oko3D/blob/main/LICENSE">MIT-Lizenz</a>,
+          &copy; 2026 Matej Verk. Es baut auf den unten aufgeführten Open-Source-Komponenten auf;
+          jede behält ihre eigene Lizenz.</p>
+
+        <h2>Website und Online-Viewer</h2>
+        <div class="compare-table">
+          <table>
+            <tr><th>Komponente</th><th>Verwendet für</th><th>Lizenz</th></tr>
+            <tr><td><a href="https://threejs.org">three.js</a> 0.187.0 (mit fflate)</td><td>3D-Ansicht, Netzdateien</td>
+              <td><a href="../viewer/vendor/three/LICENSE">MIT</a></td></tr>
+            <tr><td><a href="https://github.com/kovacsv/occt-import-js">occt-import-js</a> 0.0.23</td><td>Lesen von STEP-, IGES- und BREP-Dateien</td>
+              <td><a href="../viewer/vendor/occt/license.occt-import-js.txt">LGPL-2.1</a></td></tr>
+            <tr><td><a href="https://github.com/Open-Cascade-SAS/OCCT">Open CASCADE Technology</a> (in occt-import-js enthalten)</td><td>CAD-Geometrie</td>
+              <td><a href="../viewer/vendor/occt/license.occt.txt">LGPL-2.1 mit der Open-CASCADE-Ausnahme</a></td></tr>
+            <tr><td><a href="https://rsms.me/inter/">Inter</a></td><td>Schrift</td>
+              <td><a href="../fonts/Inter-LICENSE.txt">SIL Open Font License 1.1</a></td></tr>
+            <tr><td><a href="https://lucide.dev">Lucide</a></td><td>Symbole</td>
+              <td><a href="../viewer/vendor/icons/LICENSE.txt">ISC</a></td></tr>
+          </table>
+        </div>
+        <p>occt-import-js und Open CASCADE werden unverändert als eigene Datei verwendet
+          (<code>viewer/vendor/occt/occt-import-js.wasm</code>). Ihr Quellcode ist unter den
+          oben genannten Adressen verfügbar.</p>
+
+        <h2>Desktop-App</h2>
+        <p>Die Liste der Komponenten der Desktop-App mit allen Lizenztexten steht in
+          <a href="https://github.com/Mato-Mato1/Oko3D/blob/main/oko3d/resources/licenses/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>
+          und in der App unter Hilfe &gt; Über Oko3D &gt; Lizenzen.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>&copy; 2026 Matej Verk &middot; Freie Software unter der MIT-Lizenz</span>
+      <span><a href="./">Startseite</a> &middot; <a href="../viewer/?lang=de">Online-Viewer</a></span>
+    </div>
+  </footer>
+</body>
+</html>

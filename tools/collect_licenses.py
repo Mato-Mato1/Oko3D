@@ -20,7 +20,9 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "oko3d" / "resources" / "licenses"
 
 # Python distributions whose own licence file is copied.
-PYTHON_PACKAGES = ["numpy", "scipy", "trimesh", "ezdxf", "openpyxl", "networkx", "rtree", "lxml"]
+PYTHON_PACKAGES = [
+    "numpy", "scipy", "trimesh", "ezdxf", "openpyxl", "networkx", "rtree", "lxml", "manifold3d",
+]
 
 
 def copy_package_licenses() -> None:

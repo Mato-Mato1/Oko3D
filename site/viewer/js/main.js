@@ -10,6 +10,7 @@
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { LANGUAGES, lang, locale, setLanguage, t, tn, translatePage } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('canvas');
@@ -129,7 +130,7 @@ function makePart(geometry, color, name, faces = 0) {
   group.add(face, back);
   const triangles = (geometry.index ? geometry.index.count : geometry.attributes.position.count) / 3;
   const part = {
-    name: name || 'Part', color: color.clone(), group, face, back, backMaterial,
+    name: name || t('Part'), color: color.clone(), group, face, back, backMaterial,
     edges: null, geometry, triangles, faces,
     center: geometry.boundingBox.getCenter(new THREE.Vector3()),
     visible: true, nodes: [], stats: null,
@@ -156,11 +157,11 @@ function readWithOcct(format, buffer) {
       const job = workerWaiting.get(ev.data.id);
       workerWaiting.delete(ev.data.id);
       if (!job) return;
-      if (ev.data.error) job.reject(new Error(ev.data.error));
+      if (ev.data.error) job.reject(new Error(t(ev.data.error)));
       else job.resolve(ev.data);
     };
     worker.onerror = (ev) => {
-      for (const job of workerWaiting.values()) job.reject(new Error(ev.message || 'The file reader stopped.'));
+      for (const job of workerWaiting.values()) job.reject(new Error(ev.message || t('The file reader stopped.')));
       workerWaiting.clear();
       worker = null; // start a fresh one next time
     };
@@ -261,20 +262,20 @@ async function readWithThree(ext, buffer, fileName) {
 async function openBuffer(fileName, buffer) {
   const ext = fileName.split('.').pop().toLowerCase();
   if (!CAD_FORMATS[ext] && !MESH_FORMATS.includes(ext)) {
-    toast(`Oko3D Online cannot open .${ext} files. Try STEP, IGES, BREP, STL, OBJ, PLY, 3MF or glTF.`, true);
+    toast(t('Oko3D Online cannot open .{0} files. Try STEP, IGES, BREP, STL, OBJ, PLY, 3MF or glTF.', ext), true);
     return;
   }
   const isCad = !!CAD_FORMATS[ext];
   showBusy(isCad && !worker
-    ? 'Reading the file… The first STEP or IGES file takes a little longer, because the reader (about 8 MB) is loaded first.'
-    : 'Reading the file…');
+    ? t('Reading the file… The first STEP or IGES file takes a little longer, because the reader (about 8 MB) is loaded first.')
+    : t('Reading the file…'));
   try {
     const result = isCad ? await readWithOcct(CAD_FORMATS[ext], buffer) : await readWithThree(ext, buffer, fileName);
-    if (!result.parts.length) throw new Error('the file has no surfaces to show.');
+    if (!result.parts.length) throw new Error(t('the file has no surfaces to show.'));
     setModel(fileName, ext.toUpperCase(), isCad, result);
   } catch (err) {
     console.error(err);
-    toast(`Could not open ${fileName}: ${err.message}`, true);
+    toast(t('Could not open {0}: {1}', fileName, err.message), true);
   } finally {
     hideBusy();
   }
@@ -304,7 +305,7 @@ function clearModel() {
   $('explode').value = 0;
   $('explode-value').textContent = '0 %';
   applySection();
-  $('tree').innerHTML = '<p class="hint">No model open.</p>';
+  $('tree').innerHTML = `<p class="hint">${t('No model open.')}</p>`;
   $('tree-search').disabled = true;
   $('welcome').hidden = false;
   $('floating').hidden = true;
@@ -356,7 +357,7 @@ let edgeJob = 0;
 function buildEdges() {
   if (!model) return;
   if (model.triangles > MAX_TRIANGLES_FOR_EDGES) {
-    toast('This model is large, so edge lines are left out to keep it fast.');
+    toast(t('This model is large, so edge lines are left out to keep it fast.'));
     return;
   }
   const job = ++edgeJob;
@@ -439,18 +440,20 @@ for (const b of $('rail').querySelectorAll('button')) {
 for (const b of document.querySelectorAll('[data-action="close-panel"]')) b.addEventListener('click', () => openPanel(null));
 
 // Fill the panels of the tools that are only in the desktop app.
-for (const p of document.querySelectorAll('.desktop-panel')) {
-  const railIcon = $('rail').querySelector(`[data-panel="${p.dataset.panel}"] .ic`).getAttribute('style');
-  p.innerHTML = `
-    <div class="panel-head"><h2></h2><span class="grow"></span>
-      <button class="icon-btn small" data-action="close-panel" title="Close the panel">${icon('chevron-left')}</button></div>
-    <i class="ic big" style="${railIcon}"></i>
-    <p class="what"></p>
-    <p>This tool needs more computing power than a browser tab has, so it is only in the free desktop app for Windows, macOS and Linux.</p>
-    <a class="btn primary" href="https://github.com/Mato-Mato1/Oko3D/releases">Download Oko3D</a>`;
-  p.querySelector('h2').textContent = p.dataset.title;
-  p.querySelector('.what').textContent = p.dataset.text;
-  p.querySelector('[data-action="close-panel"]').addEventListener('click', () => openPanel(null));
+function fillDesktopPanels() {
+  for (const p of document.querySelectorAll('.desktop-panel')) {
+    const railIcon = $('rail').querySelector(`[data-panel="${p.dataset.panel}"] .ic`).getAttribute('style');
+    p.innerHTML = `
+      <div class="panel-head"><h2></h2><span class="grow"></span>
+        <button class="icon-btn small" data-action="close-panel" title="${t('Close the panel')}">${icon('chevron-left')}</button></div>
+      <i class="ic big" style="${railIcon}"></i>
+      <p class="what"></p>
+      <p>${t('This tool needs more computing power than a browser tab has, so it is only in the free desktop app for Windows, macOS and Linux.')}</p>
+      <a class="btn primary" href="https://github.com/Mato-Mato1/Oko3D/releases">${t('Download Oko3D')}</a>`;
+    p.querySelector('h2').textContent = t(p.dataset.title);
+    p.querySelector('.what').textContent = t(p.dataset.text);
+    p.querySelector('[data-action="close-panel"]').addEventListener('click', () => openPanel(null));
+  }
 }
 
 function updateRailBadges() {
@@ -492,8 +495,8 @@ function treeItem(node, depth) {
     <span class="twist">${hasKids ? icon(collapsed ? 'chevron-right' : 'chevron-down') : ''}</span>
     ${icon(isPart ? 'box' : 'layers', 'kind ' + (isPart ? 'part' : 'assembly'))}
     <span class="name"></span>
-    <button class="vis" title="Show or hide"><span class="dot"></span>${icon('eye', 'eye')}</button>`;
-  row.querySelector('.name').textContent = node.name || 'Unnamed';
+    <button class="vis" title="${t('Show or hide')}"><span class="dot"></span>${icon('eye', 'eye')}</button>`;
+  row.querySelector('.name').textContent = node.name || t('Unnamed');
   row.querySelector('.name').title = node.name || '';
   if (isPart) row.querySelector('.dot').style.background = '#' + node.parts[0].color.getHexString();
   else row.querySelector('.dot').style.background = 'var(--text2)';
@@ -693,27 +696,27 @@ function showInspector() {
   body.textContent = '';
   $('insp-actions').hidden = !selected.size;
   if (!model) {
-    $('insp-title').textContent = 'Nothing open';
+    $('insp-title').textContent = t('Nothing open');
     $('insp-sub').textContent = '';
-    body.innerHTML = '<p class="hint">Open a file to see its size and properties here.</p>';
+    body.innerHTML = `<p class="hint">${t('Open a file to see its size and properties here.')}</p>`;
     return;
   }
   const u = model.unit;
-  const general = [['Source file', model.name], ['Format', model.format], ['File units', model.isCad ? u : `${u} (assumed)`]];
+  const general = [[t('Source file'), model.name], [t('Format'), model.format], [t('File units'), model.isCad ? u : t('{0} (assumed)', u)]];
   if (!selected.size) {
     $('insp-title').textContent = model.name;
-    $('insp-sub').textContent = `Model · ${model.parts.length} part(s)`;
+    $('insp-sub').textContent = t('Model · {0}', tn('parts', model.parts.length));
     body.append(
-      group('General', [...general, ['Parts', String(model.parts.length)], ['Triangles', model.triangles.toLocaleString('en')]],
-        model.isCad ? '' : 'Mesh files do not store units, so millimetres are assumed.'),
-      group('Size', sizeRows(model.box, u)),
+      group(t('General'), [...general, [t('Parts'), String(model.parts.length)], [t('Triangles'), model.triangles.toLocaleString(locale())]],
+        model.isCad ? '' : t('Mesh files do not store units, so millimetres are assumed.')),
+      group(t('Size'), sizeRows(model.box, u)),
     );
     return;
   }
   const parts = [...selected];
   const one = parts.length === 1;
-  $('insp-title').textContent = one ? parts[0].name : `${parts.length} parts`;
-  $('insp-sub').textContent = `${one ? 'Part' : 'Selection'} · ${model.name}`;
+  $('insp-title').textContent = one ? parts[0].name : tn('parts', parts.length);
+  $('insp-sub').textContent = `${one ? t('Part') : t('Selection')} · ${model.name}`;
   const box = new THREE.Box3();
   let area = 0, volume = 0, faces = 0, triangles = 0;
   const centroid = new THREE.Vector3();
@@ -728,17 +731,17 @@ function showInspector() {
   }
   if (Math.abs(volume) > 1e-12) centroid.divideScalar(volume);
   else box.getCenter(centroid);
-  const topology = [['Triangles', triangles.toLocaleString('en')]];
-  if (model.isCad) topology.unshift(['Faces', String(faces)]);
+  const topology = [[t('Triangles'), triangles.toLocaleString(locale())]];
+  if (model.isCad) topology.unshift([t('Faces'), String(faces)]);
   body.append(
-    group('General', general),
-    group('Size', sizeRows(box, u)),
-    group('Mass properties', [
-      ['Volume', `${fmt(Math.abs(volume))} ${u}³`],
-      ['Surface area', `${fmt(area)} ${u}²`],
-      ['Centre of mass', `${vec(centroid)} ${u}`],
-    ], 'Worked out from the displayed shape, so close but not exact. Volume is right only for closed parts.'),
-    group('Topology', topology),
+    group(t('General'), general),
+    group(t('Size'), sizeRows(box, u)),
+    group(t('Mass properties'), [
+      [t('Volume'), `${fmt(Math.abs(volume))} ${u}³`],
+      [t('Surface area'), `${fmt(area)} ${u}²`],
+      [t('Centre of mass'), `${vec(centroid)} ${u}`],
+    ], t('Worked out from the displayed shape, so close but not exact. Volume is right only for closed parts.')),
+    group(t('Topology'), topology),
   );
 }
 
@@ -747,13 +750,13 @@ const DEFAULT_HINT = 'Left: rotate · Middle: pan · Wheel: zoom · Double-click
 function updateStatus(hint) {
   const left = [];
   if (model) {
-    left.push(model.unit, `${model.parts.length} part(s)`);
+    left.push(model.unit, tn('parts', model.parts.length));
     const hidden = model.parts.filter((p) => !p.visible).length;
-    if (hidden) left.push(`${hidden} hidden`);
-    if (selected.size) left.push(`${selected.size} selected`);
+    if (hidden) left.push(tn('hidden', hidden));
+    if (selected.size) left.push(tn('selected', selected.size));
   }
   $('status-left').textContent = left.join('  ·  ');
-  $('status-right').textContent = hint || (measuring ? measureHint() : DEFAULT_HINT);
+  $('status-right').textContent = hint || (measuring ? measureHint() : t(DEFAULT_HINT));
 }
 
 // ---------------------------------------------------------------- picking
@@ -838,8 +841,8 @@ const firstMarker = marker(pointMaterial);
 
 function measureHint() {
   return firstPoint
-    ? 'Distance: click the second point (snaps to corners) · Esc: cancel'
-    : 'Distance: click the first point (snaps to corners)';
+    ? t('Distance: click the second point (snaps to corners) · Esc: cancel')
+    : t('Distance: click the first point (snaps to corners)');
 }
 
 function setMeasuring(on) {
@@ -864,16 +867,23 @@ function addMeasurement(a, b) {
   points.renderOrder = 1000;
   overlay.add(line, points);
   const d = b.clone().sub(a);
-  const name = `Distance ${++measureCount}`;
   const label = document.createElement('div');
   label.className = 'label';
   label.innerHTML = '<div></div><div></div>';
-  label.children[0].textContent = `${name}: ${fmt(d.length())} ${model.unit}`;
-  label.children[1].textContent = `dX ${fmt(d.x)} · dY ${fmt(d.y)} · dZ ${fmt(d.z)} ${model.unit}`;
   $('labels').appendChild(label);
-  measurements.push({ a: a.clone(), b: b.clone(), d, name, line, points, label });
+  const m = { a: a.clone(), b: b.clone(), d, number: ++measureCount, line, points, label };
+  measurements.push(m);
+  writeLabel(m);
   renderMeasureList();
   requestRender();
+}
+
+const measureName = (m) => t('Distance {0}', m.number);
+
+function writeLabel(m) {
+  const d = m.d;
+  m.label.children[0].textContent = `${measureName(m)}: ${fmt(d.length())} ${model.unit}`;
+  m.label.children[1].textContent = `dX ${fmt(d.x)} · dY ${fmt(d.y)} · dZ ${fmt(d.z)} ${model.unit}`;
 }
 
 function removeMeasurement(m) {
@@ -893,13 +903,13 @@ function clearMeasurements() {
 function renderMeasureList() {
   const list = $('measure-list');
   list.textContent = '';
-  if (!measurements.length) list.innerHTML = '<p class="hint">No measurements yet.</p>';
+  if (!measurements.length) list.innerHTML = `<p class="hint">${t('No measurements yet.')}</p>`;
   for (const m of measurements) {
     const card = document.createElement('div');
     card.className = 'card';
-    card.innerHTML = `<div class="name"><span></span><button class="icon-btn small" title="Remove">${icon('trash-2')}</button></div>
+    card.innerHTML = `<div class="name"><span></span><button class="icon-btn small" title="${t('Remove')}">${icon('trash-2')}</button></div>
       <div class="value"></div><div class="delta"></div>`;
-    card.querySelector('.name span').textContent = m.name;
+    card.querySelector('.name span').textContent = measureName(m);
     card.querySelector('.value').textContent = `${fmt(m.d.length())} ${model.unit}`;
     card.querySelector('.delta').textContent = `dX ${fmt(m.d.x)} · dY ${fmt(m.d.y)} · dZ ${fmt(m.d.z)} ${model.unit}`;
     card.querySelector('button').addEventListener('click', () => removeMeasurement(m));
@@ -967,7 +977,7 @@ function applySection() {
     n.setComponent(i, section.flip ? 1 : -1);
     section.plane.set(n, section.flip ? -value : value);
     $('section-value').textContent = `${fmt(value)} ${model.unit}`;
-    $('section-name').textContent = `${section.axis.toUpperCase()} plane`;
+    $('section-name').textContent = t('{0} plane', section.axis.toUpperCase());
     // Orange outline of the plane, a little larger than the model.
     const m = model.radius * 0.15;
     const [j, k] = [0, 1, 2].filter((x) => x !== i);
@@ -996,7 +1006,7 @@ function applySection() {
 
 for (const b of $('section-axis').querySelectorAll('button')) {
   b.addEventListener('click', () => {
-    if (!model) { toast('Open a model first.'); return; }
+    if (!model) { toast(t('Open a model first.')); return; }
     section.axis = b.dataset.axis;
     section.on = true;
     section.t = 0.5;
@@ -1069,7 +1079,7 @@ function screenshot(transparent) {
     a.download = model.name.replace(/\.[^.]+$/, '') + '.png';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    toast('Screenshot saved to your downloads.');
+    toast(t('Screenshot saved to your downloads.'));
   }, 'image/png');
 }
 
@@ -1098,7 +1108,7 @@ $('tb-screenshot').addEventListener('click', (e) => screenshot(e.shiftKey));
 $('tb-display').addEventListener('click', () => {
   edgesOn = !edgesOn;
   $('tb-display-icon').style.setProperty('--i', `url(vendor/icons/${edgesOn ? 'cuboid' : 'box'}.svg)`);
-  $('tb-display').title = edgesOn ? 'Display: shaded with edges' : 'Display: shaded';
+  $('tb-display').title = edgesOn ? t('Display: shaded with edges') : t('Display: shaded');
   if (model) {
     for (const p of model.parts) if (p.edges) p.edges.visible = edgesOn;
     if (edgesOn) buildEdges();
@@ -1125,14 +1135,14 @@ for (const id of ['file-input', 'file-input-2']) {
 $('btn-close').addEventListener('click', clearModel);
 
 $('btn-sample').addEventListener('click', async () => {
-  showBusy('Loading the sample…');
+  showBusy(t('Loading the sample…'));
   try {
     const res = await fetch('vendor/sample/assembly.step');
-    if (!res.ok) throw new Error('the sample is missing');
+    if (!res.ok) throw new Error(t('the sample is missing'));
     await openBuffer('assembly.step', await res.arrayBuffer());
   } catch (err) {
     hideBusy();
-    toast('Could not load the sample: ' + err.message, true);
+    toast(t('Could not load the sample: {0}', err.message), true);
   }
 });
 
@@ -1194,8 +1204,54 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
+// ---------------------------------------------------------------- language
+
+// The links back to oko3d.com go to the page in the same language.
+function languageLinks() {
+  const home = lang === 'en' ? '../' : `../${lang}/`;
+  $('home-link').href = home;
+  $('licences-link').href = `${home}licenses.html`;
+  for (const b of $('lang-switch').querySelectorAll('button')) {
+    b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  }
+}
+
+function applyLanguage() {
+  translatePage();
+  fillDesktopPanels();
+  languageLinks();
+  for (const m of measurements) writeLabel(m);
+  renderMeasureList();
+  if (model) {
+    applySection();
+    for (const v of $('tree').querySelectorAll('.vis')) v.title = t('Show or hide');
+  } else {
+    $('tree').innerHTML = `<p class="hint">${t('No model open.')}</p>`;
+  }
+  $('tb-display').title = edgesOn ? t('Display: shaded with edges') : t('Display: shaded');
+  showInspector();
+  updateStatus();
+}
+
+for (const l of LANGUAGES) {
+  const b = document.createElement('button');
+  b.dataset.lang = l.code;
+  b.textContent = l.label;
+  b.title = l.name;
+  b.lang = l.code;
+  b.addEventListener('click', () => {
+    if (l.code === lang) return;
+    setLanguage(l.code);
+    applyLanguage();
+  });
+  $('lang-switch').appendChild(b);
+}
+
 // ---------------------------------------------------------------- start
 
+translatePage();
+fillDesktopPanels();
+languageLinks();
 openPanel('model');
 showInspector();
 updateStatus();

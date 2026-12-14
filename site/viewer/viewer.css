@@ -99,6 +99,14 @@ button { font: inherit; color: inherit; }
 }
 .desktop-btn .ic { width: 16px; height: 16px; }
 .desktop-btn:hover { background: var(--hover); color: var(--text); }
+/* Language switch: EN / DE / SL */
+.lang-switch { display: flex; gap: 2px; padding: 2px; margin-right: 6px; background: var(--raised); border-radius: var(--r); }
+.lang-switch button {
+  height: 26px; min-width: 34px; padding: 0 6px; border: 0; border-radius: 4px; cursor: pointer;
+  background: none; color: var(--text2); font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .02em;
+}
+.lang-switch button:hover { background: var(--hover); color: var(--text); }
+.lang-switch button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
 
 /* Main row */
 .body { flex: 1; display: flex; min-height: 0; }

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Licences – Oko3D</title>
+  <meta name="description" content="Licences of Oko3D and of the open-source components used by the website and the online viewer.">
+  <link rel="canonical" href="https://oko3d.com/licenses.html">
+  <link rel="alternate" hreflang="en" href="https://oko3d.com/licenses.html">
+  <link rel="alternate" hreflang="de" href="https://oko3d.com/de/licenses.html">
+  <link rel="alternate" hreflang="sl" href="https://oko3d.com/sl/licenses.html">
+  <link rel="alternate" hreflang="x-default" href="https://oko3d.com/licenses.html">
+  <link rel="icon" type="image/png" href="img/oko3d.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="lang.js"></script>
+  <style>
+    .licences { max-width: 820px; }
+    .licences h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+    .licences h2 { text-align: left; font-size: 1.3rem; margin-top: 2em; }
+    .licences p { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="./"><img src="img/oko3d.png" alt="" width="32" height="32">Oko3D</a>
+      <div class="nav-right">
+        <nav>
+          <a href="./">Home</a>
+          <a href="viewer/">Online viewer</a>
+          <a href="https://github.com/Mato-Mato1/Oko3D">GitHub</a>
+        </nav>
+        <div class="lang-switch" aria-label="Language">
+          <a href="licenses.html" hreflang="en" lang="en" data-lang="en" title="English" aria-current="page">EN</a>
+          <a href="de/licenses.html" hreflang="de" lang="de" data-lang="de" title="Deutsch">DE</a>
+          <a href="sl/licenses.html" hreflang="sl" lang="sl" data-lang="sl" title="Slovenščina">SL</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="wrap licences">
+        <h1>Licences</h1>
+        <p>Oko3D is free software under the
+          <a href="https://github.com/Mato-Mato1/Oko3D/blob/main/LICENSE">MIT licence</a>,
+          &copy; 2026 Matej Verk. It is built on the open-source components listed below;
+          each keeps its own licence.</p>
+
+        <h2>Website and online viewer</h2>
+        <div class="compare-table">
+          <table>
+            <tr><th>Component</th><th>Used for</th><th>Licence</th></tr>
+            <tr><td><a href="https://threejs.org">three.js</a> 0.187.0 (with fflate)</td><td>3D view, mesh files</td>
+              <td><a href="viewer/vendor/three/LICENSE">MIT</a></td></tr>
+            <tr><td><a href="https://github.com/kovacsv/occt-import-js">occt-import-js</a> 0.0.23</td><td>reading STEP, IGES and BREP files</td>
+              <td><a href="viewer/vendor/occt/license.occt-import-js.txt">LGPL-2.1</a></td></tr>
+            <tr><td><a href="https://github.com/Open-Cascade-SAS/OCCT">Open CASCADE Technology</a> (inside occt-import-js)</td><td>CAD geometry</td>
+              <td><a href="viewer/vendor/occt/license.occt.txt">LGPL-2.1 with the Open CASCADE exception</a></td></tr>
+            <tr><td><a href="https://rsms.me/inter/">Inter</a></td><td>font</td>
+              <td><a href="fonts/Inter-LICENSE.txt">SIL Open Font License 1.1</a></td></tr>
+            <tr><td><a href="https://lucide.dev">Lucide</a></td><td>icons</td>
+              <td><a href="viewer/vendor/icons/LICENSE.txt">ISC</a></td></tr>
+          </table>
+        </div>
+        <p>occt-import-js and Open CASCADE are used unchanged, as a separate file
+          (<code>viewer/vendor/occt/occt-import-js.wasm</code>). Their source code is available
+          at the addresses above.</p>
+
+        <h2>Desktop app</h2>
+        <p>The list of components in the desktop app, with all licence texts, is in
+          <a href="https://github.com/Mato-Mato1/Oko3D/blob/main/oko3d/resources/licenses/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>,
+          and inside the app under Help &gt; About &gt; Licences.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>&copy; 2026 Matej Verk &middot; Free software under the MIT licence</span>
+      <span><a href="./">Home</a> &middot; <a href="viewer/">Online viewer</a></span>
+    </div>
+  </footer>
+</body>
+</html>

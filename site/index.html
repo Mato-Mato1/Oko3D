@@ -6,6 +6,11 @@
   <title>Oko3D: free 3D CAD viewer for Windows, macOS and Linux</title>
   <meta name="description" content="Oko3D is a free desktop program to open, measure, inspect and compare 3D CAD models (STEP, IGES, STL and more). It never changes the files you open.">
   <link rel="canonical" href="https://oko3d.com/">
+  <link rel="alternate" hreflang="en" href="https://oko3d.com/">
+  <link rel="alternate" hreflang="de" href="https://oko3d.com/de/">
+  <link rel="alternate" hreflang="sl" href="https://oko3d.com/sl/">
+  <link rel="alternate" hreflang="x-default" href="https://oko3d.com/">
+  <meta property="og:locale" content="en_GB">
   <link rel="icon" type="image/png" href="img/oko3d.png">
   <link rel="apple-touch-icon" href="img/oko3d.png">
   <meta property="og:type" content="website">
@@ -15,18 +20,26 @@
   <meta property="og:image" content="https://oko3d.com/img/main-window.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="style.css">
+  <script src="lang.js"></script>
 </head>
 <body>
   <header class="nav">
     <div class="wrap nav-inner">
       <a class="brand" href="#top"><img src="img/oko3d.png" alt="" width="32" height="32">Oko3D</a>
-      <nav>
-        <a href="#features">Features</a>
-        <a href="#screenshots">Screenshots</a>
-        <a href="#download">Download</a>
-        <a href="#online">Online viewer</a>
-        <a href="https://github.com/Mato-Mato1/Oko3D">GitHub</a>
-      </nav>
+      <div class="nav-right">
+        <nav>
+          <a href="#features">Features</a>
+          <a href="#screenshots">Screenshots</a>
+          <a href="#download">Download</a>
+          <a href="#online">Online viewer</a>
+          <a href="https://github.com/Mato-Mato1/Oko3D">GitHub</a>
+        </nav>
+        <div class="lang-switch" aria-label="Language">
+          <a href="./" hreflang="en" lang="en" data-lang="en" title="English" aria-current="page">EN</a>
+          <a href="de/" hreflang="de" lang="de" data-lang="de" title="Deutsch">DE</a>
+          <a href="sl/" hreflang="sl" lang="sl" data-lang="sl" title="Slovenščina">SL</a>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -222,12 +235,13 @@
 
   <footer class="footer">
     <div class="wrap footer-inner">
-      <span>&copy; 2026 Oko3D &middot; Free software under the MIT licence</span>
+      <span>&copy; 2026 Matej Verk &middot; Free software under the MIT licence</span>
       <span>
         <a href="viewer/">Online viewer</a> &middot;
         <a href="https://github.com/Mato-Mato1/Oko3D">Source code</a> &middot;
         <a href="https://github.com/Mato-Mato1/Oko3D/blob/main/docs/USER_GUIDE.md">User guide</a> &middot;
-        <a href="https://github.com/Mato-Mato1/Oko3D/issues">Report a problem</a>
+        <a href="https://github.com/Mato-Mato1/Oko3D/issues">Report a problem</a> &middot;
+        <a href="licenses.html">Licences</a>
       </span>
     </div>
   </footer>

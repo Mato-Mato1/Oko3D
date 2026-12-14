@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://oko3d.com/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oko3d.com/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://oko3d.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://oko3d.com/sl/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oko3d.com/"/>
+  </url>
+  <url>
+    <loc>https://oko3d.com/de/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oko3d.com/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://oko3d.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://oko3d.com/sl/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oko3d.com/"/>
+  </url>
+  <url>
+    <loc>https://oko3d.com/sl/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oko3d.com/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://oko3d.com/de/"/>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://oko3d.com/sl/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oko3d.com/"/>
+  </url>
+  <url>
+    <loc>https://oko3d.com/licenses.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oko3d.com/licenses.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://oko3d.com/de/licenses.html"/>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://oko3d.com/sl/licenses.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oko3d.com/licenses.html"/>
+  </url>
+  <url>
+    <loc>https://oko3d.com/de/licenses.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oko3d.com/licenses.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://oko3d.com/de/licenses.html"/>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://oko3d.com/sl/licenses.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oko3d.com/licenses.html"/>
+  </url>
+  <url>
+    <loc>https://oko3d.com/sl/licenses.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oko3d.com/licenses.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://oko3d.com/de/licenses.html"/>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://oko3d.com/sl/licenses.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oko3d.com/licenses.html"/>
+  </url>
+  <url>
+    <loc>https://oko3d.com/viewer/</loc>
+  </url>
+</urlset>
